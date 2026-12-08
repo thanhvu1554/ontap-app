@@ -20,17 +20,6 @@ extension View {
     }
 }
 
-struct SectionLabel: View {
-    let text: String
-    var body: some View {
-        Text(text)
-            .font(TypeScale.micro)
-            .textCase(.uppercase)
-            .tracking(0.6)
-            .foregroundStyle(Ink.tertiary)
-    }
-}
-
 /// Nút chính: capsule màu nhấn.
 struct PrimaryButtonStyle: ButtonStyle {
     var compact = false
