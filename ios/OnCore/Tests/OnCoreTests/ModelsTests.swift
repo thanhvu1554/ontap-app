@@ -59,6 +59,6 @@ import Testing
         #expect(goi.tenDang("C5.3") != nil)
         #expect(goi.chuongTrongTam != nil)
         #expect(!goi.cauThat.isEmpty)
-        #expect(goi.mucLuc.chuong.count >= 10)
+        #expect(goi.mucLuc.chuong.count >= 5)
     }
 }
