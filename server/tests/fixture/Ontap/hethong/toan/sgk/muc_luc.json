@@ -1,0 +1,21 @@
+{
+ "sach": "Toán 10 KNTT (fixture)",
+ "nguon": "fixture",
+ "chuong": [
+  {
+   "so": "I",
+   "tap": 1,
+   "ten": "Mệnh đề và tập hợp",
+   "bai": [
+    [
+     1,
+     "Mệnh đề"
+    ],
+    [
+     2,
+     "Tập hợp"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "cd": "C4",
+ "ten": "Hệ thức lượng",
+ "so_do": [],
+ "trong_tam": [],
+ "tu_duy_chung": [],
+ "dang": [
+  {
+   "id": "C4.1",
+   "ten": "Hệ thức lượng: dạng 1",
+   "nguon": "vo",
+   "co_trong_vo": true,
+   "cach_lam": [
+    "Bước 1",
+    "Bước 2"
+   ],
+   "vi_du": {
+    "de": "Ví dụ $x$",
+    "giai": "Giải"
+   },
+   "loi_hay_sai": [
+    "Nhầm dấu"
+   ],
+   "tu_duy": [
+    "Nhận dạng: a"
+   ],
+   "bac_thang": []
+  }
+ ]
+}

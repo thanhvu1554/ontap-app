@@ -1,0 +1,22 @@
+{
+ "ghi_chu": "Cấu trúc đề kiểm tra định kỳ theo Công văn 7991/BGDĐT-GDTrH (17/12/2024): TNKQ 7 điểm (nhiều lựa chọn, đúng-sai, trả lời ngắn) + tự luận 3 điểm; mức độ Biết-Hiểu-Vận dụng khoảng 4-3-3. Khớp với các đề thật đã chép (doc4 Đề 3, mã 000, mã 1106; tuyet tr.7-9): 12 TN + 2 Đ/S + 4 TLN + 3 TL.",
+ "toan": {
+  "bgd_ck": {
+   "ten": "Kiểm tra cuối kỳ I – chuẩn CV 7991",
+   "thoi_gian": 90,
+   "phan": [
+    {"loai": "TN",  "ten": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn", "so_cau": 12, "diem_cau": 0.25, "muc": {"NB": 8, "TH": 4}},
+    {"loai": "DS",  "ten": "PHẦN II. Câu trắc nghiệm đúng sai", "so_cau": 2, "diem_cau": 1, "muc_y": ["NB", "TH", "TH", "VD"]},
+    {"loai": "TLN", "ten": "PHẦN III. Câu trắc nghiệm trả lời ngắn", "so_cau": 4, "diem_cau": 0.5, "muc": {"TH": 2, "VD": 2}},
+    {"loai": "TL",  "ten": "PHẦN IV. Tự luận", "so_cau": 3, "diem_cau": 1, "muc": {"TH": 1, "VD": 2}}
+   ],
+   "luat": [
+    "Chương 'cu' chỉ vào ô có loại nằm trong pham_vi.chuong[cd].loai; tối đa 4/12 câu TN và 1 ý Đ/S mỗi câu",
+    "TLN và TL chỉ lấy dạng thuộc chương 'trong_tam'",
+    "Mỗi câu Đ/S: 4 ý cùng một tình huống (một hàm số, một hình), ý a dễ -> ý d khó",
+    "Không lặp dạng trong cùng phần; TL ưu tiên dạng có bài thực tế",
+    "Đáp số TLN là số (có thể âm, thập phân dùng dấu phẩy), tối đa 4 ký tự để tô phiếu"
+   ]
+  }
+ }
+}

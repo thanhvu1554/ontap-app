@@ -1,0 +1,38 @@
+{
+ "id": "toan-d01",
+ "mon": "toan",
+ "ten": "Đề mẫu (fixture)",
+ "thoi_gian": 45,
+ "diem": {
+  "TN": 0.25,
+  "DS": 1,
+  "TLN": 0.5,
+  "TL": 1
+ },
+ "cau": [
+  {
+   "id": "1",
+   "loai": "TN",
+   "dang": "C4.1",
+   "muc": "NB",
+   "de": "1+1=?",
+   "pa": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "dap_an": "B",
+   "loi_giai": "2"
+  },
+  {
+   "id": "1",
+   "loai": "TLN",
+   "dang": "C4.2",
+   "muc": "TH",
+   "de": "2*3=?",
+   "dap_an": "6",
+   "loi_giai": "6"
+  }
+ ]
+}

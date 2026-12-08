@@ -1,0 +1,69 @@
+{
+ "ky_thi": "Cuối kỳ I (fixture)",
+ "ghi_chu": "fixture test",
+ "chuong": {
+  "C1": {
+   "muc": "cu",
+   "trong_so": 0.25,
+   "loai": [
+    "TN"
+   ]
+  },
+  "C2": {
+   "muc": "cu",
+   "trong_so": 0.3,
+   "loai": [
+    "TN"
+   ]
+  },
+  "C3": {
+   "muc": "cu",
+   "trong_so": 0.35,
+   "loai": [
+    "TN",
+    "DS"
+   ]
+  },
+  "C4": {
+   "muc": "trong_tam",
+   "trong_so": 0.8,
+   "loai": [
+    "TN",
+    "DS",
+    "TLN",
+    "TL"
+   ]
+  },
+  "C5": {
+   "muc": "trong_tam",
+   "trong_so": 1.0,
+   "loai": [
+    "TN",
+    "DS",
+    "TLN",
+    "TL"
+   ]
+  },
+  "C8": {
+   "muc": "trong_tam",
+   "trong_so": 0.8,
+   "loai": [
+    "TN",
+    "DS",
+    "TLN",
+    "TL"
+   ]
+  },
+  "C9": {
+   "muc": "trong_tam",
+   "trong_so": 1.0,
+   "loai": [
+    "TN",
+    "DS",
+    "TLN",
+    "TL"
+   ]
+  }
+ },
+ "ngoai_khung": {}
+}

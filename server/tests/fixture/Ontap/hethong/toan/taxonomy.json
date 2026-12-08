@@ -1,0 +1,244 @@
+{
+ "C1": {
+  "ten": "Mệnh đề",
+  "bai": [
+   1
+  ],
+  "dang": [
+   {
+    "ma": "C1.1",
+    "ten": "Mệnh đề: dạng 1",
+    "bai": 1
+   },
+   {
+    "ma": "C1.2",
+    "ten": "Mệnh đề: dạng 2",
+    "bai": 1
+   },
+   {
+    "ma": "C1.3",
+    "ten": "Mệnh đề: dạng 3",
+    "bai": 1
+   },
+   {
+    "ma": "C1.4",
+    "ten": "Mệnh đề: dạng 4",
+    "bai": 1
+   },
+   {
+    "ma": "C1.5",
+    "ten": "Mệnh đề: dạng 5",
+    "bai": 1
+   }
+  ]
+ },
+ "C2": {
+  "ten": "Tập hợp",
+  "bai": [
+   2
+  ],
+  "dang": [
+   {
+    "ma": "C2.1",
+    "ten": "Tập hợp: dạng 1",
+    "bai": 2
+   },
+   {
+    "ma": "C2.2",
+    "ten": "Tập hợp: dạng 2",
+    "bai": 2
+   },
+   {
+    "ma": "C2.3",
+    "ten": "Tập hợp: dạng 3",
+    "bai": 2
+   },
+   {
+    "ma": "C2.4",
+    "ten": "Tập hợp: dạng 4",
+    "bai": 2
+   }
+  ]
+ },
+ "C3": {
+  "ten": "BPT bậc nhất hai ẩn",
+  "bai": [
+   3
+  ],
+  "dang": [
+   {
+    "ma": "C3.1",
+    "ten": "BPT bậc nhất hai ẩn: dạng 1",
+    "bai": 3
+   },
+   {
+    "ma": "C3.2",
+    "ten": "BPT bậc nhất hai ẩn: dạng 2",
+    "bai": 3
+   },
+   {
+    "ma": "C3.3",
+    "ten": "BPT bậc nhất hai ẩn: dạng 3",
+    "bai": 3
+   },
+   {
+    "ma": "C3.4",
+    "ten": "BPT bậc nhất hai ẩn: dạng 4",
+    "bai": 3
+   }
+  ]
+ },
+ "C4": {
+  "ten": "Hệ thức lượng",
+  "bai": [
+   6
+  ],
+  "dang": [
+   {
+    "ma": "C4.1",
+    "ten": "Hệ thức lượng: dạng 1",
+    "bai": 6
+   },
+   {
+    "ma": "C4.2",
+    "ten": "Hệ thức lượng: dạng 2",
+    "bai": 6
+   },
+   {
+    "ma": "C4.3",
+    "ten": "Hệ thức lượng: dạng 3",
+    "bai": 6
+   },
+   {
+    "ma": "C4.4",
+    "ten": "Hệ thức lượng: dạng 4",
+    "bai": 6
+   },
+   {
+    "ma": "C4.5",
+    "ten": "Hệ thức lượng: dạng 5",
+    "bai": 6
+   },
+   {
+    "ma": "C4.6",
+    "ten": "Hệ thức lượng: dạng 6",
+    "bai": 6
+   }
+  ]
+ },
+ "C5": {
+  "ten": "Hàm số bậc hai",
+  "bai": [
+   15,
+   16
+  ],
+  "dang": [
+   {
+    "ma": "C5.1",
+    "ten": "Hàm số bậc hai: dạng 1",
+    "bai": 15
+   },
+   {
+    "ma": "C5.2",
+    "ten": "Hàm số bậc hai: dạng 2",
+    "bai": 15
+   },
+   {
+    "ma": "C5.3",
+    "ten": "Hàm số bậc hai: dạng 3",
+    "bai": 15
+   },
+   {
+    "ma": "C5.4",
+    "ten": "Hàm số bậc hai: dạng 4",
+    "bai": 15
+   },
+   {
+    "ma": "C5.5",
+    "ten": "Hàm số bậc hai: dạng 5",
+    "bai": 15
+   },
+   {
+    "ma": "C5.6",
+    "ten": "Hàm số bậc hai: dạng 6",
+    "bai": 15
+   }
+  ]
+ },
+ "C8": {
+  "ten": "Vectơ",
+  "bai": [
+   7
+  ],
+  "dang": [
+   {
+    "ma": "C8.1",
+    "ten": "Vectơ: dạng 1",
+    "bai": 7
+   },
+   {
+    "ma": "C8.2",
+    "ten": "Vectơ: dạng 2",
+    "bai": 7
+   },
+   {
+    "ma": "C8.3",
+    "ten": "Vectơ: dạng 3",
+    "bai": 7
+   },
+   {
+    "ma": "C8.4",
+    "ten": "Vectơ: dạng 4",
+    "bai": 7
+   },
+   {
+    "ma": "C8.5",
+    "ten": "Vectơ: dạng 5",
+    "bai": 7
+   },
+   {
+    "ma": "C8.6",
+    "ten": "Vectơ: dạng 6",
+    "bai": 7
+   }
+  ]
+ },
+ "C9": {
+  "ten": "Tích vô hướng",
+  "bai": [
+   9
+  ],
+  "dang": [
+   {
+    "ma": "C9.1",
+    "ten": "Tích vô hướng: dạng 1",
+    "bai": 9
+   },
+   {
+    "ma": "C9.2",
+    "ten": "Tích vô hướng: dạng 2",
+    "bai": 9
+   },
+   {
+    "ma": "C9.3",
+    "ten": "Tích vô hướng: dạng 3",
+    "bai": 9
+   },
+   {
+    "ma": "C9.4",
+    "ten": "Tích vô hướng: dạng 4",
+    "bai": 9
+   },
+   {
+    "ma": "C9.5",
+    "ten": "Tích vô hướng: dạng 5",
+    "bai": 9
+   },
+   {
+    "ma": "C9.6",
+    "ten": "Tích vô hướng: dạng 6",
+    "bai": 9
+   }
+  ]
+ }
+}
