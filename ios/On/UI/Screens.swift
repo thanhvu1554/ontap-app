@@ -15,22 +15,23 @@ struct RouteView: View {
         case .tomTat(let cd):
             TomTatScreen(model: model, cd: cd)
         case .matran:
-            PlaceholderScreen(title: "Ma trận đề", symbol: "square.grid.3x3",
-                              detail: model.goi.map { "\($0.tanSuat.count) dạng có trong đề thật" })
+            MaTranView(model: model)
         case .de:
-            PlaceholderScreen(title: "Đề của tôi", symbol: "doc.text",
-                              detail: model.goi.map { "\($0.de.count) đề có sẵn" })
+            DeListView(model: model)
         case .nap:
-            PlaceholderScreen(title: "Nạp kiến thức", symbol: "camera.viewfinder", detail: nil)
+            NapView(model: model)
         case .taoDe:
-            PlaceholderScreen(title: "Tạo đề", symbol: "wand.and.stars",
-                              detail: "Ôn tổng: 12 TN · 2 Đ/S · 4 TLN · 3 TL, 90 phút")
+            TaoDeView(model: model)
+        case .job(let id):
+            JobView(model: model, jobID: id)
+        case .mucLuc:
+            MucLucView(model: model)
         case .dang(let ma):
             DangScreen(model: model, ma: ma)
         case .cau(let id):
             PlaceholderScreen(title: "Câu \(id)", symbol: "questionmark.circle", detail: nil)
         case .lamBai(let id):
-            PlaceholderScreen(title: model.goi?.de.first(where: { $0.id == id })?.ten ?? "Làm bài", symbol: "timer", detail: nil)
+            LamBaiView(model: model, deID: id)
         case .caidat:
             SettingsView(model: model)
         }
