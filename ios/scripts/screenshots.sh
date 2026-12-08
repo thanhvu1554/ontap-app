@@ -4,7 +4,7 @@
 set -euo pipefail
 APP="${1:-}"; OUT="${2:-screenshots}"
 BUNDLE_ID="${BUNDLE_ID:-com.thanhvu.on}"
-SCREENS="${SCREENS:-chat chathist chatstream chatdone drawer dang luyen matran taode de lambai nap caidat}"
+SCREENS="${SCREENS:-chat chathist chatstream chatdone drawer dang luyen matran taode khung job de lambai ketqua nap mucluc caidat}"
 SPLASHES="${SPLASHES:-1 2 3 4 5 6}"
 mkdir -p "$OUT"
 

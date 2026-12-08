@@ -4,6 +4,7 @@ import Foundation
 enum MockScreen: String, CaseIterable, Sendable {
     case chat, chathist, chatstream, chatdone, drawer
     case dang, luyen, matran, taode, de, lambai, nap, caidat
+    case khung, job, ketqua, mucluc
 }
 
 struct LaunchOptions: Sendable {

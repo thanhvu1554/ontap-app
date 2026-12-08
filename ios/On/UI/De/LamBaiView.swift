@@ -1,0 +1,368 @@
+import OnCore
+import SwiftUI
+
+/// Làm đề online: giới thiệu → làm (đồng hồ, bản đồ câu, vuốt giữa các câu) → nộp → kết quả.
+struct LamBaiView: View {
+    let model: AppModel
+    let deID: String
+    @State private var session: LamBaiSession
+    @State private var xacNhanNop = false
+    @State private var banDo = false
+
+    init(model: AppModel, deID: String) {
+        self.model = model
+        self.deID = deID
+        let ten = model.goi?.de.first(where: { $0.id == deID })?.ten ?? "Làm bài"
+        _session = State(initialValue: LamBaiSession(deID: deID, tenDe: ten, model: model))
+    }
+
+    var body: some View {
+        ZStack {
+            switch session.phase {
+            case .tai:
+                ProgressView().transition(.opacity)
+            case .loi:
+                loiView.transition(.opacity)
+            case .batDau:
+                if let de = session.de { GioiThieuView(de: de, session: session).transition(.opacity) }
+            case .lam:
+                if let de = session.de { lamBai(de).transition(.opacity) }
+            case .ketQua:
+                if let de = session.de { KetQuaView(model: model, de: de, session: session).transition(.opacity) }
+            }
+        }
+        .animation(Motion.smooth, value: session.phase)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .navigationTitle(session.phase == .lam ? "" : session.tenDe)
+        .deScreen()
+        .toolbar {
+            if session.phase == .lam {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button { banDo = true } label: { Image(systemName: "square.grid.3x3") }
+                        .accessibilityLabel("Bản đồ câu")
+                    Button("Nộp bài") { xacNhanNop = true }
+                        .font(TypeScale.calloutStrong)
+                }
+            }
+        }
+        .task { await session.tai() }
+        .onAppear { session.trolaiMan() }
+        .onDisappear { session.roiMan() }
+        .confirmationDialog(textNop, isPresented: $xacNhanNop, titleVisibility: .visible) {
+            Button("Nộp bài") { session.nop() }
+            Button("Làm tiếp", role: .cancel) {}
+        }
+        .alert("Hết giờ", isPresented: Binding(get: { session.hetGio && session.phase == .ketQua }, set: { _ in })) {
+            Button("Xem kết quả") {}
+        } message: {
+            Text("Bài đã được nộp tự động.")
+        }
+        .sheet(isPresented: $banDo) {
+            if let de = session.de {
+                BanDoCauView(de: de, session: session) { i in
+                    session.viTri = i
+                    banDo = false
+                }
+                .presentationDetents([.medium, .large])
+            }
+        }
+    }
+
+    private var textNop: String {
+        guard let de = session.de else { return "Nộp bài?" }
+        let chua = de.cau.count - session.soDaLam
+        return chua > 0 ? "Còn \(chua) câu chưa làm. Nộp bài?" : "Nộp bài?"
+    }
+
+    private var loiView: some View {
+        VStack(spacing: Space.m) {
+            Image(systemName: "wifi.exclamationmark").font(.system(size: 34)).foregroundStyle(Ink.tertiary)
+            Text(session.loiTai ?? "Không tải được đề.")
+                .font(TypeScale.callout)
+                .foregroundStyle(Ink.secondary)
+                .multilineTextAlignment(.center)
+            Button("Thử lại") { Task { await session.tai() } }
+                .buttonStyle(PrimaryButtonStyle(compact: true))
+        }
+        .padding(Space.xl)
+    }
+
+    // MARK: Làm bài
+
+    private func lamBai(_ de: De) -> some View {
+        VStack(spacing: 0) {
+            header(de)
+            TabView(selection: Binding(get: { session.viTri }, set: { session.viTri = $0; Haptics.select() })) {
+                ForEach(Array(de.cau.enumerated()), id: \.offset) { i, c in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: Space.l) {
+                            cauHeader(i, c, tong: de.cau.count)
+                            QuestionView(cau: c, answer: Binding(get: { session.tra(c) }, set: { session.datTra(c, $0) }),
+                                         number: nil, showHeader: false)
+                        }
+                        .padding(.horizontal, Space.l)
+                        .padding(.top, Space.m)
+                        .padding(.bottom, Space.xl)
+                    }
+                    .scrollIndicators(.hidden)
+                    .tag(i)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            bottomNav(de)
+        }
+    }
+
+    private func header(_ de: De) -> some View {
+        let con = session.conLai
+        let gap = con < 300
+        return VStack(spacing: Space.s) {
+            HStack {
+                HStack(spacing: 6) {
+                    Image(systemName: "timer").font(.system(size: 14, weight: .semibold))
+                    Text(SoVN.dongHo(con))
+                        .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                        .contentTransition(.numericText(countsDown: true))
+                }
+                .foregroundStyle(gap ? Palette.sai : Palette.ink)
+                .padding(.horizontal, Space.m)
+                .frame(height: 32)
+                .background((gap ? Palette.sai.opacity(0.12) : Ink.wash), in: Capsule())
+                Spacer()
+                Text("Đã làm \(session.soDaLam)/\(de.cau.count)")
+                    .font(TypeScale.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Ink.secondary)
+                    .contentTransition(.numericText(value: Double(session.soDaLam)))
+                    .animation(Motion.snappy, value: session.soDaLam)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Ink.wash)
+                    Capsule().fill(Palette.accent)
+                        .frame(width: geo.size.width * CGFloat(session.viTri + 1) / CGFloat(max(de.cau.count, 1)))
+                }
+            }
+            .frame(height: 3)
+            .animation(Motion.smooth, value: session.viTri)
+        }
+        .padding(.horizontal, Space.l)
+        .padding(.top, Space.xs)
+        .padding(.bottom, Space.xs)
+    }
+
+    private func cauHeader(_ i: Int, _ c: Cau, tong: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+            Text("Câu \(i + 1)").font(TypeScale.title)
+            Text("/\(tong)").font(TypeScale.callout).foregroundStyle(Ink.tertiary).monospacedDigit()
+            QuestionChip(text: LoaiTen.ten(c.loai.rawValue))
+            if let d = DeScoring.diemHienThi(session.de, c) { QuestionChip(text: d, tone: .accent) }
+            Spacer(minLength: 0)
+            Button {
+                Haptics.select()
+                withAnimation(Motion.snappy) { session.doiDauCo(c) }
+            } label: {
+                Image(systemName: session.danhDau(c) ? "flag.fill" : "flag")
+                    .font(.system(size: 17))
+                    .foregroundStyle(session.danhDau(c) ? Palette.accent : Ink.tertiary)
+                    .frame(width: Size.tap, height: Size.tap)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .accessibilityLabel(session.danhDau(c) ? "Bỏ đánh dấu" : "Đánh dấu xem lại")
+        }
+    }
+
+    private func bottomNav(_ de: De) -> some View {
+        let i = session.viTri
+        let cuoi = i >= de.cau.count - 1
+        return HStack(spacing: Space.m) {
+            Button {
+                go(i - 1)
+            } label: {
+                Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold))
+                    .frame(width: 52, height: 48)
+            }
+            .buttonStyle(QuietButtonStyle(compact: true))
+            .disabled(i <= 0)
+            .accessibilityLabel("Câu trước")
+            if cuoi {
+                Button { xacNhanNop = true } label: { Text("Nộp bài") }
+                    .buttonStyle(PrimaryButtonStyle())
+            } else {
+                Button { go(i + 1) } label: {
+                    HStack(spacing: Space.s) { Text("Câu sau"); Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)) }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+            }
+        }
+        .padding(.horizontal, Space.l)
+        .padding(.vertical, Space.s)
+        .background(Palette.paper.opacity(0.96).ignoresSafeArea(edges: .bottom))
+    }
+
+    private func go(_ i: Int) {
+        guard let n = session.de?.cau.count, i >= 0, i < n else { return }
+        withAnimation(Motion.smooth) { session.viTri = i }
+    }
+}
+
+extension DeScoring {
+    static func diemHienThi(_ de: De?, _ c: Cau) -> String? {
+        guard let de else { return nil }
+        return "\(SoVN.diem(toiDa(de, c))) đ"
+    }
+}
+
+// MARK: - Giới thiệu
+
+private struct GioiThieuView: View {
+    let de: De
+    let session: LamBaiSession
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    Text(de.ten)
+                        .font(TypeScale.largeTitle)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("\(de.cau.count) câu · \(de.thoiGian) phút · \(SoVN.diem(tong)) điểm")
+                        .font(TypeScale.callout)
+                        .foregroundStyle(Ink.secondary)
+                        .monospacedDigit()
+                }
+                VStack(spacing: 0) {
+                    ForEach(Array(phan.enumerated()), id: \.element.loai) { i, p in
+                        if i > 0 { Rectangle().fill(Palette.rule.opacity(0.6)).frame(height: Stroke.hairline) }
+                        HStack {
+                            VStack(alignment: .leading, spacing: 1) {
+                                SectionLabel(text: LoaiTen.phan(p.loai))
+                                Text(LoaiTen.ten(p.loai)).font(TypeScale.body)
+                            }
+                            Spacer()
+                            Text("\(p.n) câu · \(SoVN.diem(p.diem)) đ")
+                                .font(TypeScale.callout)
+                                .foregroundStyle(Ink.secondary)
+                                .monospacedDigit()
+                        }
+                        .padding(.vertical, Space.m)
+                    }
+                }
+                .padding(.horizontal, Space.l)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Label("Đồng hồ chạy khi bạn ở trong bài, tạm dừng khi thoát ra.", systemImage: "timer")
+                    Label("Bài làm dở được lưu trên máy.", systemImage: "internaldrive")
+                    Label("Tự luận: làm ra giấy, nộp xong tự chấm theo lời giải.", systemImage: "pencil.and.list.clipboard")
+                }
+                .font(TypeScale.caption)
+                .foregroundStyle(Ink.secondary)
+                .labelStyle(.titleAndIcon)
+
+                VStack(spacing: Space.s) {
+                    if let nhap = session.nhap {
+                        Button {
+                            session.batDau(tiepTuc: true)
+                        } label: { Text("Làm tiếp · còn \(SoVN.dongHo(nhap.conLai))") }
+                            .buttonStyle(PrimaryButtonStyle())
+                        Button { session.batDau(tiepTuc: false) } label: { Text("Làm lại từ đầu") }
+                            .buttonStyle(QuietButtonStyle())
+                    } else {
+                        Button { session.batDau(tiepTuc: false) } label: { Label("Bắt đầu", systemImage: "play.fill") }
+                            .buttonStyle(PrimaryButtonStyle())
+                    }
+                }
+            }
+            .padding(.horizontal, Space.l)
+            .padding(.top, Space.l)
+            .padding(.bottom, Space.xl)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private var tong: Double { de.cau.reduce(0) { $0 + DeScoring.toiDa(de, $1) } }
+
+    private var phan: [(loai: String, n: Int, diem: Double)] {
+        LoaiCau.allCases.compactMap { l in
+            let ds = de.cau.filter { $0.loai == l }
+            guard !ds.isEmpty else { return nil }
+            return (l.rawValue, ds.count, ds.reduce(0) { $0 + DeScoring.toiDa(de, $1) })
+        }
+    }
+}
+
+// MARK: - Bản đồ câu
+
+private struct BanDoCauView: View {
+    let de: De
+    let session: LamBaiSession
+    let onPick: (Int) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.l) {
+                    ForEach(LoaiCau.allCases, id: \.self) { l in
+                        let ds = de.cau.enumerated().filter { $0.element.loai == l }
+                        if !ds.isEmpty {
+                            VStack(alignment: .leading, spacing: Space.s) {
+                                SectionLabel(text: "\(LoaiTen.phan(l.rawValue)) · \(LoaiTen.ten(l.rawValue))")
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 48), spacing: Space.s)], spacing: Space.s) {
+                                    ForEach(ds, id: \.offset) { i, c in cell(i, c) }
+                                }
+                            }
+                        }
+                    }
+                    HStack(spacing: Space.l) {
+                        legend(fill: Palette.accent, text: "Đã làm")
+                        legend(fill: Ink.wash, text: "Chưa làm")
+                        HStack(spacing: 5) { Image(systemName: "flag.fill").font(.system(size: 10)).foregroundStyle(Palette.accent); Text("Đánh dấu") }
+                            .font(.system(size: 12)).foregroundStyle(Ink.secondary)
+                    }
+                }
+                .padding(Space.l)
+            }
+            .background(Palette.paper.ignoresSafeArea())
+            .navigationTitle("Bản đồ câu")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } } }
+        }
+    }
+
+    private func cell(_ i: Int, _ c: Cau) -> some View {
+        let xong = session.daLam(c)
+        let hien = i == session.viTri
+        return Button {
+            Haptics.select()
+            onPick(i)
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                Text("\(i + 1)")
+                    .font(.system(size: 16, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(xong ? Palette.onAccent : Palette.ink)
+                    .frame(width: 48, height: 48)
+                    .background(xong ? Palette.accent : Ink.wash, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
+                        .stroke(hien ? Palette.ink : .clear, lineWidth: Stroke.regular))
+                if session.danhDau(c) {
+                    Image(systemName: "flag.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(xong ? Palette.onAccent : Palette.accent)
+                        .padding(5)
+                }
+            }
+        }
+        .buttonStyle(PressScaleStyle(scale: 0.94))
+        .accessibilityLabel("Câu \(i + 1)\(xong ? ", đã làm" : "")\(session.danhDau(c) ? ", đã đánh dấu" : "")")
+    }
+
+    private func legend(fill: Color, text: String) -> some View {
+        HStack(spacing: 5) {
+            RoundedRectangle(cornerRadius: 3).fill(fill).frame(width: 12, height: 12)
+            Text(text).font(.system(size: 12)).foregroundStyle(Ink.secondary)
+        }
+    }
+}

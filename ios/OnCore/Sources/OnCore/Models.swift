@@ -268,6 +268,8 @@ public struct GoiDuLieu: Codable, Sendable {
     public var taxonomy: [String: ChuongTaxo]
     public var tanSuat: [String: TanSuat]
     public var kienthuc: [String: KienThucChuong]
+    /// Tóm tắt 80/20 theo chương (có từ server bản mới; thiếu thì nil).
+    public var tomTat: [String: TomTat]?
     public var cauThat: [CauThat]
     public var de: [DeTomTat]
     public var luyen: [String: LuyenInfo]

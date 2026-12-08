@@ -5,6 +5,7 @@ import SwiftUI
 
 /// Điểm đến khi đẩy màn con từ ngăn kéo hoặc từ thẻ trong chat.
 enum Route: Hashable {
+    case job(String), mucLuc
     case luyen, matran, de, nap, caidat, taoDe
     case dang(String)
     case cau(String)
