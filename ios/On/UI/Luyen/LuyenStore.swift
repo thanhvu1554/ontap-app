@@ -104,7 +104,10 @@ final class LuyenStore {
             if !t.isEmpty { jobs[ma]?.buoc = t }
         case .progress(let buoc, let pct):
             if !buoc.isEmpty { jobs[ma]?.buoc = buoc }
-            if let pct { jobs[ma]?.phanTram = max(jobs[ma]?.phanTram ?? 0, Double(pct) / 100) }
+            if let pct, var job = jobs[ma] {
+                job.phanTram = max(job.phanTram, Double(pct) / 100)
+                jobs[ma] = job
+            }
         case .done(_, _, let ketQua):
             let them = Int(ketQua?["them"]?.number ?? 0)
             jobs[ma]?.running = false
