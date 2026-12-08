@@ -324,6 +324,11 @@ def r_turn(h, m, q):
     h._json(202, {"chat_id": turn.chat_id, "turn_id": turn.tid, "stream": f"/api/v1/stream/{turn.tid}"})
 
 
+def r_warm(h, m, q):
+    b = h._json_body() if int(h.headers.get("Content-Length") or 0) else {}
+    h._json(200, {"trang_thai": turns.lam_am(h.app, m.group(1), b)})
+
+
 def r_stream(h, m, q):
     s, _ = h.app.hub.get(m.group(1))
     if not s:
@@ -378,7 +383,7 @@ ROUTES = [(m, re.compile(rx), fn) for m, rx, fn in [
     ("POST", r"/tiendo", r_tiendo_post), ("GET", r"/tiendo", r_tiendo_get),
     ("GET", r"/chats", r_chats), ("GET", r"/chats/" + ID, r_chat_get),
     ("DELETE", r"/chats/" + ID, r_chat_del), ("PATCH", r"/chats/" + ID, r_chat_patch),
-    ("POST", r"/chats/" + ID + r"/turn", r_turn),
+    ("POST", r"/chats/" + ID + r"/turn", r_turn), ("POST", r"/chats/" + ID + r"/warm", r_warm),
     ("GET", r"/stream/" + ID, r_stream), ("POST", r"/stream/" + ID + r"/cancel", r_cancel),
     ("POST", r"/upload", r_upload), ("GET", r"/upload/" + ID, r_upload_get),
     ("POST", r"/jobs", r_jobs_post), ("GET", r"/jobs", r_jobs_get),

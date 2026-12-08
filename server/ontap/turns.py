@@ -229,3 +229,15 @@ def bat_dau(app, chat_id, body):
     if ahead:
         turn.on_queue(ahead)
     return turn
+
+
+def lam_am(app, chat_id, body):
+    """POST /chats/<id|new>/warm: mở sẵn Claude cho chat sắp gõ."""
+    model_id = (body or {}).get("model") or app.mac_dinh("chat")
+    if model_id not in {m["id"] for m in app.models()["chat"]}:
+        raise ApiError(400, f"Model không hợp lệ: {model_id}", "model")
+    sid = None
+    if chat_id != "new":
+        sid = app.chats.get(chat_id).get("session_id")
+    sf = ghi_neu_doi(os.path.join(app.hoc.app_dir, "prompt", "chat.md"), system_chat(app.hoc.mucluc_thi()))
+    return app.runner.warm(None if chat_id == "new" else chat_id, model_id, sf, cr.TOOLS_CHAT, sid)

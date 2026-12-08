@@ -105,6 +105,7 @@ App mở ngay `GET /api/v1/stream/t_9` (SSE). Có thể làm hai bước trong 1
 
 - **Nối lại**: server giữ toàn bộ event của mỗi turn trong RAM 10 phút (ring buffer). App nối lại với `Last-Event-ID: <seq>` → server phát lại các event sau seq rồi tiếp tục trực tiếp. Vào nền/mất mạng/đổi Wi-Fi→4G không mất chữ.
 - Hủy: `POST /api/v1/stream/<turn_id>/cancel`.
+- **Làm ấm**: `POST /api/v1/chats/<id|new>/warm` `{"model":"sonnet-medium"}` → `{"trang_thai":"dang_am"|"da_am"|"ban"|"khong_co_claude"}`. App gọi khi mở màn chat / chạm vào ô soạn (không chờ kết quả). Server mở sẵn tiến trình Claude (chỉ khi rảnh), nên chữ đầu của lượt đầu đến sau ~1–2 s thay vì ~6 s. Đo trên box: lượt ấm 1,1 s tới chữ đầu.
 - Hiển thị mượt phía app: chữ nhận được vào bộ đệm; một `CADisplayLink`/`TimelineView` nhả chữ theo khung hình với tốc độ thích ứng (đệm càng dài nhả càng nhanh), nên đợt chữ đến dồn cục vẫn hiện đều. LaTeX chỉ render lại khi khối `$...$` đã đóng.
 
 ### Phía server: Claude Code "ấm"

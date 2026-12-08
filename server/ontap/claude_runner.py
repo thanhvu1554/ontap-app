@@ -31,6 +31,9 @@ def tim_claude():
     return None
 
 
+NEW = "*moi*"
+
+
 def _noop(*a, **k):
     pass
 
@@ -148,6 +151,37 @@ class Runner:
         if p:
             p.dong()
 
+    def warm(self, chat_id, model_id, system_file, tools, sid=None):
+        """Mở sẵn tiến trình Claude (bỏ ~2,5 s khởi động khỏi lượt đầu). Chỉ khi rảnh. chat_id=None: chat mới."""
+        key = ("chat", chat_id or NEW, model_id)
+        with self.cv:
+            if self.cur is not None or self.q:
+                return "ban"
+            p = self.proc
+            if p and p.key == key and p.alive():
+                self.last_used = time.time()
+                return "da_am"
+            self.proc = None
+        if p:
+            p.dong()
+        try:
+            np = self._spawn(Task("chat", chat_id or NEW, model_id, "", system_file, tools), sid)
+        except OSError:
+            return "khong_co_claude"
+        with self.cv:
+            if self.proc is None and self.cur is None:
+                self.proc, self.last_used = np, time.time()
+                np = None
+        if np:
+            np.dong()
+            return "ban"
+        if not self.started:  # vòng lặp lo việc đóng khi rảnh 5 phút
+            with self.cv:
+                if not self.started:
+                    self.started = True
+                    threading.Thread(target=self._loop, daemon=True, name="claude-runner").start()
+        return "dang_am"
+
     # ---------- nội bộ ----------
     def _bao_trang_thai(self):
         with self.cv:
@@ -212,6 +246,9 @@ class Runner:
         key = (t.kind, t.key, t.model_id)
         with self.cv:
             p, self.proc = self.proc, None
+        moi = ("chat", NEW, t.model_id)  # tiến trình làm ấm sẵn cho chat mới: chat mới nào cũng nhận được
+        if p and t.kind == "chat" and not sid and p.key == moi and p.alive():
+            p.key = key
         if not (p and t.kind == "chat" and p.key == key and p.alive()):
             if p:
                 p.dong()

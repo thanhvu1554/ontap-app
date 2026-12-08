@@ -94,6 +94,16 @@ class TestChat(Base):
         with open(sf, encoding="utf-8") as f:
             self.assertIn("Mục lục kiến thức thi", f.read())
 
+
+    def test_lam_am_chat_moi(self):
+        st, _, r = self.s.req("POST", "/api/v1/chats/new/warm", {"model": "sonnet-medium"})
+        self.assertEqual((st, r["trang_thai"]), (200, "dang_am"))
+        st, _, r = self.s.req("POST", "/api/v1/chats/new/warm", {"model": "sonnet-medium"})
+        self.assertEqual(r["trang_thai"], "da_am")
+        e1 = self.turn("new", "lượt một", model="sonnet-medium")
+        self.assertTrue(chu(e1).split()[1] == "n=1")
+        self.assertEqual(len(self.spawns()), 1)  # lượt đầu dùng luôn tiến trình đã làm ấm
+
     def test_doi_model_mo_lai_voi_resume(self):
         e1 = self.turn("new", "một")
         cid = e1[0][2]["chat_id"]
