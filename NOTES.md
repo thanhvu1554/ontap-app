@@ -29,7 +29,13 @@
 ## Giai đoạn
 - [x] 1. Server API v1 + nền app (chat, drawer, 6 màn chào, cài đặt) + CI ra IPA.
 - [x] Server chạy thật trên box cổng 8080; làm ấm Claude.
-- [x] Tóm tắt 80/20 đủ 12 chương (đang rà soát độ chính xác).
-- [ ] 2A. Luyện theo dạng + tab 80/20 (nhánh `p2-luyen`).
-- [ ] 2B. Ma trận đề, tạo đề, làm đề, nạp kiến thức (nhánh `p2-de`).
-- [ ] Gộp, app gọi `/warm`, polish chuyển động, thử app thật với server thật.
+- [x] Tóm tắt 80/20 đủ 12 chương, đã rà soát (sửa 10 chỗ ở C2, C3, C5, C6, C8, C12).
+- [x] 2A. Luyện theo dạng + tab 80/20 (CI xanh ở nhánh: run 48138594911).
+- [x] 2B. Ma trận đề, tạo đề, làm đề, nạp kiến thức (CI xanh ở nhánh: run 48135532210).
+- [x] Gộp vào main (d939d95) + app gọi `/warm` (8f57d1d). **CHƯA biên dịch**: CI bị chặn.
+- [ ] **CI bị chặn từ 9/12 ~3h**: GitHub báo "recent account payments have failed or your spending limit needs to be increased"
+      (repo private, máy macOS tính phút x10). Cần: tăng spending limit/sửa thanh toán, HOẶC chuyển repo sang public (phút miễn phí).
+      Sau đó: `gh workflow run iOS --ref main`, sửa lỗi gộp nếu có.
+- [ ] Chưa kiểm bằng CI: sửa crash màn luyenjob (`LuyenStore.jobs` đọc-ghi cùng lúc, commit c7a9219) — lỗi thật khi bấm "Sinh thêm câu".
+- [ ] Polish: màn chào 3 còn lệch nhẹ; màn Job (sáng) trống phía dưới; tên dạng dài bị cắt "…" ở Ma trận/Tạo đề; nút "Hỏi bot" chỉ có icon.
+- [ ] Thử app thật trên iPhone với server thật.
