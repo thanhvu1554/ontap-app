@@ -24,7 +24,7 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: On
+      - path: "On"
         excludes:
           - "Resources/web/**"
       - path: On/Resources/web
