@@ -30,8 +30,17 @@ shot() { # <tên file> <đối số app...>
   container=$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data)
   rm -f "$container/tmp/shot-ready"
   xcrun simctl launch "$UDID" "$BUNDLE_ID" -mock 1 "$@" >/dev/null
-  # App tạo tmp/shot-ready khi màn đã vẽ xong; hết giờ thì chụp luôn.
-  for _ in $(seq 1 90); do [ -f "$container/tmp/shot-ready" ] && break; sleep 0.5; done
+  # App tạo tmp/shot-ready khi màn đã vẽ xong; hết giờ thì chụp luôn và ghi lại để biết.
+  local ok=0
+  for _ in $(seq 1 "${READY_TRIES:-40}"); do
+    if [ -f "$container/tmp/shot-ready" ]; then ok=1; break; fi
+    sleep 0.5
+  done
+  if [ "$ok" = 0 ]; then
+    echo "!! $name: hết giờ chờ shot-ready"
+    ls -la "$container/tmp" 2>&1 | head -5 || true
+    ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "^On" | head -3 || true
+  fi
   sleep "${SHOT_DELAY:-0.6}"
   xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null
   echo "chụp $name"
