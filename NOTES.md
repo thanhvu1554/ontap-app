@@ -1,0 +1,35 @@
+# NOTES: tiến độ và quyết định
+
+## Cài app lên iPhone
+1. GitHub → repo `ontap-app` → Actions → workflow **iOS** → run xanh mới nhất trên `main` → tải artifact **On-unsigned** (file `.ipa`).
+2. Ký và cài bằng công cụ bạn vẫn dùng cho BelugaLive (Sideloadly / AltStore / TrollStore).
+3. iPhone bật Tailscale. Mở app → Cài đặt → Máy chủ: `mytv:8080` (mặc định sẵn).
+
+## Server trên box
+- Chạy trong tmux session `web`: `cd ~/ontap-app/server && python3 -m ontap --root ~/Ontap --port 8080` (đã đưa vào `~/start-ontap.sh`, bản cũ: `~/start-ontap.sh.bak.20261209`).
+- Web cũ vẫn chạy: `http://mytv:8080/web/index.html`, `/api/tiendo` giữ nguyên.
+- Cập nhật server: `scp -r server/ontap mytv:~/ontap-app/server/` rồi `tmux kill-session -t web; ~/start-ontap.sh`.
+- RAM: server ~26 MB; mỗi tiến trình Claude ~170 MB, chỉ giữ ấm 1 cái, rảnh 5 phút thì đóng.
+
+## Đo trên box (9/12/2026)
+| Việc | Kết quả |
+|---|---|
+| Gói dữ liệu Toán (gzip) | 99 KB, 0,34 s |
+| Chat, lượt đầu (chưa ấm) | 6,4 s tới chữ đầu |
+| Chat, lượt sau (ấm) | **1,1 s** tới chữ đầu |
+| Ngữ cảnh mỗi lượt | 81k → ~16k token nhờ `--strict-mcp-config --disable-slash-commands --tools …` |
+| Job sinh 3 câu luyện (Haiku high) | 68 s, đáp án kiểm bằng Python |
+| Tóm tắt 80/20 một chương (Sonnet medium) | 16–25 s |
+
+## Tóm tắt 80/20
+- `~/Ontap/hethong/tools/tom_tat_8020.py rank|run [Cx…]` → `hethong/toan/tom_tat/Cx.json` (kiểu `TomTat` trong SCHEMA.md).
+- Hạng do Python tính: điểm dạng = số câu đề thật (phiếu ×0,25) × trọng số phạm vi; dạng trọng tâm chưa ra đề có điểm nền 2. 20% dạng đầu = **vàng** (hiện 15/75 dạng ≈ 45% điểm ước tính: dữ liệu đề thật còn mỏng, mới có đề giữa kỳ); `hang_chuong` = 1/3 dạng đầu mỗi chương.
+- Khi có đề thật mới: chạy lại `run` để cập nhật hạng.
+
+## Giai đoạn
+- [x] 1. Server API v1 + nền app (chat, drawer, 6 màn chào, cài đặt) + CI ra IPA.
+- [x] Server chạy thật trên box cổng 8080; làm ấm Claude.
+- [x] Tóm tắt 80/20 đủ 12 chương (đang rà soát độ chính xác).
+- [ ] 2A. Luyện theo dạng + tab 80/20 (nhánh `p2-luyen`).
+- [ ] 2B. Ma trận đề, tạo đề, làm đề, nạp kiến thức (nhánh `p2-de`).
+- [ ] Gộp, app gọi `/warm`, polish chuyển động, thử app thật với server thật.
