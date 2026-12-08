@@ -1,0 +1,156 @@
+import OnCore
+import SwiftUI
+
+private struct PhotoCredit: Decodable, Identifiable {
+    var file: String
+    var tacGia: String
+    var link: String
+    var id: String { file }
+
+    static func load() -> [PhotoCredit] {
+        guard let url = Bundle.main.url(forResource: "credits", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let list = try? OnJSON.decode([PhotoCredit].self, from: data) else { return [] }
+        return list
+    }
+
+    var buoi: String {
+        switch file {
+        case "sang.jpg": return "Buổi sáng"
+        case "chieu.jpg": return "Buổi chiều"
+        case "toi.jpg": return "Buổi tối"
+        case "khuya.jpg": return "Khuya"
+        default: return file
+        }
+    }
+}
+
+/// Cài đặt: máy chủ, model mặc định, giao diện, màn chào, tín dụng ảnh.
+struct SettingsView: View {
+    let model: AppModel
+    @Bindable private var settings: AppSettings
+    @State private var credits = PhotoCredit.load()
+    @FocusState private var hostFocused: Bool
+
+    init(model: AppModel) {
+        self.model = model
+        self.settings = model.settings
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                HStack {
+                    Text("Địa chỉ")
+                    TextField("mytv:8080", text: $settings.host)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                        .focused($hostFocused)
+                        .submitLabel(.done)
+                        .onSubmit { model.hostChanged() }
+                        .foregroundStyle(Ink.secondary)
+                }
+                HStack(spacing: Space.s) {
+                    Circle().fill(statusColor).frame(width: 8, height: 8)
+                    Text(statusText)
+                        .foregroundStyle(Ink.secondary)
+                    Spacer()
+                    Button("Kiểm tra") {
+                        hostFocused = false
+                        model.hostChanged()
+                    }
+                    .font(TypeScale.calloutStrong)
+                }
+                if let mem = model.health?.memMb {
+                    LabeledContent("RAM máy chủ") { Text("\(mem.free) / \(mem.total) MB trống").monospacedDigit() }
+                }
+                if let c = model.health?.claude {
+                    LabeledContent("Claude") { Text(c.busy ? "Đang bận (hàng đợi \(c.queue))" : "Rảnh") }
+                }
+            } header: { Text("Máy chủ") }
+            .listRowBackground(Palette.card)
+
+            Section {
+                modelPicker("Chat", options: model.modelOptions?.chat ?? [], selection: $settings.modelChat)
+                modelPicker("Ra đề", options: model.modelOptions?.raDe ?? [], selection: $settings.modelRaDe)
+                modelPicker("Nạp kiến thức", options: model.modelOptions?.nap ?? [], selection: $settings.modelNap)
+            } header: { Text("Model mặc định") } footer: {
+                Text("Danh sách do máy chủ quyết định.")
+            }
+            .listRowBackground(Palette.card)
+
+            Section {
+                Picker("Giao diện", selection: $settings.theme) {
+                    Text("Theo hệ thống").tag("system")
+                    Text("Sáng").tag("light")
+                    Text("Tối").tag("dark")
+                }
+                Toggle("Màn chào khi mở app", isOn: $settings.splashEnabled)
+                Toggle("Rung nhẹ", isOn: $settings.haptics)
+            } header: { Text("Giao diện") }
+            .listRowBackground(Palette.card)
+
+            Section {
+                ForEach(credits) { c in
+                    if let url = URL(string: c.link) {
+                        Link(destination: url) {
+                            HStack {
+                                Text(c.buoi).foregroundStyle(Palette.ink)
+                                Spacer()
+                                Text(c.tacGia).foregroundStyle(Ink.secondary)
+                                Image(systemName: "arrow.up.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.tertiary)
+                            }
+                        }
+                    }
+                }
+            } header: { Text("Ảnh trên Unsplash") } footer: {
+                Text("Ảnh màn chào do các nhiếp ảnh gia đăng trên Unsplash.")
+            }
+            .listRowBackground(Palette.card)
+
+            Section {
+                LabeledContent("Phiên bản") { Text(Self.version).monospacedDigit() }
+                if let v = model.health?.ver { LabeledContent("Máy chủ") { Text(v).monospacedDigit() } }
+            } header: { Text("Về Ôn") }
+            .listRowBackground(Palette.card)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.paper.ignoresSafeArea())
+        .navigationTitle("Cài đặt")
+        .navigationBarTitleDisplayMode(.inline)
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func modelPicker(_ title: String, options: [ModelOption], selection: Binding<String>) -> some View {
+        let fallback = (options.first(where: { $0.macDinh == true }) ?? options.first)?.id ?? ""
+        let current = options.contains(where: { $0.id == selection.wrappedValue }) ? selection.wrappedValue : fallback
+        return Picker(title, selection: Binding(get: { current }, set: { selection.wrappedValue = $0 })) {
+            ForEach(options) { Text($0.ten).tag($0.id) }
+        }
+        .disabled(options.isEmpty)
+    }
+
+    private var statusColor: Color {
+        switch model.connection {
+        case .online: return Palette.dung
+        case .offline: return Palette.sai
+        case .unknown: return Ink.faint
+        }
+    }
+
+    private var statusText: String {
+        switch model.connection {
+        case .online: return "Đã kết nối"
+        case .offline: return "Không kết nối được"
+        case .unknown: return "Đang kiểm tra…"
+        }
+    }
+
+    private static var version: String {
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+        return "\(v) (\(b))"
+    }
+}

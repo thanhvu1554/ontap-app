@@ -1,0 +1,132 @@
+/* Transcript chat của app Ôn. Màu theo docs/SPEC.md; app vẽ nền giấy nên trang để trong suốt. */
+:root {
+  --ink: #1F1E1B;
+  --ink-2: rgba(31, 30, 27, 0.65);
+  --ink-3: rgba(31, 30, 27, 0.45);
+  --ink-4: rgba(31, 30, 27, 0.28);
+  --card: #FFFFFF;
+  --rule: #E6E1D6;
+  --wash: rgba(31, 30, 27, 0.045);
+  --wash-2: rgba(31, 30, 27, 0.08);
+  --bubble: #ECE8DC;
+  --accent: #C8643B;
+  --sans: -apple-system, system-ui, "Helvetica Neue", sans-serif;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --top: 8px; --bottom: 12px; --gutter: 20px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ink: #ECE9E1;
+  --ink-2: rgba(236, 233, 225, 0.65);
+  --ink-3: rgba(236, 233, 225, 0.45);
+  --ink-4: rgba(236, 233, 225, 0.28);
+  --card: #2A2925;
+  --rule: #3A3832;
+  --wash: rgba(236, 233, 225, 0.05);
+  --wash-2: rgba(236, 233, 225, 0.09);
+  --bubble: #34322D;
+  --accent: #D97A52;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; color: var(--ink); font: 17px/1.5 var(--sans); -webkit-text-size-adjust: 100%; }
+
+.scroller { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+  padding: var(--top) var(--gutter) calc(var(--bottom) + 24px); }
+.log { max-width: 720px; margin: 0 auto; }
+
+.msg { margin: 0 0 26px; animation: rise 320ms var(--ease) both; }
+.still .msg, .msg.still { animation: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fresh { animation: appear 260ms var(--ease) both; }
+.still .fresh { animation: none; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+/* Học sinh: bong bóng bo tròn bên phải, chữ sans. */
+.msg.user { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.bubble { max-width: 84%; background: var(--bubble); border-radius: 20px; padding: 10px 16px 11px; font: 17px/1.42 var(--sans);
+  white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.files { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 86%; }
+.thumb { width: 96px; height: 96px; border-radius: 14px; overflow: hidden; background: var(--wash-2); border: 1px solid var(--rule);
+  display: flex; align-items: center; justify-content: center; color: var(--ink-3); font: 12px/1.3 var(--sans); }
+.files.one .thumb { width: 168px; height: 168px; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb svg { width: 26px; height: 26px; }
+
+/* Bot: chữ serif chảy như một lá thư, không khung. */
+.msg.bot { font: 17.5px/1.62 var(--serif); user-select: text; -webkit-user-select: text; }
+.msg.bot .md { font: inherit; }
+.msg.bot .seg { margin: 0; }
+.md p { margin: 0 0 12px; }
+.md > :last-child { margin-bottom: 0; }
+.md ul, .md ol { margin: 0 0 12px; padding-left: 1.4em; }
+.md li { margin: 0 0 4px; }
+.md li > ul, .md li > ol { margin: 4px 0 0; }
+.md strong { font-weight: 650; }
+.md a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: 2px; }
+.md .md-h { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005em; line-height: 1.3; margin: 20px 0 8px; }
+.md h2.md-h { font-size: 22px; } .md h3.md-h { font-size: 19px; } .md h4.md-h { font-size: 17px; }
+.md > .md-h:first-child { margin-top: 0; }
+.md hr { border: 0; border-top: 1px solid var(--rule); margin: 20px 0; }
+.md blockquote { margin: 0 0 12px; padding: 0 0 0 16px; border-left: 2px solid var(--accent); color: var(--ink-2); }
+.md code { font: 0.86em/1.4 var(--mono); background: var(--wash-2); padding: 1px 5px; border-radius: 5px; }
+.md .md-math { overflow-x: auto; overflow-y: hidden; margin: 0 0 12px; padding: 4px 0; }
+.md .md-math .katex-display { margin: 0; }
+.md .md-math.pending { min-height: 2.2em; }
+.md .md-table { overflow-x: auto; margin: 0 0 12px; font-family: var(--sans); }
+.md table { border-collapse: collapse; font-size: 15px; min-width: 60%; }
+.md th, .md td { border-bottom: 1px solid var(--rule); padding: 8px 12px 8px 0; text-align: left; vertical-align: top; }
+.md th { font-weight: 600; color: var(--ink-2); border-bottom-color: var(--ink-4); }
+.md-code { margin: 0 0 12px; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--wash); font-family: var(--sans); }
+.md-code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; border-bottom: 1px solid var(--rule); font: 12px/1 var(--sans); color: var(--ink-3); }
+.md-copy { border: 0; background: transparent; color: var(--ink-3); font: 600 12px/1 var(--sans); padding: 6px 8px; border-radius: 8px; }
+.md-copy:active, .md-copy.done { background: var(--wash-2); color: var(--ink); }
+.md-code pre { margin: 0; padding: 12px; overflow-x: auto; }
+.md-code code { background: none; padding: 0; font: 13.5px/1.55 var(--mono); }
+.md .katex { font-size: 1.08em; }
+.md .md-math .katex { font-size: 1.15em; }
+
+/* Thẻ bấm được (card): bot gợi ý mở câu / đề / dạng. */
+.cards { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; font: 15px/1.35 var(--sans); }
+.card { -webkit-appearance: none; appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; text-align: left;
+  background: var(--card); color: var(--ink); border: 1px solid var(--rule); border-radius: 16px; padding: 12px 14px;
+  font: inherit; cursor: pointer; transition: transform 200ms var(--ease), background-color 200ms var(--ease); }
+.card:active { transform: scale(0.98); background: var(--wash); }
+.card .ico { flex: none; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.card .ico svg { width: 18px; height: 18px; }
+.card .tx { flex: 1; min-width: 0; }
+.card .k { font: 600 11px/1.2 var(--sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.card .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .go { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
+
+/* Đang nghĩ: chip mờ + ba chấm thở. */
+.think { display: none; align-items: center; gap: 10px; color: var(--ink-3); font: 15px/1.4 var(--sans); margin: 0 0 24px; min-height: 24px; }
+.think.on { display: flex; animation: appear 240ms var(--ease) both; }
+.dots3 { display: inline-flex; gap: 5px; }
+.dots3 i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-2); animation: breathe 1.4s ease-in-out infinite; }
+.dots3 i:nth-child(2) { animation-delay: 0.18s; } .dots3 i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes breathe { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: none; } }
+
+.actions { display: flex; margin: 6px 0 0 -10px; animation: appear 300ms var(--ease) both; }
+.act { -webkit-appearance: none; appearance: none; border: 0; background: transparent; color: var(--ink-3); width: 40px; height: 40px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; transition: background-color 160ms var(--ease), transform 160ms var(--ease); }
+.act svg { width: 18px; height: 18px; }
+.act:active { transform: scale(0.92); background: var(--wash-2); color: var(--ink); }
+.act.done { color: var(--accent); }
+.err { color: #C2453D; font: 15px/1.4 var(--sans); margin: 8px 0 0; }
+.stopped { color: var(--ink-3); font: italic 14px/1.4 var(--sans); margin-top: 8px; }
+
+.to-bottom { position: fixed; left: 50%; bottom: calc(var(--bottom) + 8px); width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; border: 1px solid var(--rule);
+  background: var(--card); color: var(--ink); display: flex; align-items: center; justify-content: center; padding: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); opacity: 0; transform: translateY(6px) scale(0.92); pointer-events: none;
+  transition: opacity 220ms var(--ease), transform 260ms var(--ease); }
+.to-bottom.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-bottom svg { width: 16px; height: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .msg, .fresh, .actions, .think.on { animation: none; }
+  .dots3 i { animation: none; opacity: 0.6; }
+}

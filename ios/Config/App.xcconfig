@@ -1,0 +1,8 @@
+// Nguồn duy nhất cho bundle id (ký lại sau bằng gbox).
+PRODUCT_BUNDLE_IDENTIFIER = com.thanhvu.on
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Host server mặc định (Tailscale MagicDNS). Sửa được trong Cài đặt.
+ON_DEFAULT_HOST = mytv:8080

@@ -1,0 +1,25 @@
+import Foundation
+
+/// Màn mock cho CI chụp ảnh: `-mock 1 -mockScreen <tên>`, `-mockSplash 1..6 [-mockSplashP 0..1]`.
+enum MockScreen: String, CaseIterable, Sendable {
+    case chat, chathist, chatstream, chatdone, drawer
+    case dang, luyen, matran, taode, de, lambai, nap, caidat
+}
+
+struct LaunchOptions: Sendable {
+    var mock = false
+    var screen: MockScreen?
+    var splash: Int?
+    var splashProgress: Double?
+
+    static func current() -> LaunchOptions {
+        let d = UserDefaults.standard
+        var o = LaunchOptions()
+        o.mock = d.integer(forKey: "mock") == 1
+        if let s = d.string(forKey: "mockScreen") { o.screen = MockScreen(rawValue: s) }
+        let sp = d.integer(forKey: "mockSplash")
+        if sp >= 1 && sp <= 6 { o.splash = sp }
+        if d.object(forKey: "mockSplashP") != nil { o.splashProgress = d.double(forKey: "mockSplashP") }
+        return o
+    }
+}

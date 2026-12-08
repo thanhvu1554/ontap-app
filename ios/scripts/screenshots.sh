@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Mở simulator, chạy app ở chế độ mock từng màn (sáng + tối) và chụp ảnh.
+# Dùng: screenshots.sh <đường dẫn On.app> <thư mục ra>   |   screenshots.sh --boot-only
+set -euo pipefail
+APP="${1:-}"; OUT="${2:-screenshots}"
+BUNDLE_ID="${BUNDLE_ID:-com.thanhvu.on}"
+SCREENS="${SCREENS:-chat chathist chatstream chatdone drawer dang luyen matran taode de lambai nap caidat}"
+SPLASHES="${SPLASHES:-1 2 3 4 5 6}"
+mkdir -p "$OUT"
+
+UDID=$(xcrun simctl list devices available -j | jq -r '
+  [.devices | to_entries[] | select(.key | test("iOS")) | .value[]
+   | select(.name | test("^iPhone 1[78]( Pro)?$"))] | sort_by(.name) | .[0].udid')
+if [ -z "$UDID" ] || [ "$UDID" = "null" ]; then
+  echo "Không có simulator iPhone 17/18"; xcrun simctl list devices available; exit 1
+fi
+NAME=$(xcrun simctl list devices -j | jq -r --arg u "$UDID" '.devices[][] | select(.udid==$u) | .name')
+echo "Dùng $NAME ($UDID)"
+xcrun simctl boot "$UDID" 2>/dev/null || true
+if [ "$APP" = "--boot-only" ]; then exit 0; fi
+xcrun simctl bootstatus "$UDID" -b
+xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 \
+  --cellularMode active --cellularBars 4 --wifiBars 3 || true
+xcrun simctl install "$UDID" "$APP"
+
+shot() { # <tên file> <đối số app...>
+  local name="$1"; shift
+  xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+  local container
+  container=$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data)
+  rm -f "$container/tmp/shot-ready"
+  xcrun simctl launch "$UDID" "$BUNDLE_ID" -mock 1 "$@" >/dev/null
+  # App tạo tmp/shot-ready khi màn đã vẽ xong; hết giờ thì chụp luôn.
+  for _ in $(seq 1 90); do [ -f "$container/tmp/shot-ready" ] && break; sleep 0.5; done
+  sleep "${SHOT_DELAY:-0.6}"
+  xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null
+  echo "chụp $name"
+}
+
+for MODE in light dark; do
+  xcrun simctl ui "$UDID" appearance "$MODE"
+  for S in $SCREENS; do shot "${S}-${MODE}" -mockScreen "$S"; done
+  for N in $SPLASHES; do shot "splash${N}-${MODE}" -mockSplash "$N"; done
+done
+# Khung giữa chừng của từng màn chào (sáng): nhìn được chuyển động đang diễn ra.
+xcrun simctl ui "$UDID" appearance light
+for N in $SPLASHES; do shot "splash${N}-mid" -mockSplash "$N" -mockSplashP 0.45; done

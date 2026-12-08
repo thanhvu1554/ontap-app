@@ -1,0 +1,98 @@
+name: iOS
+
+on:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: Test OnCore + IPA unsigned
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      SCHEME: On
+      DERIVED: ${{ github.workspace }}/build/DerivedData
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unit tests (OnCore)
+        working-directory: ios/OnCore
+        run: |
+          xcodebuild -version
+          swift test 2>&1 | tail -n 120; exit ${PIPESTATUS[0]}
+
+      - name: Generate project
+        working-directory: ios
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+
+      - name: Build unsigned IPA
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project On.xcodeproj -scheme "$SCHEME" \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$DERIVED" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | grep -E "error:|warning: .*(Sendable|isolat)|BUILD" | head -n 150
+          APP="$DERIVED/Build/Products/Release-iphoneos/On.app"
+          rm -rf ipa && mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          (cd ipa && zip -qry ../On-unsigned.ipa Payload)
+          bash scripts/check-ipa.sh On-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: On-unsigned
+          path: ios/On-unsigned.ipa
+          if-no-files-found: error
+
+  screenshots:
+    name: Ảnh chụp simulator
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      SCHEME: On
+      DERIVED: ${{ github.workspace }}/build/DerivedData
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Boot simulator
+        run: bash ios/scripts/screenshots.sh --boot-only
+
+      - name: Generate project
+        working-directory: ios
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+
+      - name: Build for simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project On.xcodeproj -scheme "$SCHEME" \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$DERIVED" \
+            CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD" | head -n 150
+
+      - name: Screenshots (mock, sáng + tối)
+        run: bash ios/scripts/screenshots.sh "$DERIVED/Build/Products/Debug-iphonesimulator/On.app" screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
