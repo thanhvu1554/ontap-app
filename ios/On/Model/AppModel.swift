@@ -6,6 +6,8 @@ import SwiftUI
 /// Điểm đến khi đẩy màn con từ ngăn kéo hoặc từ thẻ trong chat.
 enum Route: Hashable {
     case luyen, matran, de, nap, caidat, taoDe
+    case chuong(String)
+    case tomTat(String)
     case dang(String)
     case cau(String)
     case lamBai(String)
@@ -29,6 +31,9 @@ final class AppModel {
     var path: [Route] = []
     var drawerOpen = false
     private(set) var attemptTimes: [Int64]
+    /// Tiến độ theo dạng (độ thành thạo, dạng yếu nhất).
+    var tienDo = TienDo()
+    let luyen = LuyenStore()
 
     @ObservationIgnored private let store = BundleStore()
     @ObservationIgnored private let queue: AttemptQueue
@@ -57,7 +62,9 @@ final class AppModel {
         self.transport = transport
         self.attemptTimes = times
         self.queue = AttemptQueue(persist: !options.mock)
+        self.tienDo = options.mock ? TienDoStore.mau() : TienDoStore.load()
         chat.model = self
+        luyen.model = self
     }
 
     // MARK: Khởi động
@@ -148,6 +155,8 @@ final class AppModel {
         let merged = Set(attemptTimes).union(page.attempts.map(\.ts))
         attemptTimes = Array(merged.sorted().suffix(3000))
         persistAttemptTimes()
+        tienDo.gop(page.attempts)
+        TienDoStore.save(tienDo)
     }
 
     // MARK: Tiến độ
@@ -156,6 +165,8 @@ final class AppModel {
         attemptTimes.append(attempt.ts)
         if attemptTimes.count > 3000 { attemptTimes.removeFirst(attemptTimes.count - 3000) }
         persistAttemptTimes()
+        tienDo.them(attempt)
+        if !options.mock { TienDoStore.save(tienDo) }
         Task {
             await queue.add(attempt)
             scheduleFlush()
@@ -241,7 +252,14 @@ final class AppModel {
     /// Ba gợi ý trên màn trống, dựa trên gói dữ liệu và tiến độ.
     var suggestions: [Suggestion] {
         var out: [Suggestion] = []
-        if let ma = goi?.dangNhieuNhat {
+        if let g = goi, let yeu = DangYeu.chon(goi: g, tienDo: tienDo).first {
+            let ten = g.tenDang(yeu.ma) ?? yeu.ma
+            let st = tienDo.thongKe(yeu.ma)
+            let why = st.lan == 0 ? "chưa luyện" : "\(Int((st.tiLeDung * 100).rounded()))% đúng gần đây"
+            out.append(Suggestion(id: "dang", symbol: g.laVang(yeu.ma) ? "star.fill" : "function",
+                                  title: "Ôn dạng yếu nhất: \(yeu.ma)", subtitle: "\(ten) · \(why)",
+                                  action: .open(.dang(yeu.ma))))
+        } else if let ma = goi?.dangNhieuNhat {
             let ten = goi?.tenDang(ma) ?? ma
             out.append(Suggestion(id: "dang", symbol: "function", title: "Ôn dạng hay ra: \(ma)", subtitle: ten,
                                   action: .ask("Mình muốn ôn dạng \(ma) (\(ten)). Giải thích ngắn gọn rồi cho mình một câu luyện nhé.",

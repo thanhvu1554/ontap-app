@@ -35,6 +35,8 @@ protocol OnTransport: Sendable {
     /// Một lượt chat: stream sự kiện; tự nối lại khi rớt mạng (Last-Event-ID).
     func sendTurn(chatID: String?, _ request: TurnRequest) -> AsyncThrowingStream<StreamEvent, Error>
     func cancel(turnID: String) async
+    /// Job dài (ra_de, luyen, nap): POST /jobs rồi theo dõi SSE (start, queue, progress, done, error); tự nối lại.
+    func startJob(_ request: JobRequest) -> AsyncThrowingStream<StreamEvent, Error>
     func upload(jpeg: Data) async throws -> String
     func pushAttempts(_ attempts: [Attempt]) async throws
     func pullAttempts(since: Int64) async throws -> TienDoPage

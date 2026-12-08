@@ -9,8 +9,11 @@ struct RouteView: View {
     var body: some View {
         switch route {
         case .luyen:
-            PlaceholderScreen(title: "Luyện theo dạng", symbol: "function",
-                              detail: model.goi.map { "\($0.taxonomy.count) chương · \($0.soDang) dạng" })
+            LuyenHomeView(model: model)
+        case .chuong(let cd):
+            ChuongScreen(model: model, cd: cd)
+        case .tomTat(let cd):
+            TomTatScreen(model: model, cd: cd)
         case .matran:
             PlaceholderScreen(title: "Ma trận đề", symbol: "square.grid.3x3",
                               detail: model.goi.map { "\($0.tanSuat.count) dạng có trong đề thật" })
@@ -23,7 +26,7 @@ struct RouteView: View {
             PlaceholderScreen(title: "Tạo đề", symbol: "wand.and.stars",
                               detail: "Ôn tổng: 12 TN · 2 Đ/S · 4 TLN · 3 TL, 90 phút")
         case .dang(let ma):
-            PlaceholderScreen(title: ma, symbol: "function", detail: model.goi?.tenDang(ma))
+            DangScreen(model: model, ma: ma)
         case .cau(let id):
             PlaceholderScreen(title: "Câu \(id)", symbol: "questionmark.circle", detail: nil)
         case .lamBai(let id):

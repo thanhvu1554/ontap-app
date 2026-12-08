@@ -129,6 +129,31 @@ final class MockTransport: OnTransport {
         }
     }
 
+    func startJob(_ request: JobRequest) -> AsyncThrowingStream<StreamEvent, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                continuation.yield(.start(turnID: "j_mock", chatID: nil, model: request.model))
+                let steps: [(String, Int)] = [("Đang đọc kiến thức của dạng", 12), ("Đang soạn câu hỏi", 38),
+                                              ("Đang kiểm đáp số bằng Python", 66), ("Đang ghi vào ngân hàng câu", 90)]
+                for (buoc, pct) in steps {
+                    if Task.isCancelled { break }
+                    continuation.yield(.progress(buoc: buoc, phanTram: pct))
+                    try? await Task.sleep(for: .milliseconds(Self.jobStepMs))
+                }
+                let ketQua = JSONValue.object(["ma": .string(request.ma ?? ""), "them": .number(Double(request.soCau ?? 0))])
+                continuation.yield(.done(tinID: nil, giay: 3.1, ketQua: ketQua))
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    /// Nhịp giả của job mock (chụp ảnh có thể kéo dài bằng `-mockJobMs`).
+    static let jobStepMs: Int = {
+        let v = UserDefaults.standard.integer(forKey: "mockJobMs")
+        return v > 0 ? v : 900
+    }()
+
     func cancel(turnID: String) async {}
     func upload(jpeg: Data) async throws -> String { "u_mock.jpg" }
     func pushAttempts(_ attempts: [Attempt]) async throws {}

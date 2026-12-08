@@ -4,7 +4,7 @@
 set -euo pipefail
 APP="${1:-}"; OUT="${2:-screenshots}"
 BUNDLE_ID="${BUNDLE_ID:-com.thanhvu.on}"
-SCREENS="${SCREENS:-chat chathist chatstream chatdone drawer dang luyen matran taode de lambai nap caidat}"
+SCREENS="${SCREENS:-chat chathist chatstream chatdone drawer chuong chuongds tomtat dang dang8020 dangthat luyen luyentln luyends luyentl luyenxong luyenjob matran taode de lambai nap caidat}"
 SPLASHES="${SPLASHES:-1 2 3 4 5 6}"
 mkdir -p "$OUT"
 
@@ -54,3 +54,4 @@ done
 # Khung giữa chừng của từng màn chào (sáng): nhìn được chuyển động đang diễn ra.
 xcrun simctl ui "$UDID" appearance light
 for N in $SPLASHES; do shot "splash${N}-mid" -mockSplash "$N" -mockSplashP 0.45; done
+shot "splash3-asm" -mockSplash 3 -mockSplashP 0.66

@@ -44,21 +44,25 @@ def main():
     for ts in tan_suat.values():
         ts["theo_loai"] = {k: ts["theo_loai"].get(k, 0) for k in ("TN", "DS", "TLN", "TL")}
 
-    kienthuc = {cd: load("toan", "kienthuc", cd + ".json") for cd in ("C5", "C9")}
+    kienthuc = {cd: load("toan", "kienthuc", cd + ".json") for cd in ("C4", "C5", "C8", "C9")}
+    tom_tat = {}
+    for fn in sorted(os.listdir(os.path.join(HT, "toan", "tom_tat"))):
+        if fn.endswith(".json"):
+            tom_tat[fn[:-5]] = load("toan", "tom_tat", fn)
 
     # ~30 câu thật, rải các chương trọng tâm; bỏ đáp án (HS khoanh).
     chon, theo_ma = [], Counter()
     for r in rows:
         if r["cd"] not in ("C4", "C5", "C8", "C9", "C10", "C7"):
             continue
-        if theo_ma[r["ma"]] >= 1:
+        if theo_ma[r["ma"]] >= 2:
             continue
         theo_ma[r["ma"]] += 1
         chon.append({
             "id": r["id"], "ma": r["ma"], "phan": r["phan"], "muc_do": r.get("muc_do"),
             "tom_tat": r["tom_tat"], "src": r.get("src"), "trang": r.get("trang"),
         })
-        if len(chon) >= 30:
+        if len(chon) >= 60:
             break
 
     de01 = load("toan", "de", "de01.json")
@@ -84,7 +88,20 @@ def main():
              "de": "Parabol $y=ax^2+bx+c$ có bề lõm hướng xuống, cắt $Oy$ tại điểm có tung độ dương và trục đối xứng nằm bên phải $Oy$. Khẳng định đúng là",
              "pa": ["$a<0,\\ b>0,\\ c>0$", "$a>0,\\ b<0,\\ c>0$", "$a<0,\\ b<0,\\ c>0$", "$a<0,\\ b>0,\\ c<0$"],
              "dap_an": "A",
-             "loi_giai": "Bề lõm xuống nên $a<0$. Cắt $Oy$ tại $(0;c)$ với $c>0$. Trục đối xứng $x=-\\dfrac{b}{2a}>0$ mà $a<0$ nên $b>0$. Chọn A."},
+             "loi_giai": "Bề lõm xuống nên $a<0$. Cắt $Oy$ tại $(0;c)$ với $c>0$. Trục đối xứng $x=-\\\\dfrac{b}{2a}>0$ mà $a<0$ nên $b>0$. Chọn A."},
+            {"id": "L-C5.3-3", "loai": "DS", "dang": "C5.3", "muc": "TH",
+             "de": "Parabol $y=ax^2+bx+c$ có bề lõm hướng xuống, cắt $Oy$ tại điểm có tung độ dương, đỉnh nằm bên phải $Oy$. Xét tính đúng/sai:",
+             "y": [
+                 {"t": "a) $a<0$.", "d": True, "gt": "Bề lõm xuống."},
+                 {"t": "b) $c>0$.", "d": True, "gt": "Giao $Oy$ là $(0;c)$ nằm phía trên gốc $O$."},
+                 {"t": "c) $b<0$.", "d": False, "gt": "$-\\dfrac{b}{2a}>0$ mà $a<0$ nên $b>0$."},
+                 {"t": "d) $abc>0$.", "d": False, "gt": "$a<0$, $b>0$, $c>0$ nên $abc<0$."},
+             ],
+             "loi_giai": "Từ hình: $a<0$, $c>0$, $b>0$. Vậy a) Đúng, b) Đúng, c) Sai, d) Sai vì $abc<0$."},
+            {"id": "L-C5.3-2", "loai": "TLN", "dang": "C5.3", "muc": "VD",
+             "de": "Parabol $y=ax^2+bx+c$ có $a=2$ và trục đối xứng $x=\\dfrac{3}{4}$. Tính $b$.",
+             "dap_an": "-3",
+             "loi_giai": "Trục đối xứng $x=-\\dfrac{b}{2a}=\\dfrac{3}{4}$ nên $b=-2a\\cdot\\dfrac{3}{4}=-2\\cdot2\\cdot\\dfrac{3}{4}=-3$."},
         ],
         "C5.6": [
             {"id": "L-C5.6-1", "loai": "TLN", "dang": "C5.6", "muc": "VD",
@@ -109,7 +126,7 @@ def main():
     goi = {
         "etag": "\"mock-1\"", "mon": "toan", "tao_luc": 1765200000000,
         "meta": meta, "muc_luc": muc_luc, "pham_vi": pham_vi, "cau_truc": cau_truc, "taxonomy": taxo,
-        "tan_suat": tan_suat, "kienthuc": kienthuc, "cau_that": chon, "de": de_list, "luyen": luyen,
+        "tan_suat": tan_suat, "kienthuc": kienthuc, "tom_tat": tom_tat, "cau_that": chon, "de": de_list, "luyen": luyen,
         "_mock": {"de": {de01["id"]: de01}, "luyen": luyen_mau},
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

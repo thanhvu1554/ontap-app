@@ -141,57 +141,71 @@ struct VectorSplash: View {
         return out
     }()
 
+    /// Hộp chữ trong hệ toạ độ đơn vị: x từ 0,05 đến 0,97; y từ 0,03 đến 0,70. Tâm hộp là (0,51; 0,365).
+    private static let centerX: CGFloat = 0.51
+    private static let centerY: CGFloat = 0.365
+
     var body: some View {
-        let caption = Ease.seg(p, 0.55, 0.78) * (1 - Ease.seg(p, 0.85, 1.0))
-        ZStack {
-            Canvas { ctx, size in
-                let side = min(size.width - 56, 340)
-                let origin = CGPoint(x: (size.width - side) / 2, y: size.height * 0.42 - side * 0.35)
-                func map(_ pt: CGPoint) -> CGPoint { CGPoint(x: origin.x + pt.x * side, y: origin.y + pt.y * side) }
-                for (i, a) in Self.arrows.enumerated() {
-                    // Hạt giả ngẫu nhiên xác định theo chỉ số: hướng bay vào và hướng tan.
-                    let ang = Double(i) * 2.399963
-                    let fly = Ease.out(Ease.seg(p, 0.0 + 0.012 * Double(i), 0.52 + 0.012 * Double(i)))
-                    let away = CGFloat(1 - fly) * size.width * 0.9
-                    let dx = CGFloat(cos(ang)) * away
-                    let dy = CGFloat(sin(ang)) * away * 0.8
-                    let dissolve = Ease.seg(p, 0.8, 1.0)
-                    let alpha = (0.15 + 0.85 * fly) * (1 - dissolve)
-                    let t = map(a.tail), h = map(a.head)
-                    let tail = CGPoint(x: t.x + dx, y: t.y + dy), head = CGPoint(x: h.x + dx, y: h.y + dy)
-                    var line = Path()
-                    line.move(to: tail)
-                    line.addLine(to: head)
-                    let ux = head.x - tail.x, uy = head.y - tail.y
-                    let len = max(0.001, hypot(ux, uy))
-                    let nx = ux / len, ny = uy / len
-                    let hs: CGFloat = 7
-                    line.move(to: CGPoint(x: head.x - nx * hs + ny * hs * 0.6, y: head.y - ny * hs - nx * hs * 0.6))
-                    line.addLine(to: head)
-                    line.addLine(to: CGPoint(x: head.x - nx * hs - ny * hs * 0.6, y: head.y - ny * hs + nx * hs * 0.6))
-                    ctx.stroke(line, with: .color(Palette.accent.opacity(alpha)),
-                               style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
-                    // Tan thành hạt
-                    if dissolve > 0 {
-                        let mid = CGPoint(x: (head.x + tail.x) / 2, y: (head.y + tail.y) / 2)
-                        for k in 0..<3 {
-                            let pa = ang + Double(k) * 2.1
-                            let dist = dissolve * (26 + Double(k) * 14)
-                            let c = CGPoint(x: mid.x + CGFloat(cos(pa) * dist), y: mid.y + CGFloat(sin(pa) * dist - dissolve * 10))
-                            let r = CGFloat(3.2 * (1 - dissolve) + 0.6)
-                            ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
-                                     with: .color(Palette.accent.opacity((1 - dissolve) * 0.9)))
+        // 0 – 0,55 mũi tên bay vào (mỗi mũi tên trễ một chút); 0,55 – 0,72 giữ nguyên chữ ghép;
+        // 0,72 – 0,95 mũi tên mờ dần và chữ "Ôn" liền nét hiện lên đúng chỗ; cuối cùng chữ ở lại.
+        let hold = Ease.seg(p, 0.72, 0.95)
+        let caption = Ease.seg(p, 0.7, 0.95)
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let side = min(w - 56, 340)
+            let cy = h * 0.42
+            ZStack {
+                Canvas { ctx, size in
+                    let origin = CGPoint(x: size.width / 2 - Self.centerX * side, y: cy - Self.centerY * side)
+                    func map(_ pt: CGPoint) -> CGPoint { CGPoint(x: origin.x + pt.x * side, y: origin.y + pt.y * side) }
+                    for (i, a) in Self.arrows.enumerated() {
+                        // Hướng bay vào xác định theo chỉ số (giả ngẫu nhiên).
+                        let ang = Double(i) * 2.399963
+                        let fly = Ease.out(Ease.seg(p, 0.008 * Double(i), 0.36 + 0.008 * Double(i)))
+                        let away = CGFloat(1 - fly) * size.width * 0.9
+                        let dx = CGFloat(cos(ang)) * away
+                        let dy = CGFloat(sin(ang)) * away * 0.8
+                        let alpha = (0.15 + 0.85 * fly) * (1 - hold)
+                        if alpha <= 0.001 { continue }
+                        let t = map(a.tail), hd = map(a.head)
+                        let tail = CGPoint(x: t.x + dx, y: t.y + dy), head = CGPoint(x: hd.x + dx, y: hd.y + dy)
+                        var line = Path()
+                        line.move(to: tail)
+                        line.addLine(to: head)
+                        let ux = head.x - tail.x, uy = head.y - tail.y
+                        let len = max(0.001, hypot(ux, uy))
+                        let nx = ux / len, ny = uy / len
+                        let hs: CGFloat = 7
+                        line.move(to: CGPoint(x: head.x - nx * hs + ny * hs * 0.6, y: head.y - ny * hs - nx * hs * 0.6))
+                        line.addLine(to: head)
+                        line.addLine(to: CGPoint(x: head.x - nx * hs - ny * hs * 0.6, y: head.y - ny * hs + nx * hs * 0.6))
+                        ctx.stroke(line, with: .color(Palette.accent.opacity(alpha)),
+                                   style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                        // Hạt nhỏ bắn ra khi mũi tên nhường chỗ cho chữ.
+                        if hold > 0 {
+                            let mid = CGPoint(x: (head.x + tail.x) / 2, y: (head.y + tail.y) / 2)
+                            for k in 0..<2 {
+                                let pa = ang + Double(k) * 2.1
+                                let dist = hold * (14 + Double(k) * 10)
+                                let c = CGPoint(x: mid.x + CGFloat(cos(pa) * dist), y: mid.y + CGFloat(sin(pa) * dist))
+                                let r = CGFloat(2.6 * (1 - hold) + 0.4)
+                                ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
+                                         with: .color(Palette.accent.opacity((1 - hold) * 0.8)))
+                            }
                         }
                     }
                 }
-            }
-            VStack {
-                Spacer()
+                Text("Ôn")
+                    .font(.system(size: side * 0.7, weight: .semibold, design: .serif))
+                    .foregroundStyle(Palette.accent)
+                    .opacity(hold)
+                    .scaleEffect(0.94 + 0.06 * hold)
+                    .position(x: w / 2, y: cy)
                 Text("Ôn thi cuối kỳ I")
                     .font(TypeScale.title)
                     .foregroundStyle(Ink.secondary)
                     .opacity(caption)
-                    .padding(.bottom, 150)
+                    .position(x: w / 2, y: cy + side * 0.5 + 56)
             }
         }
     }

@@ -8,6 +8,7 @@ struct RootView: View {
     @State private var drag: CGFloat = 0
     @State private var splash: SplashKind?
     @State private var launched = false
+    @Namespace private var zoomNS
 
     private let edge: CGFloat = 28
 
@@ -57,6 +58,7 @@ struct RootView: View {
                     RouteView(model: model, route: route)
                 }
         }
+        .environment(\.zoomNamespace, zoomNS)
     }
 
     private func setDrawer(_ open: Bool) {
@@ -136,8 +138,18 @@ struct RootView: View {
                 if !model.chat.busy && model.chat.items.count >= 2 { break }
             }
             await signalReady(after: 1.0)
-        case .dang: model.path = [.dang("C5.3")]; await signalReady(after: 1.2)
-        case .luyen: model.path = [.luyen]; await signalReady(after: 1.2)
+        case .chuong: model.path = [.luyen]; await signalReady(after: 1.2)
+        case .chuongds: model.path = [.luyen, .chuong("C5")]; await signalReady(after: 1.2)
+        case .tomtat: model.path = [.luyen, .chuong("C5"), .tomTat("C5")]; await signalReady(after: 1.8)
+        case .dang: await mockDang(tab: "kienthuc", ma: "C5.3", preset: nil, wait: 1.8)
+        case .dang8020: await mockDang(tab: "8020", ma: "C5.6", preset: nil, wait: 1.8)
+        case .dangthat: await mockDang(tab: "dethat", ma: "C5.3", preset: nil, wait: 1.8)
+        case .luyen: await mockDang(tab: "luyen", ma: "C5.3", preset: "tn", wait: 2.0)
+        case .luyentln: await mockDang(tab: "luyen", ma: "C5.3", preset: "tln", wait: 2.0)
+        case .luyends: await mockDang(tab: "luyen", ma: "C5.3", preset: "ds", wait: 2.0)
+        case .luyentl: await mockDang(tab: "luyen", ma: "C5.3", preset: "tl", wait: 2.0)
+        case .luyenxong: await mockDang(tab: "luyen", ma: "C5.3", preset: "xong", wait: 0.7)
+        case .luyenjob: await mockDang(tab: "luyen", ma: "C5.3", preset: "job", wait: 2.0)
         case .matran: model.path = [.matran]; await signalReady(after: 1.2)
         case .taode: model.path = [.taoDe]; await signalReady(after: 1.2)
         case .de: model.path = [.de]; await signalReady(after: 1.2)
@@ -145,6 +157,14 @@ struct RootView: View {
         case .nap: model.path = [.nap]; await signalReady(after: 1.2)
         case .caidat: model.path = [.caidat]; await signalReady(after: 1.2)
         }
+    }
+
+    /// Mở thẳng màn dạng ở một tab (và một tình huống mẫu) để chụp ảnh.
+    private func mockDang(tab: String, ma: String, preset: String?, wait: Double) async {
+        model.luyen.startTab = tab
+        model.luyen.mockPreset = preset
+        model.path = [.luyen, .chuong(GoiDuLieu.chuongCua(ma)), .dang(ma)]
+        await signalReady(after: wait)
     }
 
     private func waitForPage() async {

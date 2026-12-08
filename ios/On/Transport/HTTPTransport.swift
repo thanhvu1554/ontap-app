@@ -156,6 +156,62 @@ final class HTTPTransport: OnTransport {
         }
     }
 
+    // MARK: Job dài
+
+    func startJob(_ request: JobRequest) -> AsyncThrowingStream<StreamEvent, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    struct Created: Decodable { var jobId: String }
+                    let body = try OnJSON.encode(request)
+                    let (data, _) = try await self.send(self.make("/jobs", method: "POST", body: body,
+                                                                  contentType: "application/json", timeout: 20))
+                    let created = try OnJSON.decode(Created.self, from: data)
+                    try await self.follow(path: "/stream/\(created.jobId)", continuation)
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    /// Đọc một luồng SSE tới khi có `done`/`error`; rớt giữa chừng thì nối lại bằng Last-Event-ID.
+    private func follow(path: String, _ out: AsyncThrowingStream<StreamEvent, Error>.Continuation) async throws {
+        var parser = SSEParser()
+        var attempt = 0
+        var finished = false
+        while !finished {
+            var req = make(path, timeout: 35)
+            req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+            if let last = parser.lastEventID { req.setValue(String(last), forHTTPHeaderField: "Last-Event-ID") }
+            do {
+                let (bytes, resp) = try await session.bytes(for: req)
+                guard let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+                    throw TransportError.badResponse
+                }
+                attempt = 0
+                for try await byte in bytes {
+                    guard let raw = parser.feed(byte: byte) else { continue }
+                    let ev = StreamEvent.decode(raw)
+                    out.yield(ev)
+                    if ev.ketThuc { finished = true; break }
+                }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch let error as URLError where error.code == .cancelled {
+                throw error
+            } catch {
+                // rớt giữa chừng: nối lại bên dưới
+            }
+            if finished { break }
+            attempt += 1
+            if attempt > 8 { throw TransportError.dropped }
+            try await Task.sleep(for: .milliseconds(min(4000, 300 * (1 << min(attempt, 4)))))
+        }
+    }
+
     // MARK: Sự kiện toàn cục
 
     func globalEvents() -> AsyncStream<SSEEvent> {
