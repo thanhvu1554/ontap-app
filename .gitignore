@@ -5,3 +5,4 @@ DerivedData/
 __pycache__/
 *.xcodeproj/
 server/.data/
+.tmp/
