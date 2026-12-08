@@ -4,8 +4,8 @@
 set -euo pipefail
 APP="${1:-}"; OUT="${2:-screenshots}"
 BUNDLE_ID="${BUNDLE_ID:-com.thanhvu.on}"
-SCREENS="${SCREENS:-chat chathist chatstream chatdone drawer chuong chuongds tomtat dang dang8020 dangthat luyen luyentln luyends luyentl luyenxong luyenjob matran taode de lambai nap caidat}"
-SPLASHES="${SPLASHES:-1 2 3 4 5 6}"
+SCREENS="${SCREENS:-luyenjob}" #chat chathist chatstream chatdone drawer chuong chuongds tomtat dang dang8020 dangthat luyen luyentln luyends luyentl luyenxong luyenjob matran taode de lambai nap caidat}"
+SPLASHES="${SPLASHES:-}"
 mkdir -p "$OUT"
 
 UDID=$(xcrun simctl list devices available -j | jq -r '
@@ -43,7 +43,9 @@ shot() { # <tên file> <đối số app...>
     xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "thanhvu" || echo "(app không còn chạy)"
     local ips
     ips=$(ls -t ~/Library/Logs/DiagnosticReports/On-*.ips 2>/dev/null | head -1 || true)
-    if [ -n "$ips" ]; then grep -E '"(exception|termination|asi|faultingThread)"|crashed|\.swift' "$ips" | head -25 || true; fi
+    if [ -n "$ips" ]; then
+      tail -n +2 "$ips" | jq -r '(.asi // {} | tostring), (.threads[]? | select(.triggered) | .frames[:22][] | "\(.imageIndex) \(.symbol // "?") \(.sourceFile // "") \(.sourceLine // "")")' 2>&1 | head -40 || true
+    fi
   fi
   sleep "${SHOT_DELAY:-0.6}"
   xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null
