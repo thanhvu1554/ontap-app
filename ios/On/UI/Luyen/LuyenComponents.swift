@@ -148,11 +148,10 @@ struct FilterChip: View {
 
 private struct InkBarShape: Shape {
     var progress: CGFloat
-    var phase: CGFloat
 
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { AnimatablePair(progress, phase) }
-        set { progress = newValue.first; phase = newValue.second }
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
     }
 
     func path(in rect: CGRect) -> Path {
@@ -165,7 +164,7 @@ private struct InkBarShape: Shape {
         let steps = 16
         for i in 0...steps {
             let t = CGFloat(i) / CGFloat(steps)
-            let x = edge + wobble * sin(t * 7 + phase)
+            let x = edge + wobble * sin(t * 7)
             p.addLine(to: CGPoint(x: min(rect.width, max(0, x)), y: rect.height * t))
         }
         p.addLine(to: CGPoint(x: 0, y: rect.height))
@@ -173,7 +172,7 @@ private struct InkBarShape: Shape {
         // Vài giọt mực loang phía trước mép.
         if frac < 1 {
             for k in 0..<3 {
-                let r = rect.height * (0.16 + 0.07 * CGFloat(k)) * (1 + 0.25 * sin(phase * 1.3 + CGFloat(k)))
+                let r = rect.height * (0.16 + 0.07 * CGFloat(k)) * (1 + 0.25 * sin(CGFloat(k) * 1.7))
                 let cx = edge + wobble + 6 + CGFloat(k) * 9
                 guard cx + r < rect.width else { continue }
                 p.addEllipse(in: CGRect(x: cx - r, y: rect.midY - r + CGFloat(k - 1) * 2, width: r * 2, height: r * 2))
@@ -186,21 +185,16 @@ private struct InkBarShape: Shape {
 struct InkProgressBar: View {
     let progress: Double
     var height: CGFloat = 10
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: nil, paused: reduceMotion || progress >= 1)) { tl in
-            let phase = reduceMotion ? 0 : CGFloat(tl.date.timeIntervalSinceReferenceDate * 3.2)
-            InkBarShape(progress: CGFloat(progress), phase: phase.truncatingRemainder(dividingBy: 2 * .pi * 40))
-                .fill(Palette.accent)
-                .frame(height: height)
-                .background(Ink.wash, in: Capsule())
-                .clipShape(Capsule())
-        }
-        .frame(height: height)
-        .animation(Motion.smooth, value: progress)
-        .accessibilityElement(children: .ignore)
-        .accessibilityValue("\(Int(progress * 100)) phần trăm")
+        InkBarShape(progress: CGFloat(min(1, max(0, progress))))
+            .fill(Palette.accent)
+            .frame(height: height)
+            .background(Ink.wash, in: Capsule())
+            .clipShape(Capsule())
+            .animation(Motion.smooth, value: progress)
+            .accessibilityElement(children: .ignore)
+            .accessibilityValue("\(Int(progress * 100)) phần trăm")
     }
 }
 

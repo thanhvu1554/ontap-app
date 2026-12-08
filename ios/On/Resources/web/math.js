@@ -54,6 +54,23 @@
 
   if (global.ResizeObserver) new ResizeObserver(report).observe(root);
 
+  // Dính dấu câu đứng ngay sau công thức vào công thức để không rớt dòng một mình.
+  function glue() {
+    var ks = root.querySelectorAll("span.katex:not(.katex-display span)");
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i], n = k.nextSibling;
+      if (!n || n.nodeType !== 3) continue;
+      var m = /^[.,;:!?)…]+/.exec(n.nodeValue);
+      if (!m) continue;
+      var w = document.createElement("span");
+      w.style.whiteSpace = "nowrap";
+      k.parentNode.insertBefore(w, k);
+      w.appendChild(k);
+      w.appendChild(document.createTextNode(m[0]));
+      n.nodeValue = n.nodeValue.slice(m[0].length);
+    }
+  }
+
   global.math = {
     setTheme: function (t) {
       if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
@@ -64,6 +81,7 @@
       root.className = "md " + (o.font === "serif" ? "serif" : "sans") + " s-" + (o.size || "body") +
         (o.steps ? " steps" : "") + (o.muted ? " muted" : "");
       root.innerHTML = build(md, o);
+      glue();
       report();
     }
   };

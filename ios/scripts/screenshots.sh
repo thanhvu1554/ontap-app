@@ -39,7 +39,11 @@ shot() { # <tên file> <đối số app...>
   if [ "$ok" = 0 ]; then
     echo "!! $name: hết giờ chờ shot-ready"
     ls -la "$container/tmp" 2>&1 | head -5 || true
-    ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "^On" | head -3 || true
+    ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5 || true
+    xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "thanhvu" || echo "(app không còn chạy)"
+    local ips
+    ips=$(ls -t ~/Library/Logs/DiagnosticReports/On-*.ips 2>/dev/null | head -1 || true)
+    if [ -n "$ips" ]; then grep -E '"(exception|termination|asi|faultingThread)"|crashed|\.swift' "$ips" | head -25 || true; fi
   fi
   sleep "${SHOT_DELAY:-0.6}"
   xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null
