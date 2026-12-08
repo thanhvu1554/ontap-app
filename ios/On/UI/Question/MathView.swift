@@ -129,10 +129,12 @@ struct MathView: View {
         return .system(size: size, weight: .regular, design: style.serif ? .serif : .default)
     }
 
+    private static let specials: Set<Character> = ["$", "\\", "*", "_", "`", "|", "#", "@", "[", "]", "~"]
+
     /// Không có ký hiệu markdown/LaTeX nào thì dùng `Text` thẳng.
     static func isPlain(_ s: String, _ st: MathStyle) -> Bool {
         if st.steps { return false }
-        for ch in s where "$\*_`|#@[]~".contains(ch) { return false }
+        for ch in s where Self.specials.contains(ch) { return false }
         for line in s.split(separator: "\n") {
             if line.hasPrefix("- ") || line.hasPrefix("+ ") { return false }
             let digits = line.prefix(while: { $0.isNumber })
