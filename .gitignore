@@ -1,0 +1,7 @@
+build/
+*.ipa
+DerivedData/
+.DS_Store
+__pycache__/
+*.xcodeproj/
+server/.data/
