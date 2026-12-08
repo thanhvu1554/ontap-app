@@ -53,6 +53,7 @@ App gọi khi mở app (song song với tải bundle), hiển thị chấm trạ
  "taxonomy":{...},                   // taxonomy.json
  "tan_suat":{"C5.3":{"de_that":7,"tong":12,"theo_loai":{"TN":5,"DS":1,"TLN":1,"TL":0}}},  // tính từ ma_tran/all.jsonl + nguon.json
  "kienthuc":{"C5":{...}},            // mọi kienthuc/Cx.json
+ "tom_tat":{"C5":{...}},             // tóm tắt 80/20: tom_tat/Cx.json (kiểu TomTat trong SCHEMA.md): mot_cau, cot_loi, cong_thuc_vang, dang[{ma,hang,hang_chuong,chot,meo,bay}]
  "cau_that":[{"id":"doc1-001","ma":"C8.1","phan":"TN","muc_do":"NB","tom_tat":"...","src":"doc1","trang":1}],  // bỏ dap_an "(HS khoanh)"
  "de":[{"id":"toan-d01","ten":"...","so_cau":12,"thoi_gian":45,"tao_luc":0,"nguon":"tay"}],   // danh sách, không kèm câu
  "luyen":{"C5.3":{"so_cau":10}}}     // ngân hàng câu luyện đã sinh (đếm)

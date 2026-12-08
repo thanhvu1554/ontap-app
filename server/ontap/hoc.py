@@ -52,6 +52,7 @@ class Hoc:
         fs += [self._p(mon, "sgk", "muc_luc.json"), self._p(mon, "ma_tran", "all.jsonl"),
                os.path.join(self.ht, "cau_truc_de.json")]
         fs += sorted(glob.glob(self._p(mon, "kienthuc", "*.json")))
+        fs += sorted(glob.glob(self._p(mon, "tom_tat", "*.json")))
         fs += sorted(glob.glob(self._p(mon, "de", "*.json")))
         if mon == "toan":
             fs += sorted(glob.glob(os.path.join(self.luyen_dir, "*.json")))
@@ -194,7 +195,7 @@ class Hoc:
         ts = self.tan_suat(d)
         luyen = self.luyen_dem() if mon == "toan" else {}
         der = {"tan_suat": ts, "matran": self._matran(mon, d, ts, luyen, self._co_kt(mon)),
-               "mucluc_thi": self._mucluc(mon, d, ts), "luyen": luyen}
+               "mucluc_thi": self._mucluc(mon, d, ts, vang=self._vang(mon)), "luyen": luyen}
         with self.lock:
             self._cache[mon] = {"etag": tag, "derived": der}
         return der
@@ -221,14 +222,24 @@ class Hoc:
     def matran(self, mon):
         return self._dan_xuat(mon)["matran"]
 
+    def _vang(self, mon):
+        """Mã các dạng hạng 'vang' trên toàn đề (tóm tắt 80/20)."""
+        out = set()
+        for f in glob.glob(self._p(mon, "tom_tat", "*.json")):
+            for x in (jload(f, {}) or {}).get("dang", []):
+                if x.get("hang") == "vang":
+                    out.add(x.get("ma"))
+        return out
+
     # ---------- mục lục kiến thức thi (≤ 6 KB) ----------
     @staticmethod
-    def _mucluc(mon, d, ts, gioi_han=6000):
+    def _mucluc(mon, d, ts, gioi_han=6000, vang=frozenset()):
         meta_ky = d["pv"].get("ky_thi", "")
         for ten_max in (60, 48, 40, 32, 24):
             dong = [f"# Mục lục kiến thức thi ({mon}) · {meta_ky}",
                     "Mỗi dạng: mã Tên [bài SGK · số lần ra trong ĐỀ THẬT/tổng câu đã chép]. "
-                    "Phạm vi: trọng tâm = học sau giữa kỳ (vào cả tự luận); cũ = đã thi giữa kỳ (chủ yếu TN); ngoài = không thi."]
+                    "Phạm vi: trọng tâm = học sau giữa kỳ (vào cả tự luận); cũ = đã thi giữa kỳ (chủ yếu TN); ngoài = không thi. "
+                    "★ = dạng vàng theo 80/20 (20% dạng mang nhiều điểm nhất): ưu tiên khi gợi ý ôn."]
             for cd in sorted(d["taxo"], key=so_chuong):
                 c = d["taxo"][cd]
                 cv = d["pv"].get("chuong", {}).get(cd, {"muc": "trong_tam"})
@@ -240,7 +251,8 @@ class Hoc:
                     ten = x["ten"] if len(x["ten"]) <= ten_max else x["ten"][:ten_max - 1] + "…"
                     # chỉ ghi phạm vi riêng khi khác phạm vi của chương
                     ghi = f" ({PV_TEN.get(pv, pv)})" if pv != cv["muc"] else ""
-                    dong.append(f"{x['ma']} {ten}{ghi} [b{x.get('bai')} · {s['de_that']}/{s['tong']}]")
+                    sao = "★" if x["ma"] in vang else ""
+                    dong.append(f"{sao}{x['ma']} {ten}{ghi} [b{x.get('bai')} · {s['de_that']}/{s['tong']}]")
             txt = "\n".join(dong) + "\n"
             if len(txt.encode("utf-8")) <= gioi_han:
                 return txt
@@ -263,6 +275,9 @@ class Hoc:
         kt = {}
         for f in sorted(glob.glob(self._p(mon, "kienthuc", "*.json"))):
             kt[os.path.basename(f)[:-5]] = jload(f, {})
+        tt = {}  # tóm tắt 80/20 (tools/tom_tat_8020.py)
+        for f in sorted(glob.glob(self._p(mon, "tom_tat", "*.json"))):
+            tt[os.path.basename(f)[:-5]] = jload(f, {})
         that = []
         for r in d["rows"]:
             x = {k: r.get(k) for k in ("id", "ma", "phan", "muc_do", "tom_tat", "src", "trang")}
@@ -275,7 +290,7 @@ class Hoc:
                "meta": jload(self._p(mon, "meta.json"), {}),
                "muc_luc": jload(self._p(mon, "sgk", "muc_luc.json"), {}),
                "pham_vi": d["pv"], "cau_truc": ct, "taxonomy": d["taxo"],
-               "tan_suat": der["tan_suat"], "kienthuc": kt, "cau_that": that,
+               "tan_suat": der["tan_suat"], "kienthuc": kt, "tom_tat": tt, "cau_that": that,
                "de": self.ds_de(mon), "luyen": der["luyen"]}
         gz = gzip.compress(jdump(obj).encode("utf-8"), 6)
         with self.lock:
@@ -301,6 +316,11 @@ class Hoc:
                                 "Lỗi hay sai: " + " ".join(dg.get("loi_hay_sai", [])),
                                 f"Ví dụ: {vd.get('de', '')} → {vd.get('giai', '')}"]
                         out.append("\n".join(bits)[:2500])
+                tt = jload(self._p(mon, "tom_tat", f"{x['cd']}.json"), {}) or {}
+                for dg in tt.get("dang", []):
+                    if dg.get("ma") == ma:  # phần chốt 80/20 của dạng
+                        out.append(f"Chốt 80/20 (hạng {dg.get('hang')}): " + " ".join(dg.get("chot", []))
+                                   + f" Mẹo: {dg.get('meo', '')} Bẫy: {dg.get('bay', '')}")
         if cau_id and MA_RE.match(cau_id):
             r = next((r for r in jsonl(self._p(mon, "ma_tran", "all.jsonl")) if r.get("id") == cau_id), None)
             if r:
