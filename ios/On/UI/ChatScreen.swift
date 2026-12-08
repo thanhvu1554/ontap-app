@@ -45,6 +45,8 @@ struct ChatScreen: View {
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: scheme, initial: true) { _, new in chat.page.setTheme(dark: new == .dark) }
         .onChange(of: model.drawerOpen) { _, open in if open { focused = false } }
+        .onChange(of: focused) { _, f in if f { chat.warmUp() } }
+        .onChange(of: model.chatModelID) { _, _ in if focused { chat.warmUp() } }
     }
 
     // MARK: Thanh trên

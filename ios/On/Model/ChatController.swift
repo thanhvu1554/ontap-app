@@ -155,6 +155,19 @@ final class ChatController {
 
     // MARK: Gửi một lượt
 
+    @ObservationIgnored private var lastWarm: (key: String, at: Date)?
+
+    /// Gọi khi chạm ô soạn / đổi model: server mở sẵn Claude để chữ đầu đến sau ~1 s thay vì ~6 s.
+    func warmUp() {
+        guard phase == .idle, let model else { return }
+        let modelID = model.chatModelID
+        let key = "\(chatID ?? "new")|\(modelID ?? "")"
+        if let w = lastWarm, w.key == key, Date().timeIntervalSince(w.at) < 60 { return }
+        lastWarm = (key, Date())
+        let transport = model.transport, id = chatID
+        Task.detached(priority: .utility) { await transport.warm(chatID: id, modelID: modelID) }
+    }
+
     func send(_ raw: String? = nil, boiCanh: BoiCanh? = nil) {
         guard phase == .idle, let model else { return }
         let text = (raw ?? draft).trimmingCharacters(in: .whitespacesAndNewlines)

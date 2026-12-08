@@ -94,6 +94,14 @@ final class HTTPTransport: OnTransport {
         _ = try? await send(make("/stream/\(turnID)/cancel", method: "POST", timeout: 8))
     }
 
+    func warm(chatID: String?, modelID: String?) async {
+        var body: [String: String] = [:]
+        if let modelID { body["model"] = modelID }
+        let data = try? JSONSerialization.data(withJSONObject: body)
+        _ = try? await send(make("/chats/\(chatID ?? "new")/warm", method: "POST", body: data,
+                                 contentType: "application/json", timeout: 8))
+    }
+
     // MARK: Stream một lượt chat
 
     func sendTurn(chatID: String?, _ request: TurnRequest) -> AsyncThrowingStream<StreamEvent, Error> {

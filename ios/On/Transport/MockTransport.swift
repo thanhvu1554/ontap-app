@@ -155,6 +155,7 @@ final class MockTransport: OnTransport {
     }()
 
     func cancel(turnID: String) async {}
+    func warm(chatID: String?, modelID: String?) async {}
     func upload(jpeg: Data) async throws -> String { "u_mock.jpg" }
     func pushAttempts(_ attempts: [Attempt]) async throws {}
     func pullAttempts(since: Int64) async throws -> TienDoPage { TienDoPage(attempts: [], now: since) }
