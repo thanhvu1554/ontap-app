@@ -197,7 +197,12 @@ class Runner:
         m, e = MODELS[t.model_id]
         cmd = base + ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
                       "--include-partial-messages", "--model", m, "--effort", e,
-                      "--append-system-prompt-file", t.system_file, "--allowedTools", t.tools]
+                      "--append-system-prompt-file", t.system_file, "--allowedTools", t.tools,
+                      # Cắt ngữ cảnh thừa: không MCP/connector, không skill, chỉ tool cần dùng.
+                      # Đo trên box: 81k → ~12k token đầu vào mỗi lượt, nhanh gấp ~4 lần.
+                      "--strict-mcp-config", "--disable-slash-commands", "--setting-sources", "project",
+                      "--exclude-dynamic-system-prompt-sections",
+                      "--tools", ",".join(dict.fromkeys(x.split("(")[0].strip() for x in t.tools.split(",") if x.strip()))]
         if sid:
             cmd += ["--resume", sid]
         return Proc(cmd, self.root, (t.kind, t.key, t.model_id) if t.kind == "chat" else None)
