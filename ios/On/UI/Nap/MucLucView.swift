@@ -16,8 +16,8 @@ struct MucLucView: View {
                     Text("Mục lục kiến thức thi")
                         .font(TypeScale.largeTitle)
                         .foregroundStyle(Palette.ink)
-                    if let d = doc, !d.ghiChu.isEmpty {
-                        Text(d.ghiChu)
+                    if doc != nil {
+                        Text("Số bên phải mỗi dạng là số lần ra trong đề thật. ★ là dạng vàng 80/20, nên ôn trước. Chạm một dạng để mở.")
                             .font(TypeScale.caption)
                             .foregroundStyle(Ink.secondary)
                             .fixedSize(horizontal: false, vertical: true)

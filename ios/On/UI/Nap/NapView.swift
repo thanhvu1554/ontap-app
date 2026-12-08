@@ -88,13 +88,14 @@ struct NapView: View {
                         .foregroundStyle(Ink.secondary)
                 }
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: Space.s)], spacing: Space.s) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: Space.s)], spacing: Space.s) {
                 ForEach(anh) { a in
                     Image(uiImage: a.thumb)
                         .resizable()
                         .scaledToFill()
-                        .frame(minWidth: 0, maxWidth: .infinity)
-                        .aspectRatio(1, contentMode: .fit)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 118)
+                        .clipped()
                         .clipShape(RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
                         .overlay(alignment: .topTrailing) {
                             Button {
@@ -129,7 +130,7 @@ struct NapView: View {
             }
             .foregroundStyle(Palette.accent)
             .frame(maxWidth: .infinity)
-            .aspectRatio(1, contentMode: .fit)
+            .frame(height: 118)
             .background(Palette.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
                 .strokeBorder(Palette.accent.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4])))

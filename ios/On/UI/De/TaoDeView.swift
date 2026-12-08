@@ -117,7 +117,7 @@ struct TaoDeView: View {
                 } else {
                     FlowChips(items: chon.sorted { DeKit.soMa($0) < DeKit.soMa($1) }, vang: vang)
                 }
-                if !vang.isEmpty {
+                if !vang.isEmpty, chon != vang {
                     Button {
                         Haptics.select()
                         withAnimation(Motion.snappy) { chon = vang }

@@ -33,7 +33,7 @@ struct LamBaiView: View {
         }
         .animation(Motion.smooth, value: session.phase)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle(session.phase == .lam ? "" : session.tenDe)
+        .navigationTitle(session.phase == .lam ? "" : (session.phase == .ketQua ? "Kết quả" : session.tenDe))
         .deScreen()
         .toolbar {
             if session.phase == .lam {
