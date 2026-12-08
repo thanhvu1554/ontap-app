@@ -133,12 +133,15 @@ final class PracticeSession {
     var outcomes: [String: QuestionOutcome] = [:]
     var finished = false
     var confetti = 0
+    /// Tăng khi trạng thái bị đặt lại từ ngoài (làm lại, tình huống mẫu) để dựng lại câu đang hiện.
+    var epoch = 0
 
     func reset() {
         index = 0
         answers = [:]
         outcomes = [:]
         finished = false
+        epoch += 1
     }
 
     func soDung(_ items: [Cau]) -> Int { items.filter { outcomes[$0.id]?.dung == true }.count }

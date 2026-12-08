@@ -22,16 +22,15 @@ struct LuyenTab: View {
             } else {
                 progressDots(items)
                 let cau = items[session.index]
-                PracticeQuestion(
+                PracticeHost(
                     cau: cau,
-                    answer: $session.answers[cau.id, default: QuestionAnswer()],
-                    outcome: $session.outcomes[cau.id],
+                    session: session,
                     number: "Câu \(session.index + 1)/\(items.count)",
                     nextTitle: session.index + 1 < items.count ? "Câu tiếp" : "Xem kết quả",
                     onGraded: { o, giay in record(cau, o, giay) },
                     onNext: { next(items) }
                 )
-                .id(cau.id)
+                .id("\(cau.id)#\(session.epoch)")
                 .transition(.asymmetric(insertion: .opacity.combined(with: .move(edge: .trailing)), removal: .opacity))
             }
             generator
@@ -203,5 +202,37 @@ struct LuyenTab: View {
             store.startJob(ma)
         default: break
         }
+        session.epoch += 1
+    }
+}
+
+/// Giữ trạng thái làm của một câu trong `PracticeSession` (sống qua đổi tab) và nối vào `PracticeQuestion`.
+struct PracticeHost: View {
+    let cau: Cau
+    let session: PracticeSession
+    var number: String?
+    var nextTitle: String?
+    var onGraded: (QuestionOutcome, Double) -> Void
+    var onNext: () -> Void
+    @State private var answer: QuestionAnswer
+    @State private var outcome: QuestionOutcome?
+
+    init(cau: Cau, session: PracticeSession, number: String?, nextTitle: String?,
+         onGraded: @escaping (QuestionOutcome, Double) -> Void, onNext: @escaping () -> Void) {
+        self.cau = cau
+        self.session = session
+        self.number = number
+        self.nextTitle = nextTitle
+        self.onGraded = onGraded
+        self.onNext = onNext
+        _answer = State(initialValue: session.answers[cau.id] ?? QuestionAnswer())
+        _outcome = State(initialValue: session.outcomes[cau.id])
+    }
+
+    var body: some View {
+        PracticeQuestion(cau: cau, answer: $answer, outcome: $outcome, number: number, nextTitle: nextTitle,
+                         onGraded: onGraded, onNext: onNext)
+            .onChange(of: answer) { session.answers[cau.id] = answer }
+            .onChange(of: outcome) { session.outcomes[cau.id] = outcome }
     }
 }
