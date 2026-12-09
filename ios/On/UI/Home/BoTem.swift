@@ -46,13 +46,16 @@ struct BoTemCard: View {
                     .buttonStyle(QuietButtonStyle(compact: true))
             }
         }
-        .onAppear { danhDauMoi(vung) }
+        .onAppear {
+            danhDauMoi(vung)
+            if model.options.screen == .botem { caBo = true }
+        }
         .sheet(isPresented: $caBo) {
             NavigationStack {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.xl) {
                         ForEach(tatCa, id: \.self) { c in
-                            DaiTem(model: model, goi: goi, chuong: c, moiDong: [], xuongDong: true) { caBo = false }
+                            DaiTem(model: model, goi: goi, chuong: c, moiDong: model.options.mock ? moiDong : [], xuongDong: true) { caBo = false }
                         }
                     }
                     .padding(Space.l)

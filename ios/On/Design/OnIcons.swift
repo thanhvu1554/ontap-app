@@ -135,9 +135,10 @@ enum IcoTen: String, CaseIterable, Sendable {
             return IcoGlyph(stroke: [.p("M3.5 9.5 C8.3 5.5 15.7 5.5 20.5 9.5 M6.5 13 C9.6 10.6 14.4 10.6 17.5 13 M9.5 16.3 C11 15.2 13 15.2 14.5 16.3 M4 4 L20 20")],
                             fill: [.c(12, 19, 1)])
         case .flame:
-            // Ngọn lửa hai lưỡi: lưỡi chính nhọn lệch trái, lưỡi phụ bên phải.
-            let f = "M12 21.5 C8.1 21.5 5.5 18.9 5.5 15.4 C5.5 11.6 8.6 9.6 9.4 2.5 C12.4 5.2 13.6 8.4 13.1 11.6 C14.3 10.9 15.1 9.6 15.3 8 C17.6 10.3 18.5 12.8 18.5 15.4 C18.5 18.9 15.9 21.5 12 21.5 Z"
-            return IcoGlyph(stroke: [.p(f)], fill: [.p(f)])
+            // Ngọn lửa: viền ngoài hai lưỡi (nét), lõi lửa nhỏ tô đặc ở đáy — đọc ra lửa chứ không ra giọt nước.
+            let ngoai = "M12 21.5 C7.9 21.5 5 18.7 5 15 C5 11.2 7.8 9.2 8.6 5.6 C9 3.9 8.8 2.8 8.6 2.2 C12.6 3.9 15.2 7.3 15 11.2 C16 10.6 16.6 9.5 16.7 8.2 C18.3 10 19 12.4 19 15 C19 18.7 16.1 21.5 12 21.5 Z"
+            let loi = "M12 21.5 C10.2 21.5 9 20.2 9 18.6 C9 16.6 10.6 15.6 11.2 13.3 C13.4 14.6 15 16.4 15 18.6 C15 20.2 13.8 21.5 12 21.5 Z"
+            return IcoGlyph(stroke: [.p(ngoai)], fill: [.p(loi)])
         case .bolt:
             let b = "M13.5 3 L5.5 13.5 H11.5 L10.5 21 L18.5 10.5 H12.5 Z"
             return IcoGlyph(stroke: [.p(b)], fill: [.p(b)])
