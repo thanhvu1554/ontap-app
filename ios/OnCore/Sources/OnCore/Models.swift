@@ -113,11 +113,13 @@ public struct Attempt: Codable, Sendable, Hashable {
     public var diem: Double?
     public var giay: Double
     public var cheDo: String
+    /// Mã môn (`toan`, `ly`…). Lần làm cũ không có: coi là Toán (`MonHoc.cua`).
+    public var mon: String?
 
     public init(ts: Int64, deId: String? = nil, ma: String, cauId: String, loai: LoaiCau, dung: Bool?,
-                diem: Double? = nil, giay: Double, cheDo: String) {
+                diem: Double? = nil, giay: Double, cheDo: String, mon: String? = nil) {
         self.ts = ts; self.deId = deId; self.ma = ma; self.cauId = cauId; self.loai = loai
-        self.dung = dung; self.diem = diem; self.giay = giay; self.cheDo = cheDo
+        self.dung = dung; self.diem = diem; self.giay = giay; self.cheDo = cheDo; self.mon = mon
     }
 }
 
@@ -368,9 +370,11 @@ public struct BoiCanh: Codable, Sendable, Hashable {
     public var ma: String?
     public var cauId: String?
     public var cheDo: String?
+    /// Môn đang học khi hỏi bot (server dùng để lấy đúng ngữ cảnh kiến thức).
+    public var mon: String?
 
-    public init(ma: String? = nil, cauId: String? = nil, cheDo: String? = nil) {
-        self.ma = ma; self.cauId = cauId; self.cheDo = cheDo
+    public init(ma: String? = nil, cauId: String? = nil, cheDo: String? = nil, mon: String? = nil) {
+        self.ma = ma; self.cauId = cauId; self.cheDo = cheDo; self.mon = mon
     }
 }
 
