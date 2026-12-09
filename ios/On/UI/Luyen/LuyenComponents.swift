@@ -14,7 +14,10 @@ struct ProgressRing: View {
             Circle().stroke(Ink.faint, lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: p)
-                .stroke(p >= 0.8 ? Palette.dung : Palette.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(p >= 0.8 ? AnyShapeStyle(Palette.dung)
+                                 : AnyShapeStyle(AngularGradient(colors: [Palette.accentDeep, Palette.accent],
+                                                                 center: .center, startAngle: .zero, endAngle: .degrees(360 * max(p, 0.01)))),
+                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             if showsNumber {
                 Text("\(Int((p * 100).rounded()))")
@@ -52,7 +55,7 @@ struct HangBadge: View {
 
     private func fg(_ h: Hang) -> Color {
         switch h {
-        case .vang: return Palette.onAccent
+        case .vang: return Color.adaptive(light: 0x2A1D00, dark: 0x1A1300)
         case .bac: return Ink.secondary
         case .dong: return Ink.tertiary
         }
@@ -60,7 +63,7 @@ struct HangBadge: View {
 
     private func bg(_ h: Hang) -> Color {
         switch h {
-        case .vang: return Palette.accent
+        case .vang: return Palette.vang
         case .bac: return Color.clear
         case .dong: return Ink.wash
         }
@@ -86,7 +89,7 @@ struct ScopeChip: View {
             .foregroundStyle(onAccent ? Palette.onAccent : (muc == "trong_tam" ? Palette.accent : Ink.secondary))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(onAccent ? Palette.onAccent.opacity(0.2) : (muc == "trong_tam" ? Palette.accent.opacity(0.12) : Ink.wash), in: Capsule())
+            .background(onAccent ? Palette.onAccent.opacity(0.2) : (muc == "trong_tam" ? Palette.accentWash : Ink.wash), in: Capsule())
     }
 }
 
@@ -99,8 +102,7 @@ struct LuyenCard<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+            .surface()
     }
 }
 

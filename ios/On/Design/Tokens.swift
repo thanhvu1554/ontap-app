@@ -16,12 +16,15 @@ enum Space {
 
 /// Quy tắc bo: nút là capsule/tròn; thẻ `card`; chip và ảnh nhỏ `m`; composer `composer`.
 enum Radius {
+    static let xs: CGFloat = 6
     static let s: CGFloat = 8
     static let m: CGFloat = 12
     static let card: CGFloat = 16
     static let l: CGFloat = 20
     static let composer: CGFloat = 26
     static let panel: CGFloat = 32
+    /// Thẻ lớn đầu trang (thẻ môn).
+    static let hero: CGFloat = 28
 }
 
 enum Stroke {
@@ -62,18 +65,27 @@ extension Color {
     }
 }
 
-/// Màu của app: nền giấy ấm, một màu nhấn đất nung; màu phụ chỉ cho trạng thái.
+/// Màu của app: nền giấy ấm (tối: than ấm, không đen tuyền); màu nhấn **đổi theo môn đang học** (xem `SacMon`).
+/// `accent` là thuộc tính tính toán đọc `ThemeState.shared` (@Observable) nên mọi view dùng nó tự vẽ lại khi đổi môn.
 enum Palette {
-    static let paper = Color.adaptive(light: 0xF5F3EC, dark: 0x1F1E1B)
-    static let card = Color.adaptive(light: 0xFFFFFF, dark: 0x2A2925)
-    static let rule = Color.adaptive(light: 0xE6E1D6, dark: 0x3A3832)
-    static let ink = Color.adaptive(light: 0x1F1E1B, dark: 0xECE9E1)
-    static let accent = Color.adaptive(light: 0xC8643B, dark: 0xD97A52)
-    static let onAccent = Color.adaptive(light: 0xFFFFFF, dark: 0x1F1E1B)
-    static let dung = Color.adaptive(light: 0x4E8A5B, dark: 0x6BAA78)
-    static let sai = Color.adaptive(light: 0xC2453D, dark: 0xDB6A62)
+    static let paper = Color.adaptive(light: 0xF4F1EA, dark: 0x141311)
+    /// Nền phụ (vùng nhóm, thanh chọn môn) đậm hơn giấy một chút.
+    static let paperDeep = Color.adaptive(light: 0xEBE6DB, dark: 0x1B1A17)
+    static let card = Color.adaptive(light: 0xFFFFFF, dark: 0x1F1E1B)
+    static let rule = Color.adaptive(light: 0xE3DDD0, dark: 0x34322D)
+    static let ink = Color.adaptive(light: 0x1B1A17, dark: 0xEEEBE3)
+    static var accent: Color { ThemeState.shared.sac.mau }
+    /// Sắc đậm của màu nhấn: cuối dải gradient, chữ nhấn trên nền nhạt.
+    static var accentDeep: Color { ThemeState.shared.sac.dam }
+    /// Nền nhạt pha màu nhấn (chip, ô chọn).
+    static var accentWash: Color { ThemeState.shared.sac.mau.opacity(0.13) }
+    static let onAccent = Color.adaptive(light: 0xFFFFFF, dark: 0x141311)
+    static let dung = Color.adaptive(light: 0x3F8A55, dark: 0x6CC487)
+    static let sai = Color.adaptive(light: 0xC23B33, dark: 0xF0766C)
+    /// Vàng 80/20 (sao dạng vàng) không đổi theo môn để luôn nhận ra.
+    static let vang = Color.adaptive(light: 0xC98A12, dark: 0xF2BE4A)
     /// Bong bóng tin của học sinh.
-    static let bubble = Color.adaptive(light: 0xECE8DC, dark: 0x34322D)
+    static let bubble = Color.adaptive(light: 0xEAE5D8, dark: 0x2C2A26)
     static let dim = Color.black.opacity(0.28)
 
     /// Bốn sắc độ của màu nhấn cho NB/TH/VD/VDC.
@@ -114,6 +126,12 @@ enum TypeScale {
     /// Mã dạng (C5.3…): chữ đơn cách.
     static let mono = Font.system(.caption, design: .monospaced, weight: .semibold)
     static let display = Font.system(size: 96, weight: .semibold, design: .serif).monospacedDigit()
+    /// Tiêu đề mục trong màn (serif, nhỏ hơn `title`).
+    static let section = Font.system(.title3, design: .serif, weight: .semibold)
+    /// Nhãn nhỏ viết hoa trên tiêu đề (eyebrow).
+    static let eyebrow = Font.system(.caption, weight: .bold)
+    /// Số lớn trong thẻ (đếm ngược, phần trăm): serif, co giãn theo Dynamic Type từ cỡ largeTitle.
+    static let bigNumber = Font.system(.largeTitle, design: .serif, weight: .bold).monospacedDigit()
 }
 
 /// Từ vựng chuyển động: mọi animation là một trong các spring này; tôn trọng Reduce Motion.
@@ -126,6 +144,8 @@ enum Motion {
     static let smooth = Animation.spring(duration: 0.42, bounce: 0)
     static let gentle = Animation.spring(duration: 0.7, bounce: 0)
     static let pop = Animation.spring(duration: 0.4, bounce: 0.3)
+    /// Đổi môn: chỉ báo trượt có chút nảy, màu chảy theo.
+    static let swap = Animation.spring(duration: 0.5, bounce: 0.18)
 
     static func respecting(_ reduce: Bool, _ animation: Animation) -> Animation {
         reduce ? snappy : animation

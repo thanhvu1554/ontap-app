@@ -42,7 +42,7 @@ struct TomTatScreen: View {
                 QuestionChip(text: cd, tone: .accent)
                 ScopeChip(muc: goi.phamVi.chuong[cd]?.muc ?? "trong_tam")
                 HStack(spacing: 3) {
-                    Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(Palette.accent)
+                    Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(Palette.vang)
                     Text("\(goi.soDangVang(cd)) dạng vàng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
                 }
             }

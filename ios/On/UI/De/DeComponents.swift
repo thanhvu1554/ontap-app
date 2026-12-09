@@ -4,12 +4,11 @@ import SwiftUI
 // Thành phần dùng chung của Ma trận đề, Tạo đề, Đề của tôi, Nạp kiến thức.
 
 extension View {
-    /// Thẻ trắng ấm, viền mảnh.
+    /// Thẻ chuẩn (bề mặt nổi nhẹ, xem `surface`).
     func deCard(padding: CGFloat = Space.l) -> some View {
         self
             .padding(padding)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+            .surface()
     }
 
     /// Nền giấy cho màn con.
@@ -32,7 +31,13 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal, compact ? Space.l : Space.xl)
             .frame(minHeight: compact ? Size.buttonCompact : Size.button)
             .frame(maxWidth: compact ? nil : .infinity)
-            .background(Capsule().fill(enabled ? Palette.accent : Ink.faint))
+            .background {
+                Capsule().fill(enabled ? AnyShapeStyle(LinearGradient(colors: [Palette.accent, Palette.accentDeep],
+                                                                       startPoint: .top, endPoint: .bottom))
+                                       : AnyShapeStyle(Ink.faint))
+            }
+            .overlay(Capsule().strokeBorder(.white.opacity(enabled ? 0.18 : 0), lineWidth: Stroke.hairline))
+            .shadow(color: Palette.accent.opacity(enabled ? 0.28 : 0), radius: 10, x: 0, y: 5)
             .contentShape(Capsule())
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(configuration.isPressed ? 0.9 : 1)
@@ -82,7 +87,7 @@ struct PhamViChip: View {
             .foregroundStyle(tt ? Palette.accent : Ink.secondary)
             .padding(.horizontal, 6)
             .frame(minHeight: 18)
-            .background((tt ? Palette.accent.opacity(0.12) : Ink.wash), in: Capsule())
+            .background((tt ? Palette.accentWash : Ink.wash), in: Capsule())
     }
 }
 
@@ -91,7 +96,7 @@ struct VangStar: View {
     var body: some View {
         Image(systemName: "star.fill")
             .font(.system(size: size, weight: .semibold))
-            .foregroundStyle(Palette.accent)
+            .foregroundStyle(Palette.vang)
             .accessibilityLabel("Dạng vàng")
     }
 }

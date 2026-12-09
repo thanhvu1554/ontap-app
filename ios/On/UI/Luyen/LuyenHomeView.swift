@@ -101,7 +101,7 @@ struct LuyenHomeView: View {
                         Text("Thành thạo \(model.tienDo.soThanhThao(all))/\(all.count) dạng")
                             .font(TypeScale.callout).foregroundStyle(Ink.secondary)
                         HStack(spacing: 4) {
-                            Image(systemName: "star.fill").font(.system(size: 11)).foregroundStyle(Palette.accent)
+                            Image(systemName: "star.fill").font(.system(size: 11)).foregroundStyle(Palette.vang)
                             Text("Dạng vàng \(model.tienDo.soThanhThao(vang))/\(vang.count)")
                                 .font(TypeScale.callout).foregroundStyle(Ink.secondary)
                         }
@@ -147,7 +147,7 @@ struct ChuongCardView: View {
                             Text("\(maDang.count) dạng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
                             if vang > 0 {
                                 HStack(spacing: 3) {
-                                    Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(Palette.accent)
+                                    Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(Palette.vang)
                                     Text("\(vang) vàng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
                                 }
                             }
