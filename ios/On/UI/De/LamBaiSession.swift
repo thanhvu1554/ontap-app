@@ -39,6 +39,8 @@ final class LamBaiSession {
         do {
             de = try await Self.layDe(deID, model: model)
         } catch {
+            // Màn bị đóng/ẩn giữa chừng (task hủy): không coi là lỗi, lần hiện sau sẽ tải lại.
+            if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled { return }
             loiTai = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             phase = .loi
             return
@@ -225,7 +227,7 @@ final class LamBaiSession {
             model.record(Attempt(ts: ts, deId: deID, ma: k.cau.dang, cauId: "\(deID):\(k.cau.khoa)", loai: k.cau.loai,
                                  dung: k.dung, diem: k.dat, giay: s.giay[k.cau.khoa] ?? 0, cheDo: "de"))
         }
-        if model.settings.haptics { Haptics.ok() }
+        Haptics.ok()
     }
 
     /// Tự chấm tự luận: `tiLe` 0, 0,5 hoặc 1 của điểm câu. Ghi `Attempt` lần đầu cho câu đó.

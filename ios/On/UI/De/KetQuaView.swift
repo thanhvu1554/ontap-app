@@ -59,7 +59,7 @@ struct KetQuaView: View {
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                 Text("/ \(SoVN.diem(kq.toiDa))")
-                    .font(.system(size: 22, weight: .regular, design: .serif).monospacedDigit())
+                    .font(Font.system(.title2, design: .serif).monospacedDigit())
                     .foregroundStyle(Ink.tertiary)
             }
             Text(nhanXet(kq))
@@ -156,7 +156,7 @@ struct KetQuaView: View {
             VStack(alignment: .leading, spacing: Space.m) {
                 HStack(spacing: 6) {
                     Text(top.ma)
-                        .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                        .font(TypeScale.mono)
                         .foregroundStyle(Palette.accent)
                     if model.goi?.laVang(top.ma) == true { VangStar() }
                     Spacer()
@@ -172,9 +172,9 @@ struct KetQuaView: View {
                     Button {
                         Haptics.tap()
                         model.open(.dang(top.ma))
-                    } label: { Label("Luyện dạng này", systemImage: "function") }
+                    } label: { Label("Luyện dạng này", systemImage: "function").labelStyle(.titleAndIcon).lineLimit(1) }
                         .buttonStyle(PrimaryButtonStyle(compact: true))
-                    Button { hoiBot(top) } label: { Label("Hỏi bot", systemImage: "bubble.left") }
+                    Button { hoiBot(top) } label: { Label("Hỏi bot", systemImage: "bubble.left").labelStyle(.titleAndIcon).lineLimit(1) }
                         .buttonStyle(QuietButtonStyle(compact: true))
                 }
             }
@@ -191,10 +191,10 @@ struct KetQuaView: View {
                             HStack(spacing: Space.m) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(d.ma)
-                                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                                        .font(TypeScale.mono)
                                         .foregroundStyle(Palette.accent)
                                     Text(model.goi?.tenDang(d.ma) ?? d.ma)
-                                        .font(.system(size: 15))
+                                        .font(TypeScale.callout)
                                         .foregroundStyle(Palette.ink)
                                         .lineLimit(2)
                                         .multilineTextAlignment(.leading)
@@ -246,6 +246,8 @@ struct KetQuaView: View {
                                 }
                             }
                             .buttonStyle(.plain)
+                            .frame(minHeight: Size.tap)
+                            .accessibilityLabel("Xem lời giải câu \(k.stt)")
                             Spacer()
                             if k.dung != nil {
                                 Text("\(SoVN.diem(k.dat)) đ").font(TypeScale.calloutStrong.monospacedDigit())
@@ -278,11 +280,13 @@ struct KetQuaView: View {
                 .font(TypeScale.calloutStrong)
                 .foregroundStyle(chon ? Palette.onAccent : Palette.ink)
                 .frame(maxWidth: .infinity)
-                .frame(height: 36)
+                .frame(minHeight: Size.tap)
                 .background(chon ? mau : Ink.wash, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(PressScaleStyle(scale: 0.97))
         .animation(Motion.snappy, value: chon)
+        .accessibilityAddTraits(chon ? .isSelected : [])
     }
 
     // MARK: Lưới câu

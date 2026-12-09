@@ -8,6 +8,7 @@ struct LamBaiView: View {
     @State private var session: LamBaiSession
     @State private var xacNhanNop = false
     @State private var banDo = false
+    @State private var baoHetGio = false
 
     init(model: AppModel, deID: String) {
         self.model = model
@@ -45,14 +46,18 @@ struct LamBaiView: View {
                 }
             }
         }
-        .task { await session.tai() }
+        // `.task` chạy lại mỗi lần màn hiện lại (vd. quay về từ màn dạng): đã có đề thì không tải lại, kẻo mất bài đang làm.
+        .task { if session.de == nil { await session.tai() } }
         .onAppear { session.trolaiMan() }
         .onDisappear { session.roiMan() }
         .confirmationDialog(textNop, isPresented: $xacNhanNop, titleVisibility: .visible) {
             Button("Nộp bài") { session.nop() }
             Button("Làm tiếp", role: .cancel) {}
         }
-        .alert("Hết giờ", isPresented: Binding(get: { session.hetGio && session.phase == .ketQua }, set: { _ in })) {
+        .onChange(of: session.phase) { _, p in
+            if p == .ketQua && session.hetGio { baoHetGio = true }
+        }
+        .alert("Hết giờ", isPresented: $baoHetGio) {
             Button("Xem kết quả") {}
         } message: {
             Text("Bài đã được nộp tự động.")
@@ -77,6 +82,7 @@ struct LamBaiView: View {
     private var loiView: some View {
         VStack(spacing: Space.m) {
             Image(systemName: "wifi.exclamationmark").font(.system(size: 34)).foregroundStyle(Ink.tertiary)
+                .accessibilityHidden(true)
             Text(session.loiTai ?? "Không tải được đề.")
                 .font(TypeScale.callout)
                 .foregroundStyle(Ink.secondary)
@@ -121,12 +127,15 @@ struct LamBaiView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "timer").font(.system(size: 14, weight: .semibold))
                     Text(SoVN.dongHo(con))
-                        .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                        .font(TypeScale.headline.monospacedDigit())
                         .contentTransition(.numericText(countsDown: true))
                 }
                 .foregroundStyle(gap ? Palette.sai : Palette.ink)
                 .padding(.horizontal, Space.m)
-                .frame(height: 32)
+                .frame(minHeight: 32)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Thời gian còn lại")
+                .accessibilityValue("\(Int(con / 60)) phút")
                 .background((gap ? Palette.sai.opacity(0.12) : Ink.wash), in: Capsule())
                 Spacer()
                 Text("Đã làm \(session.soDaLam)/\(de.cau.count)")
@@ -320,7 +329,7 @@ private struct BanDoCauView: View {
                         legend(fill: Palette.accent, text: "Đã làm")
                         legend(fill: Ink.wash, text: "Chưa làm")
                         HStack(spacing: 5) { Image(systemName: "flag.fill").font(.system(size: 10)).foregroundStyle(Palette.accent); Text("Đánh dấu") }
-                            .font(.system(size: 12)).foregroundStyle(Ink.secondary)
+                            .font(TypeScale.caption).foregroundStyle(Ink.secondary)
                     }
                 }
                 .padding(Space.l)
@@ -362,7 +371,7 @@ private struct BanDoCauView: View {
     private func legend(fill: Color, text: String) -> some View {
         HStack(spacing: 5) {
             RoundedRectangle(cornerRadius: 3).fill(fill).frame(width: 12, height: 12)
-            Text(text).font(.system(size: 12)).foregroundStyle(Ink.secondary)
+            Text(text).font(TypeScale.caption).foregroundStyle(Ink.secondary)
         }
     }
 }

@@ -30,9 +30,10 @@ struct PrimaryButtonStyle: ButtonStyle {
             .font(compact ? TypeScale.calloutStrong : TypeScale.headline)
             .foregroundStyle(enabled ? Palette.onAccent : Ink.tertiary)
             .padding(.horizontal, compact ? Space.l : Space.xl)
-            .frame(height: compact ? 38 : 50)
+            .frame(minHeight: compact ? Size.buttonCompact : Size.button)
             .frame(maxWidth: compact ? nil : .infinity)
             .background(Capsule().fill(enabled ? Palette.accent : Ink.faint))
+            .contentShape(Capsule())
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(configuration.isPressed ? 0.9 : 1)
             .animation(Motion.snappy, value: configuration.isPressed)
@@ -49,10 +50,11 @@ struct QuietButtonStyle: ButtonStyle {
             .font(compact ? TypeScale.calloutStrong : TypeScale.headline)
             .foregroundStyle(enabled ? Palette.ink : Ink.tertiary)
             .padding(.horizontal, compact ? Space.l : Space.xl)
-            .frame(height: compact ? 38 : 50)
+            .frame(minHeight: compact ? Size.buttonCompact : Size.button)
             .frame(maxWidth: compact ? nil : .infinity)
             .background(Capsule().fill(Palette.card))
             .overlay(Capsule().stroke(Palette.rule, lineWidth: Stroke.hairline))
+            .contentShape(Capsule())
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(configuration.isPressed ? 0.9 : 1)
             .animation(Motion.snappy, value: configuration.isPressed)
@@ -63,10 +65,10 @@ struct MucChip: View {
     let muc: String
     var body: some View {
         Text(muc)
-            .font(.system(size: 10, weight: .bold))
+            .font(TypeScale.micro)
             .foregroundStyle(Muc.bac(muc) >= 2 ? Palette.onAccent : Palette.ink)
             .padding(.horizontal, 6)
-            .frame(height: 18)
+            .frame(minHeight: 18)
             .background(Palette.mucDo(muc), in: Capsule())
     }
 }
@@ -76,10 +78,10 @@ struct PhamViChip: View {
     var body: some View {
         let tt = phamVi == "trong_tam"
         Text(PhamViTen.ngan(phamVi))
-            .font(.system(size: 10, weight: .semibold))
+            .font(TypeScale.micro)
             .foregroundStyle(tt ? Palette.accent : Ink.secondary)
             .padding(.horizontal, 6)
-            .frame(height: 18)
+            .frame(minHeight: 18)
             .background((tt ? Palette.accent.opacity(0.12) : Ink.wash), in: Capsule())
     }
 }
@@ -136,6 +138,9 @@ struct InkBar: View {
         }
         .frame(height: height)
         .animation(Motion.smooth, value: value)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Tiến độ")
+        .accessibilityValue("\(Int(min(max(value, 0), 100))) phần trăm")
     }
 }
 

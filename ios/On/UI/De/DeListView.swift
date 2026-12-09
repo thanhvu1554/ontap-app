@@ -42,11 +42,15 @@ struct DeListView: View {
                 VStack(alignment: .leading, spacing: Space.s) {
                     SectionLabel(text: "Đề · \(ds.count)")
                     if ds.isEmpty {
-                        Text(model.goi == nil ? "Đang tải…" : "Chưa có đề nào. Bấm \"Tạo đề\" để sinh đề đầu tiên.")
-                            .font(TypeScale.callout)
-                            .foregroundStyle(Ink.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .deCard()
+                        HStack(spacing: Space.s) {
+                            if model.goi == nil && model.connection != .offline { ProgressView() }
+                            Text(emptyText)
+                                .font(TypeScale.callout)
+                                .foregroundStyle(Ink.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .deCard()
                     } else {
                         VStack(spacing: 0) {
                             ForEach(Array(ds.enumerated()), id: \.element.id) { i, d in
@@ -72,6 +76,13 @@ struct DeListView: View {
             napTinhTrang()
         }
         .onChange(of: model.goi?.de.count) { _, _ in napTinhTrang() }
+    }
+
+    private var emptyText: String {
+        if model.goi != nil { return "Chưa có đề nào. Bấm \"Tạo đề\" để sinh đề đầu tiên." }
+        return model.connection == .offline
+            ? "Không kết nối được máy chủ. Kéo xuống để thử lại."
+            : "Đang tải…"
     }
 
     private func napTinhTrang() {
@@ -123,6 +134,11 @@ struct DeListView: View {
             .deCard()
         }
         .buttonStyle(PressScaleStyle(scale: 0.985))
+        .contextMenu {
+            if !run.dangChay {
+                Button(role: .destructive) { kit.dismiss(run) } label: { Label("Ẩn khỏi danh sách", systemImage: "eye.slash") }
+            }
+        }
     }
 
     private func deRow(_ d: DeTomTat) -> some View {
@@ -140,10 +156,10 @@ struct DeListView: View {
                 .frame(width: 40, height: 40)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(d.ten)
-                        .font(.system(size: 16, weight: .medium))
+                        .font(TypeScale.body.weight(.medium))
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
-                        .lineLimit(2)
+                        .lineLimit(3)
                     HStack(spacing: 6) {
                         Text("\(d.soCau) câu · \(d.thoiGian) phút")
                         if let ts = d.taoLuc, ts > 0 { Text("·"); Text(Self.ngay(ts)) } else { Text("·"); Text("Đề mẫu") }

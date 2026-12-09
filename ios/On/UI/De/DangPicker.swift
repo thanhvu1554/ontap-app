@@ -47,22 +47,22 @@ private struct DangRowLabel: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 Text(item.ma)
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .font(TypeScale.mono)
                     .foregroundStyle(Palette.accent)
                 if item.vang { VangStar() }
                 PhamViChip(phamVi: item.phamVi)
             }
             Text(item.ten)
-                .font(.system(size: 15))
+                .font(TypeScale.callout)
                 .foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.leading)
             if let loai, let n = tanSuat?.theoLoai?[loai], n > 0 {
                 Text("Ra \(n) lần ở loại \(LoaiTen.ten(loai).lowercased()) trong đề thật")
-                    .font(.system(size: 12))
+                    .font(TypeScale.caption)
                     .foregroundStyle(Ink.tertiary)
             } else if item.deThat > 0 {
                 Text("Ra \(item.deThat) lần trong đề thật")
-                    .font(.system(size: 12))
+                    .font(TypeScale.caption)
                     .foregroundStyle(Ink.tertiary)
             }
         }

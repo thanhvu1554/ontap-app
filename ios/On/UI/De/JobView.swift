@@ -14,8 +14,15 @@ struct JobView: View {
             } else {
                 VStack(spacing: Space.m) {
                     Image(systemName: "questionmark.circle").font(.system(size: 34)).foregroundStyle(Ink.tertiary)
+                        .accessibilityHidden(true)
                     Text("Không còn theo dõi job này.").font(TypeScale.callout).foregroundStyle(Ink.secondary)
+                    Button("Về Đề của tôi") {
+                        model.path.removeAll { $0 == .job(jobID) }
+                        model.open(.de)
+                    }
+                    .buttonStyle(QuietButtonStyle(compact: true))
                 }
+                .padding(Space.xl)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -37,15 +44,29 @@ private struct JobBody: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: Space.xl) {
+        // Nội dung căn giữa theo chiều dọc (không dồn lên đầu rồi để trống phía dưới).
+        GeometryReader { geo in
+            ScrollView {
+                content
+                    .padding(.horizontal, Space.xl)
+                    .padding(.vertical, Space.xxl)
+                    .frame(maxWidth: .infinity, minHeight: geo.size.height)
+            }
+            .scrollIndicators(.hidden)
+            .animation(Motion.smooth, value: run.state)
+        }
+    }
+
+    private var content: some View {
+        VStack(spacing: Space.xl) {
                 badge
-                    .padding(.top, Space.xxl)
                 VStack(spacing: Space.xs) {
                     Text(tieuDe)
                         .font(TypeScale.largeTitle)
                         .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.center)
                         .contentTransition(.opacity)
+                        .accessibilityAddTraits(.isHeader)
                     Text(run.ten)
                         .font(TypeScale.callout)
                         .foregroundStyle(Ink.secondary)
@@ -56,13 +77,7 @@ private struct JobBody: View {
                 case .xong: done
                 case .loi: failed
                 }
-            }
-            .padding(.horizontal, Space.xl)
-            .padding(.bottom, Space.xxl)
-            .frame(maxWidth: .infinity)
         }
-        .scrollIndicators(.hidden)
-        .animation(Motion.smooth, value: run.state)
     }
 
     // MARK: Dấu hiệu
@@ -123,10 +138,10 @@ private struct JobBody: View {
                     ForEach(Array(run.thinks.enumerated()), id: \.offset) { i, t in
                         let age = run.thinks.count - 1 - i
                         Text(t)
-                            .font(.system(size: 12))
+                            .font(TypeScale.caption)
                             .foregroundStyle(Ink.secondary)
                             .padding(.horizontal, 10)
-                            .frame(height: 26)
+                            .frame(minHeight: 26)
                             .background(Ink.wash, in: Capsule())
                             .opacity(max(0.25, 1 - Double(age) * 0.35))
                             .transition(.opacity.combined(with: .move(edge: .bottom)))
@@ -176,7 +191,7 @@ private struct JobBody: View {
                 Button("Xem trong Đề của tôi") { replace(with: .de) }
                     .buttonStyle(QuietButtonStyle())
             } else {
-                Button("Xong") { model.path.removeAll { $0 == .job(run.id) } }
+                Button("Xong") { leave() }
                     .buttonStyle(PrimaryButtonStyle())
             }
         }
@@ -191,8 +206,19 @@ private struct JobBody: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .deCard()
-            Button("Quay lại") { model.path.removeAll { $0 == .job(run.id) } }
+            Button("Quay lại") { leave() }
                 .buttonStyle(QuietButtonStyle())
+        }
+    }
+
+    /// Rời màn: job lỗi hoặc đã xong mà không có đề thì gỡ khỏi "Đang làm" cho gọn.
+    private func leave() {
+        model.path.removeAll { $0 == .job(run.id) }
+        let r = run
+        // Gỡ sau khi màn đã trượt đi, tránh nháy màn "Không còn theo dõi".
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            DeKit.shared.dismiss(r)
         }
     }
 

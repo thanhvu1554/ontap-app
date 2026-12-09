@@ -20,6 +20,8 @@ struct TaoDeView: View {
     @State private var suaO: OEdit?
     @State private var chonDang = false
     @State private var khoiTao = false
+    /// Mã của lần lập khung mới nhất: kết quả của lần cũ (đã đổi chế độ/bấm lại) bị bỏ.
+    @State private var lanLap = 0
 
     private var vang: Set<String> { kit.vang(model.goi) }
 
@@ -44,7 +46,22 @@ struct TaoDeView: View {
                     .foregroundStyle(Palette.ink)
                 modePicker
                 if mode == .tong { tongInfo } else { dangConfig }
-                if let loi { ErrorLine(text: loi) }
+                if let loi {
+                    ErrorLine(text: loi)
+                    if mode == .tong, khung == nil, !dangLap {
+                        Button("Thử lại") { Task { await lap() } }
+                            .buttonStyle(QuietButtonStyle(compact: true))
+                    }
+                }
+                if mode == .tong, khung == nil, dangLap {
+                    HStack(spacing: Space.s) {
+                        ProgressView()
+                        Text("Đang lập khung đề…").font(TypeScale.callout).foregroundStyle(Ink.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Space.l)
+                    .accessibilityElement(children: .combine)
+                }
                 if let k = khung {
                     khungView(k).id("khung")
                     modelRow
@@ -74,6 +91,8 @@ struct TaoDeView: View {
         }
         .task { await khoiTaoMan() }
         .onChange(of: mode) { _, new in
+            lanLap += 1   // hủy hiệu lực lần lập khung đang chờ của chế độ cũ
+            dangLap = false
             withAnimation(Motion.smooth) { khung = nil; loi = nil }
             if new == .tong { Task { await lap() } }
         }
@@ -139,7 +158,7 @@ struct TaoDeView: View {
                             .contentTransition(.numericText(value: Double(soCau[l] ?? 0)))
                             .animation(Motion.snappy, value: soCau[l])
                             .frame(width: 30, alignment: .trailing)
-                        Stepper("", value: Binding(get: { soCau[l] ?? 0 }, set: { soCau[l] = $0 }), in: 0...20)
+                        Stepper(LoaiTen.ten(l), value: Binding(get: { soCau[l] ?? 0 }, set: { soCau[l] = $0 }), in: 0...20)
                             .labelsHidden()
                     }
                 }
@@ -173,7 +192,7 @@ struct TaoDeView: View {
                         } label: {
                             Image(systemName: "arrow.triangle.2.circlepath")
                                 .font(.system(size: 16, weight: .medium))
-                                .frame(width: Size.tap, height: 36)
+                                .frame(width: Size.tap, height: Size.tap)
                         }
                         .accessibilityLabel("Lập lại khung")
                     }
@@ -231,23 +250,23 @@ struct TaoDeView: View {
         } label: {
             HStack(alignment: .top, spacing: Space.m) {
                 Text("\(stt)")
-                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                    .font(TypeScale.mono)
                     .foregroundStyle(Ink.tertiary)
-                    .frame(width: 22, alignment: .trailing)
+                    .frame(width: 28, alignment: .trailing)
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         Text(o.dang)
-                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                            .font(TypeScale.mono)
                             .foregroundStyle(Palette.accent)
                         if vang.contains(o.dang) { VangStar() }
                         if let pv = o.phamVi { PhamViChip(phamVi: pv) }
                     }
                     Text(o.tenDang ?? o.dang)
-                        .font(.system(size: 15))
+                        .font(TypeScale.callout)
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 4) {
                         if let ys = o.mucY, !ys.isEmpty {
                             ForEach(Array(ys.enumerated()), id: \.offset) { _, m in MucChip(muc: m) }
@@ -331,15 +350,21 @@ struct TaoDeView: View {
     }
 
     private func lap() async {
+        lanLap += 1
+        let toi = lanLap
+        let cheDo = mode
         dangLap = true
         loi = nil
-        defer { dangLap = false }
+        defer { if toi == lanLap { dangLap = false } }
         do {
-            let ma = mode == .dang ? chon.sorted() : []
-            let sc = mode == .dang ? soCau.filter { $0.value > 0 } : [:]
-            let k = try await kit.api(for: model).khung(cheDo: mode == .tong ? "tong" : "dang", ma: ma, soCau: sc, seed: seed)
+            let ma = cheDo == .dang ? chon.sorted() : []
+            let sc = cheDo == .dang ? soCau.filter { $0.value > 0 } : [:]
+            let k = try await kit.api(for: model).khung(cheDo: cheDo == .tong ? "tong" : "dang", ma: ma, soCau: sc, seed: seed)
+            // Đã đổi chế độ hoặc có lần lập mới hơn trong lúc chờ: bỏ kết quả cũ.
+            guard toi == lanLap, cheDo == mode else { return }
             withAnimation(Motion.smooth) { khung = k }
         } catch {
+            guard toi == lanLap, cheDo == mode else { return }
             withAnimation { loi = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
         }
     }
@@ -351,7 +376,7 @@ struct TaoDeView: View {
         defer { dangSinh = false }
         do {
             let run = try await kit.start(.raDe(model: model.raDeModelID, khung: k), ten: k.ten, model: model)
-            if model.settings.haptics { Haptics.tap() }
+            Haptics.tap()
             model.open(.job(run.id))
         } catch {
             withAnimation { loi = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
@@ -369,11 +394,11 @@ struct FlowChips: View {
             ForEach(items, id: \.self) { ma in
                 HStack(spacing: 4) {
                     if vang.contains(ma) { VangStar(size: 9) }
-                    Text(ma).font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    Text(ma).font(TypeScale.mono)
                 }
                 .foregroundStyle(Palette.accent)
                 .padding(.horizontal, 9)
-                .frame(height: 26)
+                .frame(minHeight: 26)
                 .background(Palette.accent.opacity(0.12), in: Capsule())
             }
         }
