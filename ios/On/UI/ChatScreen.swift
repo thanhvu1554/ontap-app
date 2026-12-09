@@ -184,7 +184,6 @@ struct SuggestionCard: View {
         .padding(Space.m)
         .frame(width: 214, alignment: .topLeading)
         .frame(minHeight: 98, alignment: .topLeading)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+        .surface()
     }
 }

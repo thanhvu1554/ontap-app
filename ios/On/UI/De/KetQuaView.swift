@@ -212,8 +212,7 @@ struct KetQuaView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+                .surface()
             }
         }
     }
@@ -264,8 +263,7 @@ struct KetQuaView: View {
                 }
             }
             .padding(.horizontal, Space.l)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+            .surface()
         }
     }
 

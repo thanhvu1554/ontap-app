@@ -265,8 +265,7 @@ private struct GioiThieuView: View {
                     }
                 }
                 .padding(.horizontal, Space.l)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+                .surface()
 
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Label("Đồng hồ chạy khi bạn ở trong bài, tạm dừng khi thoát ra.", systemImage: "timer")

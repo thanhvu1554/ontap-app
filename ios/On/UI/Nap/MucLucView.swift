@@ -65,8 +65,7 @@ struct MucLucView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Space.m)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+        .surface()
     }
 
     private func chuong(_ c: MucLucChuong, _ dang: [MucLucDang]) -> some View {

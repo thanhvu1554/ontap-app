@@ -177,8 +177,7 @@ struct NNBaiRow: View {
             }
             .padding(.horizontal, Space.l)
             .padding(.vertical, Space.m)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+            .surface()
             .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
         .buttonStyle(PressScaleStyle(scale: 0.985))
