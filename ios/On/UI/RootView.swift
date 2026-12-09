@@ -1,8 +1,8 @@
 import OnCore
 import SwiftUI
 
-/// Khung ngoài: ngăn kéo trái (kiểu app Claude) nằm dưới màn chat; kéo từ mép trái hoặc bấm ≡ để mở.
-/// Màn con đẩy (push) trong NavigationStack; màn chào phủ lên trên lúc mở app.
+/// Khung ngoài: ngăn kéo trái nằm dưới màn chính (Bàn học); kéo từ mép trái hoặc bấm ≡ để mở.
+/// Màn con (kể cả chat) đẩy trong NavigationStack; màn chào phủ lên trên lúc mở app.
 struct RootView: View {
     @Bindable var model: AppModel
     @State private var drag: CGFloat = 0
@@ -57,11 +57,12 @@ struct RootView: View {
 
     private var content: some View {
         NavigationStack(path: $model.path) {
-            ChatScreen(model: model)
+            HomeView(model: model)
                 .navigationDestination(for: Route.self) { route in
                     RouteView(model: model, route: route)
                 }
         }
+        .tint(Palette.accent)
         .environment(\.zoomNamespace, zoomNS)
     }
 
@@ -118,22 +119,28 @@ struct RootView: View {
             return
         }
         switch screen {
+        case .home:
+            await signalReady(after: 1.4)
         case .chat:
+            model.path = [.chat]
             await signalReady(after: 1.2)
         case .drawer:
             model.drawerOpen = true
             await signalReady(after: 1.2)
         case .chathist:
+            model.path = [.chat]
             await model.refreshChats()
             if let first = model.chats.first { await model.chat.open(first) }
             await waitForPage()
             await signalReady(after: 1.2)
         case .chatstream:
+            model.path = [.chat]
             await waitForPage()
             try? await Task.sleep(for: .milliseconds(500))
             model.chat.send("Giải thích dạng C5.3 giúp mình")
             await signalReady(after: 5.5)
         case .chatdone:
+            model.path = [.chat]
             await waitForPage()
             try? await Task.sleep(for: .milliseconds(500))
             model.chat.send("Giải thích dạng C5.3 giúp mình")

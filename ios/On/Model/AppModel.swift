@@ -124,12 +124,14 @@ final class AppModel {
         }
         settings.mon = m.rawValue
         if !path.isEmpty { path.removeAll() }
+        // Hội thoại gắn cố định với môn lúc tạo: sang môn khác thì mở hội thoại mới.
+        if !chat.busy { chat.newChat() }
         DeKit.shared.doiMon()
         Task { await refreshBundle(mon: m) }
     }
 
     func trangThai(_ m: MonHoc) -> MonTrangThai {
-        if let g = goiMon[m] { return g.taxonomy.isEmpty ? .trong : .coDuLieu }
+        if let g = goiMon[m] { return g.taxonomy.isEmpty || g.coDuLieu == false ? .trong : .coDuLieu }
         return trangThaiMon[m] ?? .chuaTai
     }
 
@@ -214,7 +216,8 @@ final class AppModel {
                 trangThaiMon[m] = .coDuLieu
             case .data(let data):
                 guard let g = await BundleStore.decode(data) else {
-                    if goiMon[m] == nil { trangThaiMon[m] = .loi }
+                    // Gói rỗng của môn chưa có dữ liệu có thể thiếu trường bắt buộc (meta.ten…): coi là "chờ dữ liệu".
+                    if goiMon[m] == nil { trangThaiMon[m] = Self.goiRong(data) ? .trong : .loi }
                     return
                 }
                 goiMon[m] = g
@@ -231,6 +234,12 @@ final class AppModel {
     /// Các môn khác (để thẻ môn ở màn chính biết môn nào đã có dữ liệu).
     func refreshCacMonKhac() async {
         for m in MonHoc.allCases where m != mon { await refreshBundle(mon: m) }
+    }
+
+    nonisolated static func goiRong(_ data: Data) -> Bool {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
+        if let co = obj["co_du_lieu"] as? Bool { return !co }
+        return (obj["taxonomy"] as? [String: Any])?.isEmpty ?? false
     }
 
     /// Sự kiện `bundle` của server mang `{"etag":…, "mon":…}`; thiếu thì coi là môn đang chọn.
@@ -431,6 +440,12 @@ final class AppModel {
 
     func openChat(_ summary: ChatSummary) {
         withAnimation(Motion.smooth) { drawerOpen = false }
+        if let m = summary.mon.flatMap(MonHoc.init(rawValue:)), m != mon {
+            withAnimation(Motion.swap) { mon = m; capNhatSac() }
+            settings.mon = m.rawValue
+            DeKit.shared.doiMon()
+            Task { await refreshBundle(mon: m) }
+        }
         path = [.chat]
         Task { await chat.open(summary) }
     }

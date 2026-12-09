@@ -82,6 +82,21 @@ struct SettingsView: View {
             .listRowBackground(Palette.card)
 
             Section {
+                ForEach(MonHoc.allCases) { m in
+                    HStack(spacing: Space.m) {
+                        MonBadge(sac: SacMon(m), size: 26)
+                        Text(m.ten)
+                        Spacer()
+                        Text(trangThaiMon(m)).foregroundStyle(Ink.secondary).monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            } header: { Text("Dữ liệu các môn") } footer: {
+                Text("Đổi môn ở màn chính hoặc ngăn kéo. Môn \"chờ dữ liệu\" sẽ tự mở khi máy chủ có đề/vở.")
+            }
+            .listRowBackground(Palette.card)
+
+            Section {
                 modelPicker("Chat", options: model.modelOptions?.chat ?? [], selection: $settings.modelChat)
                 modelPicker("Ra đề", options: model.modelOptions?.raDe ?? [], selection: $settings.modelRaDe)
                 modelPicker("Nạp kiến thức", options: model.modelOptions?.nap ?? [], selection: $settings.modelNap)
@@ -141,6 +156,18 @@ struct SettingsView: View {
             ForEach(options) { Text($0.ten).tag($0.id) }
         }
         .disabled(options.isEmpty)
+    }
+
+    private func trangThaiMon(_ m: MonHoc) -> String {
+        switch model.trangThai(m) {
+        case .coDuLieu:
+            let g = model.goiMon[m]
+            return "\(g?.soDang ?? 0) dạng · \(g?.cauThat.count ?? 0) câu thật"
+        case .trong: return "Chờ dữ liệu"
+        case .loi: return "Chưa tải được"
+        case .dangTai: return "Đang tải…"
+        case .chuaTai: return "—"
+        }
     }
 
     private var statusColor: Color {

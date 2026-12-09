@@ -1,7 +1,7 @@
 import OnCore
 import SwiftUI
 
-/// Ngăn kéo trái: các màn học, hội thoại gần đây, cài đặt.
+/// Ngăn kéo trái: chọn môn, các màn học của môn đang chọn, Ngoại ngữ, hội thoại gần đây, cài đặt.
 struct DrawerView: View {
     @Bindable var model: AppModel
 
@@ -10,22 +10,40 @@ struct DrawerView: View {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xxs) {
-                    DrawerRow(symbol: "function", title: "Luyện theo dạng") { model.open(.luyen) }
-                    DrawerRow(symbol: "square.grid.3x3", title: "Ma trận đề") { model.open(.matran) }
+                    sectionLabel("Môn")
+                    ForEach(MonHoc.allCases) { m in
+                        MonDrawerRow(model: model, mon: m)
+                    }
+
+                    sectionLabel("Học \(model.mon.tenNgan)")
+                    DrawerRow(symbol: "house", title: "Bàn học") {
+                        withAnimation(Motion.smooth) { model.drawerOpen = false }
+                        model.path.removeAll()
+                    }
+                    DrawerRow(symbol: "bubble.left.and.text.bubble.right", title: "Hỏi bot") { model.open(.chat) }
+                    DrawerRow(symbol: "book.closed", title: "Kiến thức") { model.open(.mucLuc) }
+                    DrawerRow(symbol: "scope", title: "Luyện theo dạng") { model.open(.luyen) }
                     DrawerRow(symbol: "doc.text", title: "Đề của tôi") { model.open(.de) }
-                    DrawerRow(symbol: "camera.viewfinder", title: "Nạp kiến thức") { model.open(.nap) }
-                    DrawerRow(symbol: "globe.asia.australia", title: "Ngoại ngữ") { model.open(.ngoaiNgu) }
+                    DrawerRow(symbol: "square.grid.3x3", title: "Ma trận đề") { model.open(.matran) }
+                    DrawerRow(symbol: "camera.viewfinder", title: "Nạp đề/vở") { model.open(.nap) }
 
-                    Text("Gần đây")
-                        .font(TypeScale.micro)
-                        .textCase(.uppercase)
-                        .tracking(0.6)
-                        .foregroundStyle(Ink.tertiary)
-                        .padding(.horizontal, Space.l)
-                        .padding(.top, Space.xl)
-                        .padding(.bottom, Space.xs)
-                        .accessibilityAddTraits(.isHeader)
+                    sectionLabel("Khác")
+                    Button {
+                        Haptics.tap()
+                        model.open(.ngoaiNgu)
+                    } label: {
+                        HStack(spacing: Space.m) {
+                            MonBadge(sac: .ngoaiNgu, size: 26)
+                            Text("Ngoại ngữ").font(TypeScale.body).foregroundStyle(Palette.ink)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, Space.m)
+                        .frame(minHeight: Size.tap)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(RowPressStyle())
 
+                    sectionLabel("Gần đây")
                     if model.chats.isEmpty {
                         Text("Chưa có hội thoại nào.")
                             .font(TypeScale.callout)
@@ -54,6 +72,18 @@ struct DrawerView: View {
         .background(Palette.paper.ignoresSafeArea())
     }
 
+    private func sectionLabel(_ text: String) -> some View {
+        Text(text)
+            .font(TypeScale.micro)
+            .textCase(.uppercase)
+            .tracking(0.8)
+            .foregroundStyle(Ink.tertiary)
+            .padding(.horizontal, Space.m)
+            .padding(.top, Space.l)
+            .padding(.bottom, Space.xs)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     private var header: some View {
         HStack(spacing: Space.m) {
             ParabolaMark(lineWidth: 3)
@@ -67,13 +97,63 @@ struct DrawerView: View {
                     .foregroundStyle(Palette.accent)
                     .padding(.horizontal, Space.m)
                     .padding(.vertical, 5)
-                    .background(Palette.accent.opacity(0.12), in: Capsule())
+                    .background(Palette.accentWash, in: Capsule())
                     .fixedSize()
             }
         }
         .padding(.horizontal, Space.l)
         .padding(.top, Space.m)
-        .padding(.bottom, Space.l)
+        .padding(.bottom, Space.s)
+    }
+}
+
+/// Một môn trong ngăn kéo: huy hiệu màu môn, tên, tình trạng (thạo bao nhiêu / chờ dữ liệu).
+struct MonDrawerRow: View {
+    let model: AppModel
+    let mon: MonHoc
+
+    var body: some View {
+        let on = mon == model.mon
+        Button {
+            withAnimation(Motion.smooth) { model.drawerOpen = false }
+            model.chonMon(mon)
+        } label: {
+            HStack(spacing: Space.m) {
+                MonBadge(sac: SacMon(mon), size: 26)
+                Text(mon.ten)
+                    .font(TypeScale.body.weight(on ? .semibold : .regular))
+                    .foregroundStyle(Palette.ink)
+                Spacer(minLength: Space.s)
+                Text(trangThai)
+                    .font(TypeScale.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(Ink.tertiary)
+                if on {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(SacMon(mon).mau)
+                }
+            }
+            .padding(.horizontal, Space.m)
+            .frame(minHeight: Size.tap)
+            .background(on ? SacMon(mon).mau.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPressStyle())
+        .accessibilityLabel("Môn \(mon.ten), \(trangThai)")
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private var trangThai: String {
+        switch model.trangThai(mon) {
+        case .coDuLieu:
+            guard let g = model.goiMon[mon] else { return "" }
+            let all = g.chuongSapXep.flatMap { g.taxonomy[$0]?.dang.map(\.ma) ?? [] }
+            return "\(Int((model.tienDoCua(mon).trungBinh(all) * 100).rounded()))%"
+        case .trong: return "chờ dữ liệu"
+        case .loi: return "chưa tải"
+        case .chuaTai, .dangTai: return "…"
+        }
     }
 }
 

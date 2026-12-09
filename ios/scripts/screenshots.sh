@@ -4,7 +4,7 @@
 set -euo pipefail
 APP="${1:-}"; OUT="${2:-screenshots}"
 BUNDLE_ID="${BUNDLE_ID:-com.thanhvu.on}"
-SCREENS="${SCREENS:-chat chathist chatstream chatdone drawer chuong chuongds tomtat dang dang8020 dangthat luyen luyentln luyends luyentl luyenxong luyenjob matran taode de lambai nap khung job ketqua mucluc caidat}"
+SCREENS="${SCREENS:-home chat chathist chatstream chatdone drawer chuong chuongds tomtat dang dang8020 dangthat luyen luyentln luyends luyentl luyenxong luyenjob matran taode de lambai nap khung job ketqua mucluc caidat}"
 SPLASHES="${SPLASHES:-1 2 3 4 5 6}"
 mkdir -p "$OUT"
 
@@ -53,6 +53,9 @@ shot() { # <tên file> <đối số app...>
 for MODE in light dark; do
   xcrun simctl ui "$UDID" appearance "$MODE"
   for S in $SCREENS; do shot "${S}-${MODE}" -mockScreen "$S"; done
+  # Môn chưa có dữ liệu (mock chỉ có Toán): màn chính và màn học hiện trạng thái chờ đề/vở.
+  shot "home-ly-${MODE}" -mockScreen home -mockMon ly
+  shot "luyen-anh-${MODE}" -mockScreen chuong -mockMon anh
   for N in $SPLASHES; do shot "splash${N}-${MODE}" -mockSplash "$N"; done
 done
 # Khung giữa chừng của từng màn chào (sáng): nhìn được chuyển động đang diễn ra.

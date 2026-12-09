@@ -1,7 +1,7 @@
 import OnCore
 import SwiftUI
 
-/// Màn chính: chat. Trống thì lời chào serif lớn ở giữa + ba gợi ý; có tin thì transcript (WKWebView).
+/// Màn chat (đẩy từ màn chính). Trống thì lời chào serif lớn ở giữa + ba gợi ý; có tin thì transcript (WKWebView).
 struct ChatScreen: View {
     @Bindable var model: AppModel
     @Environment(\.colorScheme) private var scheme
@@ -11,7 +11,6 @@ struct ChatScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            topBar
             if model.connection == .offline { offlineBanner }
             ZStack {
                 if chat.isEmpty {
@@ -44,7 +43,19 @@ struct ChatScreen: View {
                 .padding(.top, Space.xs)
         }
         .background(Palette.paper.ignoresSafeArea())
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) { titleView }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    focused = false
+                    model.newChat()
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                }
+                .accessibilityLabel("Cuộc trò chuyện mới")
+            }
+        }
         .onChange(of: scheme, initial: true) { _, new in chat.page.setTheme(dark: new == .dark) }
         .onChange(of: model.drawerOpen) { _, open in if open { focused = false } }
         .onChange(of: focused) { _, f in if f { chat.warmUp() } }
@@ -53,43 +64,20 @@ struct ChatScreen: View {
 
     // MARK: Thanh trên
 
-    private var topBar: some View {
-        HStack(spacing: 0) {
-            Button {
-                focused = false
-                Haptics.tap()
-                withAnimation(Motion.smooth) { model.drawerOpen.toggle() }
-            } label: {
-                Image(systemName: "line.3.horizontal")
-                    .font(.system(size: 19, weight: .regular))
-                    .frame(width: Size.tap, height: Size.tap)
-            }
-            .buttonStyle(PressScaleStyle(scale: 0.92))
-            .accessibilityLabel("Mở menu")
-            Spacer()
-            HStack(spacing: 7) {
-                Text("Ôn").font(TypeScale.title).accessibilityAddTraits(.isHeader)
-                Circle()
-                    .fill(statusColor)
-                    .frame(width: 7, height: 7)
-                    .accessibilityElement()
-                    .accessibilityLabel(statusText)
-            }
-            Spacer()
-            Button {
-                focused = false
-                model.newChat()
-            } label: {
-                Image(systemName: "square.and.pencil")
-                    .font(.system(size: 18, weight: .regular))
-                    .frame(width: Size.tap, height: Size.tap)
-            }
-            .buttonStyle(PressScaleStyle(scale: 0.92))
-            .accessibilityLabel("Cuộc trò chuyện mới")
+    /// Tiêu đề: huy hiệu môn + "Hỏi bot · Toán" + chấm trạng thái máy chủ.
+    private var titleView: some View {
+        HStack(spacing: 7) {
+            MonBadge(sac: SacMon(model.mon), size: 22)
+            Text("Hỏi bot · \(model.mon.tenNgan)")
+                .font(TypeScale.headline)
+                .foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Circle()
+                .fill(statusColor)
+                .frame(width: 7, height: 7)
+                .accessibilityElement()
+                .accessibilityLabel(statusText)
         }
-        .foregroundStyle(Palette.ink)
-        .padding(.horizontal, Space.xs)
-        .frame(height: Size.topBar)
     }
 
     /// Mất kết nối tới máy chủ: nói rõ và cho thử lại ngay (không phải đợi lần thử tự động).
@@ -133,8 +121,7 @@ struct ChatScreen: View {
 
     private var greeting: some View {
         VStack(spacing: Space.l) {
-            ParabolaMark(lineWidth: 3.5)
-                .frame(width: 54, height: 42)
+            MonBadge(sac: SacMon(model.mon), size: 54)
             Text(BuoiTrongNgay(date: Date()).loiChao)
                 .font(TypeScale.greeting)
                 .multilineTextAlignment(.center)

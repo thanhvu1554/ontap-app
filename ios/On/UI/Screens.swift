@@ -7,6 +7,17 @@ struct RouteView: View {
     let route: Route
 
     var body: some View {
+        let tt = model.trangThai(model.mon)
+        if route.canDuLieuMon && (tt == .trong || tt == .loi) {
+            MonChoDuLieuView(model: model, mon: model.mon)
+                .navigationTitle(model.mon.ten)
+        } else {
+            screen
+        }
+    }
+
+    @ViewBuilder
+    private var screen: some View {
         switch route {
         case .chat:
             ChatScreen(model: model)
@@ -42,6 +53,16 @@ struct RouteView: View {
             NNLuyenView(model: model, lang: lang, baiID: id)
         case .caidat:
             SettingsView(model: model)
+        }
+    }
+}
+
+extension Route {
+    /// Màn chỉ có nghĩa khi môn đã có gói dữ liệu (môn trống thì thay bằng màn chờ đề/vở).
+    var canDuLieuMon: Bool {
+        switch self {
+        case .luyen, .chuong, .tomTat, .dang, .matran, .mucLuc, .taoDe: return true
+        default: return false
         }
     }
 }
