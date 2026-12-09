@@ -23,7 +23,17 @@ struct HomeView: View {
                     switch model.trangThai(mon) {
                     case .coDuLieu:
                         if let goi = model.goi {
+                            HStack(spacing: Space.s) {
+                                Button { Haptics.tap(); model.open(.taoDe) } label: {
+                                    Label { Text("In đề mới") } icon: { Ico(.taoDe) }.labelStyle(.titleAndIcon)
+                                }
+                                Button { Haptics.tap(); model.open(.de) } label: {
+                                    Label { Text("Nhập kết quả") } icon: { Ico(.pencil) }.labelStyle(.titleAndIcon)
+                                }
+                            }
+                            .buttonStyle(QuietButtonStyle(compact: true))
                             HomNayCard(model: model, goi: goi)
+                            BoTemCard(model: model, goi: goi)
                             LoiVaoGrid(model: model, goi: goi)
                         }
                     case .trong, .loi:
