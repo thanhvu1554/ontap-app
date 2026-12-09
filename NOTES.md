@@ -37,5 +37,7 @@
       (repo private, máy macOS tính phút x10). Cần: tăng spending limit/sửa thanh toán, HOẶC chuyển repo sang public (phút miễn phí).
       Sau đó: `gh workflow run iOS --ref main`, sửa lỗi gộp nếu có.
 - [ ] Chưa kiểm bằng CI: sửa crash màn luyenjob (`LuyenStore.jobs` đọc-ghi cùng lúc, commit c7a9219) — lỗi thật khi bấm "Sinh thêm câu".
-- [ ] Polish: màn chào 3 còn lệch nhẹ; màn Job (sáng) trống phía dưới; tên dạng dài bị cắt "…" ở Ma trận/Tạo đề; nút "Hỏi bot" chỉ có icon.
+- [x] Polish (nhánh `ux-review`, chưa biên dịch/chụp ảnh): màn Job căn giữa; tên dạng dài xuống dòng ở Ma trận/Tạo đề; nút "Hỏi bot" ở KetQuaView có chữ.
+- [ ] Còn lại từ Polish: màn chào 3 (hạ chữ "Ôn" 0,07·cạnh theo ước lượng font metric, cần xem ảnh thật để chỉnh); nút "Hỏi bot" ở thanh trên `DangScreen.swift` vẫn chỉ hiện icon (Label trong toolbar: thêm `.labelStyle(.titleAndIcon)`).
+- Rà soát UX (nhánh `ux-review`): chữ theo Dynamic Type (`TypeScale` dùng text style), `Haptics.enabled` theo Cài đặt, `waitsForConnectivity = false`, vùng chạm 44pt, banner ngoại tuyến ở chat, VoiceOver cho ngăn kéo.
 - [ ] Thử app thật trên iPhone với server thật.

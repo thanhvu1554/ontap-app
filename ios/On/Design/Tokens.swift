@@ -91,7 +91,8 @@ enum Palette {
 enum Ink {
     static let primary = Palette.ink
     static let secondary = Palette.ink.opacity(0.65)
-    static let tertiary = Palette.ink.opacity(0.45)
+    /// 0,55 (trước 0,45): chữ phụ nhỏ trên nền giấy đạt tương phản gần 4:1 thay vì ~3:1.
+    static let tertiary = Palette.ink.opacity(0.55)
     static let faint = Palette.ink.opacity(0.14)
     static let wash = Palette.ink.opacity(0.06)
 }
