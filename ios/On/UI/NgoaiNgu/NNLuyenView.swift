@@ -27,26 +27,26 @@ enum NNBoCau {
                 let k: NNCau.Kieu = Bool.random() ? .nghe : .doc
                 let hien = NNViDu(chu: u.chu, doc: u.doc, nghia: "", au: u.au)
                 if k == .doc, let d = u.doc {
-                    return NNCau(unit: u, kieu: .doc, dap: d, opts: lua(u, all, \.doc), phat: nil, hien: hien)
+                    return NNCau(unit: u, kieu: .doc, dap: d, opts: lua(u, all) { $0.doc }, phat: nil, hien: hien)
                 }
-                return NNCau(unit: u, kieu: .nghe, dap: u.chu, opts: lua(u, all, \.chu), phat: u.au, hien: hien)
+                return NNCau(unit: u, kieu: .nghe, dap: u.chu, opts: lua(u, all) { $0.chu }, phat: u.au, hien: hien)
             case .tu:
                 let hien = NNViDu(chu: u.chu, doc: u.doc, nghia: u.nghia ?? "", en: u.en, au: u.au, auEn: u.auEn)
                 switch [NNCau.Kieu.nghe, .nghia, .nghia, .noi].randomElement()! {
                 case .nghia where u.nghia != nil:
-                    return NNCau(unit: u, kieu: .nghia, dap: u.nghia!, opts: lua(u, all, \.nghia), phat: u.au, hien: hien)
+                    return NNCau(unit: u, kieu: .nghia, dap: u.nghia!, opts: lua(u, all) { $0.nghia }, phat: u.au, hien: hien)
                 case .noi:
                     return NNCau(unit: u, kieu: .noi, dap: u.chu, opts: [], phat: u.au, hien: hien)
                 default:
-                    return NNCau(unit: u, kieu: .nghe, dap: u.chu, opts: lua(u, all, \.chu), phat: u.au, hien: hien)
+                    return NNCau(unit: u, kieu: .nghe, dap: u.chu, opts: lua(u, all) { $0.chu }, phat: u.au, hien: hien)
                 }
             }
         }
     }
 
-    private static func lua(_ u: NNUnit, _ all: [NNUnit], _ f: KeyPath<NNUnit, String?>) -> [String] {
-        guard let dung = u[keyPath: f] else { return [] }
-        var khac = Array(Set(all.filter { $0.loai == u.loai }.compactMap { $0[keyPath: f] }.filter { $0 != dung })).shuffled()
+    private static func lua(_ u: NNUnit, _ all: [NNUnit], _ f: (NNUnit) -> String?) -> [String] {
+        guard let dung = f(u) else { return [] }
+        var khac = Array(Set(all.filter { $0.loai == u.loai }.compactMap(f).filter { $0 != dung })).shuffled()
         khac = Array(khac.prefix(3))
         return ([dung] + khac).shuffled()
     }
