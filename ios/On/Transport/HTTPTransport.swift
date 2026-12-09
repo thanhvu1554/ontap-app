@@ -10,7 +10,8 @@ final class HTTPTransport: OnTransport {
         self.base = base
         let cfg = URLSessionConfiguration.default
         cfg.httpMaximumConnectionsPerHost = 4
-        cfg.waitsForConnectivity = true
+        // Không chờ mạng vô hạn: mất mạng thì báo lỗi ngay để giao diện hiện trạng thái ngoại tuyến (SSE tự nối lại bằng vòng lặp).
+        cfg.waitsForConnectivity = false
         // Với luồng SSE đây là thời gian chờ thêm dữ liệu: heartbeat 15 s, quá 35 s coi như chết rồi nối lại.
         cfg.timeoutIntervalForRequest = 35
         cfg.timeoutIntervalForResource = 24 * 3600
@@ -21,7 +22,7 @@ final class HTTPTransport: OnTransport {
     // MARK: Yêu cầu thường
 
     private func url(_ path: String) -> URL {
-        URL(string: "/api/v1" + path, relativeTo: base)!.absoluteURL
+        (URL(string: "/api/v1" + path, relativeTo: base) ?? base).absoluteURL
     }
 
     private func make(_ path: String, method: String = "GET", body: Data? = nil, contentType: String? = nil,

@@ -24,7 +24,8 @@ final class DeHTTP: DeAPI {
         self.base = base
         let cfg = URLSessionConfiguration.default
         cfg.httpMaximumConnectionsPerHost = 4
-        cfg.waitsForConnectivity = true
+        // Không chờ mạng vô hạn: mất mạng thì báo lỗi ngay để giao diện hiện trạng thái ngoại tuyến (SSE tự nối lại bằng vòng lặp).
+        cfg.waitsForConnectivity = false
         cfg.timeoutIntervalForRequest = 35
         cfg.timeoutIntervalForResource = 24 * 3600
         cfg.requestCachePolicy = .reloadIgnoringLocalCacheData
@@ -32,7 +33,7 @@ final class DeHTTP: DeAPI {
     }
 
     private func url(_ path: String) -> URL {
-        URL(string: "/api/v1" + path, relativeTo: base)!.absoluteURL
+        (URL(string: "/api/v1" + path, relativeTo: base) ?? base).absoluteURL
     }
 
     private func make(_ path: String, method: String = "GET", body: Data? = nil, timeout: TimeInterval = 15) -> URLRequest {
@@ -109,7 +110,8 @@ final class DeHTTP: DeAPI {
         var attempt = 0
         var finished = false
         while !finished {
-            var req = URLRequest(url: URL(string: handle.stream, relativeTo: base)!.absoluteURL)
+            guard let streamURL = URL(string: handle.stream, relativeTo: base) else { throw TransportError.badResponse }
+            var req = URLRequest(url: streamURL.absoluteURL)
             req.timeoutInterval = 35
             req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
             if let last = parser.lastEventID { req.setValue(String(last), forHTTPHeaderField: "Last-Event-ID") }

@@ -36,6 +36,9 @@ enum Size {
     static let icon: CGFloat = 17
     static let send: CGFloat = 36
     static let topBar: CGFloat = 52
+    /// Chiều cao nút capsule cỡ nhỏ / cỡ thường (đều ≥ vùng chạm tối thiểu khi gộp với `tap`).
+    static let buttonCompact: CGFloat = 44
+    static let button: CGFloat = 50
 }
 
 extension Color {
@@ -94,17 +97,21 @@ enum Ink {
 }
 
 /// Thang chữ: serif (New York) là giọng của bot và tiêu đề lớn; SF cho giao diện; số dùng monospacedDigit.
+/// Dùng text style của hệ thống để chữ co giãn theo Dynamic Type (cỡ mặc định giữ gần như cũ);
+/// riêng `display` (số điểm khổng lồ) cố định vì đã có `minimumScaleFactor`.
 enum TypeScale {
-    static let greeting = Font.system(size: 34, weight: .regular, design: .serif)
-    static let largeTitle = Font.system(size: 30, weight: .regular, design: .serif)
-    static let title = Font.system(size: 22, weight: .semibold, design: .serif)
-    static let headline = Font.system(size: 17, weight: .semibold)
-    static let body = Font.system(size: 17, weight: .regular)
-    static let callout = Font.system(size: 15, weight: .regular)
-    static let calloutStrong = Font.system(size: 15, weight: .semibold)
-    static let caption = Font.system(size: 13, weight: .regular)
-    static let micro = Font.system(size: 11, weight: .semibold)
-    static let number = Font.system(size: 15, weight: .medium).monospacedDigit()
+    static let greeting = Font.system(.largeTitle, design: .serif, weight: .regular)
+    static let largeTitle = Font.system(.title, design: .serif, weight: .regular)
+    static let title = Font.system(.title2, design: .serif, weight: .semibold)
+    static let headline = Font.system(.headline)
+    static let body = Font.system(.body)
+    static let callout = Font.system(.subheadline)
+    static let calloutStrong = Font.system(.subheadline, weight: .semibold)
+    static let caption = Font.system(.footnote)
+    static let micro = Font.system(.caption2, weight: .semibold)
+    static let number = Font.system(.subheadline, weight: .medium).monospacedDigit()
+    /// Mã dạng (C5.3…): chữ đơn cách.
+    static let mono = Font.system(.caption, design: .monospaced, weight: .semibold)
     static let display = Font.system(size: 96, weight: .semibold, design: .serif).monospacedDigit()
 }
 
@@ -146,12 +153,15 @@ struct PressScaleStyle: ButtonStyle {
     }
 }
 
+/// Rung nhẹ. `enabled` đồng bộ từ Cài đặt ("Rung nhẹ") nên mọi nơi gọi đều tôn trọng lựa chọn của người dùng.
 @MainActor
 enum Haptics {
-    static func tap() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
-    static func select() { UISelectionFeedbackGenerator().selectionChanged() }
-    static func ok() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
-    static func fail() { UINotificationFeedbackGenerator().notificationOccurred(.error) }
+    static var enabled = true
+
+    static func tap() { if enabled { UIImpactFeedbackGenerator(style: .light).impactOccurred() } }
+    static func select() { if enabled { UISelectionFeedbackGenerator().selectionChanged() } }
+    static func ok() { if enabled { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
+    static func fail() { if enabled { UINotificationFeedbackGenerator().notificationOccurred(.error) } }
 }
 
 /// Nét parabol + chấm tự vẽ: dấu hiệu riêng của app.

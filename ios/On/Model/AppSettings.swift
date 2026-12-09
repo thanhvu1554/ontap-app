@@ -9,7 +9,7 @@ final class AppSettings {
     /// "system" | "light" | "dark"
     var theme: String { didSet { save("theme", theme) } }
     var splashEnabled: Bool { didSet { save("splashEnabled", splashEnabled) } }
-    var haptics: Bool { didSet { save("haptics", haptics) } }
+    var haptics: Bool { didSet { save("haptics", haptics); Haptics.enabled = haptics } }
     var modelChat: String { didSet { save("modelChat", modelChat) } }
     var modelRaDe: String { didSet { save("modelRaDe", modelRaDe) } }
     var modelNap: String { didSet { save("modelNap", modelNap) } }
@@ -31,6 +31,7 @@ final class AppSettings {
         modelRaDe = defaults.string(forKey: "modelRaDe") ?? ""
         modelNap = defaults.string(forKey: "modelNap") ?? ""
         lastSplash = defaults.integer(forKey: "lastSplash")
+        Haptics.enabled = haptics
     }
 
     var colorScheme: ColorScheme? {

@@ -138,15 +138,17 @@ final class DeKit {
                     run.apply(ev)
                     if ev.ketThuc { break }
                 }
+                if Task.isCancelled { return }   // đã bị gỡ khỏi danh sách: không báo lỗi, không rung
                 run.fail("Mất kết nối giữa chừng. Job có thể vẫn đang chạy trên máy chủ.")
             } catch {
-                if !Task.isCancelled { run.fail((error as? LocalizedError)?.errorDescription ?? error.localizedDescription) }
+                if Task.isCancelled { return }
+                run.fail((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
             }
             guard let model else { return }
             if run.state == .xong {
-                if model.settings.haptics { Haptics.ok() }
+                Haptics.ok()
                 await model.refreshBundle()
-            } else if run.state == .loi, model.settings.haptics {
+            } else if run.state == .loi {
                 Haptics.fail()
             }
         }

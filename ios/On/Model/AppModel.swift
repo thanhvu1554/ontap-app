@@ -101,7 +101,8 @@ final class AppModel {
         switch phase {
         case .active:
             if eventsTask == nil && goi != nil { startEvents() }
-            Task { await refreshHealth(); await refreshBundle() }
+            // Quay lại app: làm mới, đồng thời đẩy tiến độ còn kẹt trong hàng đợi (lần trước mất mạng).
+            Task { await refreshHealth(); await refreshBundle(); await flushAttempts() }
         case .background:
             eventsTask?.cancel()
             eventsTask = nil
