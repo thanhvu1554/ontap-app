@@ -100,7 +100,8 @@ final class AppModel {
     func sceneChanged(_ phase: ScenePhase) {
         switch phase {
         case .active:
-            if eventsTask == nil && goi != nil { startEvents() }
+            // Không cần chờ có gói dữ liệu: lần đầu mở khi mất mạng thì goi nil, nhưng kênh sự kiện vẫn phải tự nối lại được.
+            if eventsTask == nil { startEvents() }
             // Quay lại app: làm mới, đồng thời đẩy tiến độ còn kẹt trong hàng đợi (lần trước mất mạng).
             Task { await refreshHealth(); await refreshBundle(); await flushAttempts() }
         case .background:

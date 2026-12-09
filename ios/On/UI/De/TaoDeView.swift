@@ -79,8 +79,10 @@ struct TaoDeView: View {
         .sheet(item: $suaO) { e in
             if let k = khung, e.index < k.o.count {
                 DangChonMotSheet(goi: model.goi, vang: vang, loai: k.o[e.index].loai, hienTai: k.o[e.index].dang) { ma in
-                    guard let g = model.goi else { return }
-                    withAnimation(Motion.smooth) { khung?.o[e.index] = k.o[e.index].doiDang(ma, goi: g) }
+                    // Khung có thể đã được lập lại (ngắn hơn) trong lúc sheet mở: đọc lại bản hiện tại, kiểm chỉ số.
+                    guard let g = model.goi, var cur = khung, e.index < cur.o.count else { return }
+                    cur.o[e.index] = cur.o[e.index].doiDang(ma, goi: g)
+                    withAnimation(Motion.smooth) { khung = cur }
                 }
                 .presentationDetents([.large])
             }
