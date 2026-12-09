@@ -346,6 +346,13 @@ public struct Health: Codable, Sendable, Hashable {
     public var bundleEtags: [String: String]?
     /// Các môn máy chủ hỗ trợ (kể cả chưa có dữ liệu).
     public var monHoTro: [String]?
+    /// Bản app mới nhất đã ký sẵn trên máy chủ (nếu có).
+    public var capNhat: BanMoi?
+    public struct BanMoi: Codable, Sendable, Hashable {
+        public var build: String
+        public var ten: String
+        public var url: String
+    }
 
     public init(ok: Bool, ver: String, bundleEtag: String? = nil, claude: ClaudeState? = nil, memMb: Mem? = nil, kyThi: String? = nil,
                 mon: [String]? = nil, bundleEtags: [String: String]? = nil, monHoTro: [String]? = nil) {

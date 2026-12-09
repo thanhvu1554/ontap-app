@@ -17,6 +17,7 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 header
+                if let ban = CapNhatCard.banMoi(model.health) { CapNhatCard(ban: ban) }
                 MonSwitcher(model: model, ns: monNS) { chon($0) }
                 hero
                 Group {

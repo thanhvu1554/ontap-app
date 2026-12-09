@@ -102,6 +102,9 @@ struct SettingsView: View {
 
             Section {
                 LabeledContent("Phiên bản") { Text(Self.version).monospacedDigit() }
+                if let ban = CapNhatCard.banMoi(model.health), let u = URL(string: ban.url) {
+                    Link("Cập nhật lên bản mới", destination: u)
+                }
             } header: { Text("Về Ôn") }
             .listRowBackground(Palette.card)
 

@@ -43,7 +43,7 @@ jobs:
             -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$DERIVED" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             | grep -E "error:|warning: .*(Sendable|isolat)|BUILD" | head -n 150
           APP="$DERIVED/Build/Products/Release-iphoneos/On.app"
           rm -rf ipa && mkdir -p ipa/Payload

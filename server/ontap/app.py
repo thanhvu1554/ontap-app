@@ -99,7 +99,8 @@ class App:
         # bundle_etag giữ cho app cũ (= Toán); mon / bundle_etags cho app đa môn
         ky = (self.hoc_meta() or {}).get("ky_thi")
         return {"ok": True, "ver": VER, "bundle_etag": etags.get("toan"), "mon": mons, "bundle_etags": etags,
-                "mon_ho_tro": list(MONS), "claude": self.runner.status(), "mem_mb": mem_mb(), "ky_thi": ky}
+                "mon_ho_tro": list(MONS), "claude": self.runner.status(), "mem_mb": mem_mb(), "ky_thi": ky,
+                "cap_nhat": jload(os.path.expanduser("~/.ota.json"))}
 
     def hoc_meta(self):
         """meta của Toán (nếu có), không thì của môn có dữ liệu đầu tiên / môn đầu tiên có meta."""
