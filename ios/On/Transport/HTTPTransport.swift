@@ -57,11 +57,11 @@ final class HTTPTransport: OnTransport {
     func chats() async throws -> [ChatSummary] { try await get([ChatSummary].self, "/chats") }
     func chat(id: String) async throws -> ChatChiTiet { try await get(ChatChiTiet.self, "/chats/\(id)") }
 
-    func de(id: String) async throws -> De { try await get(De.self, "/de/\(id)") }
+    func de(id: String, mon: String) async throws -> De { try await get(De.self, "/de/\(id)?mon=\(mon)") }
 
-    func luyen(ma: String) async throws -> [Cau] {
+    func luyen(ma: String, mon: String) async throws -> [Cau] {
         struct Body: Decodable { var cau: [Cau] }
-        return try await get(Body.self, "/luyen/\(ma)").cau
+        return try await get(Body.self, "/luyen/\(ma)?mon=\(mon)").cau
     }
 
     func deleteChat(id: String) async throws {

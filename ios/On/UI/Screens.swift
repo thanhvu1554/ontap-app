@@ -8,6 +8,8 @@ struct RouteView: View {
 
     var body: some View {
         switch route {
+        case .chat:
+            ChatScreen(model: model)
         case .luyen:
             LuyenHomeView(model: model)
         case .chuong(let cd):

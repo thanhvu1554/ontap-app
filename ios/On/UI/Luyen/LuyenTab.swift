@@ -121,7 +121,7 @@ struct LuyenTab: View {
 
     @ViewBuilder
     private var generator: some View {
-        let job = store.jobs[ma]
+        let job = store.job(ma)
         VStack(alignment: .leading, spacing: Space.s) {
             if let job, job.running {
                 HStack {

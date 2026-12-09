@@ -1,8 +1,9 @@
 import Foundation
+import OnCore
 
-/// Màn mock cho CI chụp ảnh: `-mock 1 -mockScreen <tên>`, `-mockSplash 1..6 [-mockSplashP 0..1]`.
+/// Màn mock cho CI chụp ảnh: `-mock 1 -mockScreen <tên> [-mockMon ly]`, `-mockSplash 1..6 [-mockSplashP 0..1]`.
 enum MockScreen: String, CaseIterable, Sendable {
-    case chat, chathist, chatstream, chatdone, drawer
+    case home, chat, chathist, chatstream, chatdone, drawer
     case dang, luyen, matran, taode, de, lambai, nap, caidat
     case chuong, chuongds, dang8020, dangthat, luyentln, luyends, luyentl, luyenxong, luyenjob, tomtat
     case khung, job, ketqua, mucluc
@@ -13,6 +14,8 @@ struct LaunchOptions: Sendable {
     var screen: MockScreen?
     var splash: Int?
     var splashProgress: Double?
+    /// Môn mở sẵn (mock chỉ có dữ liệu Toán: môn khác hiện màn chờ dữ liệu).
+    var mon: MonHoc?
 
     static func current() -> LaunchOptions {
         let d = UserDefaults.standard
@@ -22,6 +25,7 @@ struct LaunchOptions: Sendable {
         let sp = d.integer(forKey: "mockSplash")
         if sp >= 1 && sp <= 6 { o.splash = sp }
         if d.object(forKey: "mockSplashP") != nil { o.splashProgress = d.double(forKey: "mockSplashP") }
+        if let m = d.string(forKey: "mockMon") { o.mon = MonHoc(rawValue: m) }
         return o
     }
 }

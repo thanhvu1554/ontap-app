@@ -361,7 +361,7 @@ struct TaoDeView: View {
         do {
             let ma = cheDo == .dang ? chon.sorted() : []
             let sc = cheDo == .dang ? soCau.filter { $0.value > 0 } : [:]
-            let k = try await kit.api(for: model).khung(cheDo: cheDo == .tong ? "tong" : "dang", ma: ma, soCau: sc, seed: seed)
+            let k = try await kit.api(for: model).khung(mon: model.mon.rawValue, cheDo: cheDo == .tong ? "tong" : "dang", ma: ma, soCau: sc, seed: seed)
             // Đã đổi chế độ hoặc có lần lập mới hơn trong lúc chờ: bỏ kết quả cũ.
             guard toi == lanLap, cheDo == mode else { return }
             withAnimation(Motion.smooth) { khung = k }

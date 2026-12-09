@@ -194,6 +194,9 @@ final class ChatController {
         let modelID = model.chatModelID
         let transport = model.transport
         let currentChat = chatID
+        // Luôn ghi môn đang học để server lấy đúng ngữ cảnh kiến thức.
+        var boiCanh = boiCanh ?? BoiCanh()
+        if boiCanh.mon == nil { boiCanh.mon = model.mon.rawValue }
         let jpegs = sending.map { $0.prepared.jpeg }
         streamTask = Task { [weak self] in
             await self?.run(transport: transport, chatID: currentChat, text: text, images: jpegs,

@@ -43,16 +43,18 @@ final class MockTransport: OnTransport {
     }
 
     func fetchBundle(mon: String, etag: String?) async throws -> BundleFetch {
+        // Mock chỉ có Toán: môn khác giống máy chủ chưa có dữ liệu (để chụp màn chờ upload).
+        guard mon == "toan" else { throw TransportError.http(status: 404, loi: "Chưa có môn \(mon)") }
         if etag == "\"mock-1\"" { return .notModified }
         return .data(bundleData)
     }
 
-    func de(id: String) async throws -> De {
+    func de(id: String, mon: String) async throws -> De {
         guard let d = extra?.de[id] else { throw TransportError.http(status: 404, loi: "Không có đề \(id)") }
         return d
     }
 
-    func luyen(ma: String) async throws -> [Cau] { extra?.luyen[ma] ?? [] }
+    func luyen(ma: String, mon: String) async throws -> [Cau] { mon == "toan" ? (extra?.luyen[ma] ?? []) : [] }
 
     // MARK: Hội thoại mẫu
 

@@ -3,15 +3,16 @@ import OnCore
 
 /// Phần API của giai đoạn 2B: ma trận, khung đề, job, mục lục thi (docs/PROTOCOL.md §5, §6).
 /// Tách khỏi `OnTransport` để không đụng vào giao thức chung; sau khi gộp nhánh có thể dồn vào đó.
+/// Mọi lời gọi theo môn mang `mon` (`toan`, `ly`, `hoa`, `anh`).
 protocol DeAPI: Sendable {
-    func matran() async throws -> MaTran
-    func khung(cheDo: String, ma: [String], soCau: [String: Int], seed: Int?) async throws -> Khung
-    func mucluc() async throws -> String
-    func startJob(_ request: DeJob) async throws -> JobHandle
+    func matran(mon: String) async throws -> MaTran
+    func khung(mon: String, cheDo: String, ma: [String], soCau: [String: Int], seed: Int?) async throws -> Khung
+    func mucluc(mon: String) async throws -> String
+    func startJob(_ request: DeJob, mon: String) async throws -> JobHandle
     func jobStream(_ handle: JobHandle) -> AsyncThrowingStream<StreamEvent, Error>
     func jobs() async throws -> [JobSummary]
     /// Thân JSON nguyên của đề (để lưu đĩa nguyên văn, tránh đổi khóa "TN/DS…" khi mã hóa lại).
-    func deData(id: String) async throws -> Data
+    func deData(id: String, mon: String) async throws -> Data
 }
 
 // MARK: - Thật
@@ -57,12 +58,12 @@ final class DeHTTP: DeAPI {
         return data
     }
 
-    func matran() async throws -> MaTran {
-        try OnJSON.decode(MaTran.self, from: try await send(make("/matran?mon=toan")))
+    func matran(mon: String) async throws -> MaTran {
+        try OnJSON.decode(MaTran.self, from: try await send(make("/matran?mon=\(mon)")))
     }
 
-    func khung(cheDo: String, ma: [String], soCau: [String: Int], seed: Int?) async throws -> Khung {
-        var d: [String: Any] = ["mon": "toan", "che_do": cheDo]
+    func khung(mon: String, cheDo: String, ma: [String], soCau: [String: Int], seed: Int?) async throws -> Khung {
+        var d: [String: Any] = ["mon": mon, "che_do": cheDo]
         if cheDo == "dang" {
             d["ma"] = ma
             if !soCau.isEmpty { d["so_cau"] = soCau }
@@ -72,13 +73,13 @@ final class DeHTTP: DeAPI {
         return try OnJSON.decode(Khung.self, from: try await send(make("/khung", method: "POST", body: body)))
     }
 
-    func mucluc() async throws -> String {
-        let data = try await send(make("/mucluc_thi?mon=toan"))
+    func mucluc(mon: String) async throws -> String {
+        let data = try await send(make("/mucluc_thi?mon=\(mon)"))
         return String(decoding: data, as: UTF8.self)
     }
 
-    func startJob(_ request: DeJob) async throws -> JobHandle {
-        let body = try request.body()
+    func startJob(_ request: DeJob, mon: String) async throws -> JobHandle {
+        let body = try request.body(mon: mon)
         return try OnJSON.decode(JobHandle.self, from: try await send(make("/jobs", method: "POST", body: body, timeout: 30)))
     }
 
@@ -86,8 +87,8 @@ final class DeHTTP: DeAPI {
         try OnJSON.decode([JobSummary].self, from: try await send(make("/jobs")))
     }
 
-    func deData(id: String) async throws -> Data {
-        try await send(make("/de/\(id)", timeout: 20))
+    func deData(id: String, mon: String) async throws -> Data {
+        try await send(make("/de/\(id)?mon=\(mon)", timeout: 20))
     }
 
     func jobStream(_ handle: JobHandle) -> AsyncThrowingStream<StreamEvent, Error> {
@@ -157,20 +158,24 @@ final class MockDeAPI: DeAPI {
         goi = try? OnJSON.decode(GoiDuLieu.self, from: data)
     }
 
-    func matran() async throws -> MaTran {
-        guard let goi else { throw TransportError.badResponse }
-        return MaTran.build(from: goi)
+    /// Mock chỉ có gói Toán.
+    private func goiCua(_ mon: String) throws -> GoiDuLieu {
+        guard mon == "toan", let goi else { throw TransportError.http(status: 404, loi: "Chưa có môn \(mon)") }
+        return goi
     }
 
-    func mucluc() async throws -> String {
-        guard let goi else { throw TransportError.badResponse }
-        return MucLucDoc.makeText(from: goi)
+    func matran(mon: String) async throws -> MaTran {
+        MaTran.build(from: try goiCua(mon))
+    }
+
+    func mucluc(mon: String) async throws -> String {
+        MucLucDoc.makeText(from: try goiCua(mon))
     }
 
     func jobs() async throws -> [JobSummary] { [] }
-    func deData(id: String) async throws -> Data { throw TransportError.http(status: 404, loi: "Mock không có thân JSON của đề") }
+    func deData(id: String, mon: String) async throws -> Data { throw TransportError.http(status: 404, loi: "Mock không có thân JSON của đề") }
 
-    func startJob(_ request: DeJob) async throws -> JobHandle {
+    func startJob(_ request: DeJob, mon: String) async throws -> JobHandle {
         JobHandle(jobId: "j_mock_\(request.loai)", stream: "/api/v1/stream/j_mock_\(request.loai)")
     }
 
@@ -228,8 +233,8 @@ final class MockDeAPI: DeAPI {
         }
     }
 
-    func khung(cheDo: String, ma: [String], soCau: [String: Int], seed: Int?) async throws -> Khung {
-        guard let g = goi else { throw TransportError.badResponse }
+    func khung(mon: String, cheDo: String, ma: [String], soCau: [String: Int], seed: Int?) async throws -> Khung {
+        let g = try goiCua(mon)
         var rng = LCG(s: UInt64(truncatingIfNeeded: seed ?? 7))
         let dm: [(DangTaxo, String)] = g.chuongSapXep.flatMap { cd in
             (g.taxonomy[cd]?.dang ?? []).map { ($0, cd) }
@@ -293,7 +298,7 @@ final class MockDeAPI: DeAPI {
             }
         }
         let diem = Dictionary(uniqueKeysWithValues: Self.cauTruc.map { ($0.loai, $0.diem) })
-        let obj: [String: Any] = ["id": "toan-d02", "mon": "toan", "cau_truc": "bgd_ck", "ten": "Kiểm tra cuối kỳ I – chuẩn CV 7991",
+        let obj: [String: Any] = ["id": "\(mon)-d02", "mon": mon, "cau_truc": "bgd_ck", "ten": "Kiểm tra cuối kỳ I – chuẩn CV 7991",
                                   "thoi_gian": 90, "diem": diem, "luat": ["Không lặp dạng trong cùng phần"], "o": o]
         return try OnJSON.decode(Khung.self, from: try JSONSerialization.data(withJSONObject: obj))
     }

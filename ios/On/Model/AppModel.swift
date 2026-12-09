@@ -5,6 +5,7 @@ import SwiftUI
 
 /// Điểm đến khi đẩy màn con từ ngăn kéo hoặc từ thẻ trong chat.
 enum Route: Hashable {
+    case chat
     case job(String), mucLuc
     case luyen, matran, de, nap, caidat, taoDe
     case chuong(String)
@@ -15,9 +16,29 @@ enum Route: Hashable {
     case ngoaiNgu
     case nnBai(String, String)
     case nnLuyen(String, String?)
+
+    /// Màn thuộc module Ngoại ngữ (đổi màu nhấn sang tím).
+    var laNgoaiNgu: Bool {
+        switch self {
+        case .ngoaiNgu, .nnBai, .nnLuyen: return true
+        default: return false
+        }
+    }
 }
 
 enum Connection { case unknown, online, offline }
+
+/// Trạng thái dữ liệu của một môn trên máy.
+enum MonTrangThai: Equatable, Sendable {
+    /// Chưa hỏi máy chủ, cũng chưa có bản trên đĩa.
+    case chuaTai
+    case dangTai
+    case coDuLieu
+    /// Máy chủ chưa có môn này (404) hoặc gói chưa có chương nào: chờ upload đề/vở.
+    case trong
+    /// Không tải được (mất mạng, lỗi) và chưa có bản trên đĩa.
+    case loi
+}
 
 /// Trạng thái toàn app: gói dữ liệu, kết nối, điều hướng, tiến độ.
 @MainActor @Observable
@@ -27,16 +48,25 @@ final class AppModel {
     private(set) var transport: any OnTransport
     let chat = ChatController()
 
-    var goi: GoiDuLieu?
+    /// Môn đang học (lưu lại giữa các lần mở app). Đổi bằng `chonMon(_:)`.
+    private(set) var mon: MonHoc
+    /// Gói dữ liệu theo môn; `goi` là gói của môn đang chọn.
+    private(set) var goiMon: [MonHoc: GoiDuLieu] = [:]
+    private(set) var trangThaiMon: [MonHoc: MonTrangThai] = [:]
+    var goi: GoiDuLieu? { goiMon[mon] }
     var health: Health?
     var modelOptions: ModelsResponse?
     var chats: [ChatSummary] = []
     var connection: Connection = .unknown
-    var path: [Route] = []
+    var path: [Route] = [] {
+        didSet { capNhatSac() }
+    }
     var drawerOpen = false
     private(set) var attemptTimes: [Int64]
-    /// Tiến độ theo dạng (độ thành thạo, dạng yếu nhất).
-    var tienDo = TienDo()
+    /// Tiến độ theo dạng, tách theo môn (mã dạng Cx.n trùng nhau giữa các môn).
+    private(set) var tienDoMon: [MonHoc: TienDo] = [:]
+    /// Tiến độ của môn đang chọn.
+    var tienDo: TienDo { tienDoMon[mon] ?? TienDo() }
     let luyen = LuyenStore()
     /// Ngoại ngữ (Nhật, Đức, Anh): bài, audio, tiến độ ôn lặp lại.
     let nn = NgoaiNguStore()
@@ -68,16 +98,58 @@ final class AppModel {
         self.transport = transport
         self.attemptTimes = times
         self.queue = AttemptQueue(persist: !options.mock)
-        self.tienDo = options.mock ? TienDoStore.mau() : TienDoStore.load()
+        if options.mock {
+            self.mon = options.mon ?? .toan
+            self.tienDoMon = [.toan: TienDoStore.mau()]
+        } else {
+            self.mon = MonHoc(rawValue: settings.mon) ?? .toan
+            var td: [MonHoc: TienDo] = [:]
+            for m in MonHoc.allCases { td[m] = TienDoStore.load(mon: m) }
+            self.tienDoMon = td
+        }
         chat.model = self
         luyen.model = self
+        capNhatSac()
+    }
+
+    // MARK: Môn
+
+    /// Đổi môn: màu nhấn, gói dữ liệu, ma trận/mục lục, ngân hàng câu đều theo môn mới.
+    func chonMon(_ m: MonHoc) {
+        guard m != mon else { return }
+        Haptics.select()
+        withAnimation(Motion.swap) {
+            mon = m
+            capNhatSac()
+        }
+        settings.mon = m.rawValue
+        if !path.isEmpty { path.removeAll() }
+        DeKit.shared.doiMon()
+        Task { await refreshBundle(mon: m) }
+    }
+
+    func trangThai(_ m: MonHoc) -> MonTrangThai {
+        if let g = goiMon[m] { return g.taxonomy.isEmpty ? .trong : .coDuLieu }
+        return trangThaiMon[m] ?? .chuaTai
+    }
+
+    func tienDoCua(_ m: MonHoc) -> TienDo { tienDoMon[m] ?? TienDo() }
+
+    /// Màu nhấn: tím khi đang ở Ngoại ngữ, còn lại theo môn.
+    private func capNhatSac() {
+        let sac: SacMon = path.contains(where: \.laNgoaiNgu) ? .ngoaiNgu : SacMon(mon)
+        if ThemeState.shared.sac != sac { ThemeState.shared.sac = sac }
     }
 
     // MARK: Khởi động
 
     func start() async {
-        if !options.mock, goi == nil, let raw = await store.loadRaw(mon: "toan") {
-            goi = await BundleStore.decode(raw)
+        if !options.mock {
+            // Môn đang chọn trước để màn chính có nội dung ngay; các môn khác sau.
+            let thuTu = [mon] + MonHoc.allCases.filter { $0 != mon }
+            for m in thuTu where goiMon[m] == nil {
+                if let raw = await store.loadRaw(mon: m.rawValue), let g = await BundleStore.decode(raw) { goiMon[m] = g }
+            }
         }
         Task { await refreshHealth() }
         Task { await refreshModels() }
@@ -85,6 +157,7 @@ final class AppModel {
         Task { await refreshAttempts() }
         await refreshBundle()
         startEvents()
+        Task { await refreshCacMonKhac() }
     }
 
     /// Đổi host trong Cài đặt: dựng lại transport rồi tải lại.
@@ -120,7 +193,7 @@ final class AppModel {
             for await ev in stream {
                 guard let self else { return }
                 switch ev.event {
-                case "bundle": await self.refreshBundle()
+                case "bundle": await self.refreshBundle(mon: Self.monTrongSuKien(ev.data))
                 case "claude": await self.refreshHealth()
                 default: break
                 }
@@ -130,15 +203,41 @@ final class AppModel {
 
     // MARK: Làm mới dữ liệu
 
-    func refreshBundle() async {
+    /// Tải lại gói của một môn (mặc định môn đang chọn). Giữ bản trên đĩa khi lỗi; 404 nghĩa là máy chủ chưa có môn này.
+    func refreshBundle(mon m0: MonHoc? = nil) async {
+        let m = m0 ?? mon
+        if goiMon[m] == nil { trangThaiMon[m] = .dangTai }
         do {
-            let result = try await transport.fetchBundle(mon: "toan", etag: goi?.etag)
-            guard case .data(let data) = result, let g = await BundleStore.decode(data) else { return }
-            goi = g
-            if !options.mock { await store.save(data, mon: "toan") }
+            let result = try await transport.fetchBundle(mon: m.rawValue, etag: goiMon[m]?.etag)
+            switch result {
+            case .notModified:
+                trangThaiMon[m] = .coDuLieu
+            case .data(let data):
+                guard let g = await BundleStore.decode(data) else {
+                    if goiMon[m] == nil { trangThaiMon[m] = .loi }
+                    return
+                }
+                goiMon[m] = g
+                trangThaiMon[m] = .coDuLieu
+                if !options.mock { await store.save(data, mon: m.rawValue) }
+            }
+        } catch TransportError.http(let status, _) where status == 404 {
+            if goiMon[m] == nil { trangThaiMon[m] = .trong }
         } catch {
-            // Giữ bản trên đĩa; trạng thái mạng do health báo.
+            if goiMon[m] == nil { trangThaiMon[m] = .loi }
         }
+    }
+
+    /// Các môn khác (để thẻ môn ở màn chính biết môn nào đã có dữ liệu).
+    func refreshCacMonKhac() async {
+        for m in MonHoc.allCases where m != mon { await refreshBundle(mon: m) }
+    }
+
+    /// Sự kiện `bundle` của server mang `{"etag":…, "mon":…}`; thiếu thì coi là môn đang chọn.
+    nonisolated static func monTrongSuKien(_ data: String) -> MonHoc? {
+        guard let obj = try? JSONSerialization.jsonObject(with: Data(data.utf8)) as? [String: Any],
+              let s = obj["mon"] as? String else { return nil }
+        return MonHoc(rawValue: s)
     }
 
     func refreshHealth() async {
@@ -163,18 +262,28 @@ final class AppModel {
         let merged = Set(attemptTimes).union(page.attempts.map(\.ts))
         attemptTimes = Array(merged.sorted().suffix(3000))
         persistAttemptTimes()
-        tienDo.gop(page.attempts)
-        TienDoStore.save(tienDo)
+        let theoMon = Dictionary(grouping: page.attempts, by: MonHoc.cua)
+        for (m, ds) in theoMon {
+            var td = tienDoMon[m] ?? TienDo()
+            td.gop(ds)
+            tienDoMon[m] = td
+            TienDoStore.save(td, mon: m)
+        }
     }
 
     // MARK: Tiến độ
 
-    func record(_ attempt: Attempt) {
+    func record(_ attempt0: Attempt) {
+        var attempt = attempt0
+        let m = attempt.mon.flatMap(MonHoc.init(rawValue:)) ?? attempt.deId.flatMap(MonHoc.tuIdDe) ?? mon
+        attempt.mon = m.rawValue
         attemptTimes.append(attempt.ts)
         if attemptTimes.count > 3000 { attemptTimes.removeFirst(attemptTimes.count - 3000) }
         persistAttemptTimes()
-        tienDo.them(attempt)
-        if !options.mock { TienDoStore.save(tienDo) }
+        var td = tienDoMon[m] ?? TienDo()
+        td.them(attempt)
+        tienDoMon[m] = td
+        if !options.mock { TienDoStore.save(td, mon: m) }
         Task {
             await queue.add(attempt)
             scheduleFlush()
@@ -271,12 +380,13 @@ final class AppModel {
             let ten = goi?.tenDang(ma) ?? ma
             out.append(Suggestion(id: "dang", symbol: "function", title: "Ôn dạng hay ra: \(ma)", subtitle: ten,
                                   action: .ask("Mình muốn ôn dạng \(ma) (\(ten)). Giải thích ngắn gọn rồi cho mình một câu luyện nhé.",
-                                               BoiCanh(ma: ma, cheDo: "dang"))))
+                                               BoiCanh(ma: ma, cheDo: "dang", mon: mon.rawValue))))
         } else {
             out.append(Suggestion(id: "dang", symbol: "function", title: "Ôn một dạng trọng tâm", subtitle: "Chọn từ danh sách dạng",
                                   action: .open(.luyen)))
         }
-        out.append(Suggestion(id: "tong", symbol: "doc.text", title: "Làm đề tổng 90 phút", subtitle: "12 TN · 2 Đ/S · 4 TLN · 3 TL",
+        out.append(Suggestion(id: "tong", symbol: "doc.text", title: "Làm đề tổng \(mon.tenNgan)",
+                              subtitle: mon == .anh ? "Theo cấu trúc đề cuối kỳ" : "12 TN · 2 Đ/S · 4 TLN · 3 TL",
                               action: .open(.taoDe)))
         out.append(Suggestion(id: "loi", symbol: "arrow.uturn.backward", title: "Giải thích lại lỗi hôm qua", subtitle: "Hỏi bot về các câu sai",
                               action: .ask("Giải thích lại các lỗi mình hay sai hôm qua giúp mình nhé.", nil)))
@@ -285,7 +395,7 @@ final class AppModel {
 
     func perform(_ s: Suggestion) {
         switch s.action {
-        case .ask(let text, let ctx): chat.send(text, boiCanh: ctx)
+        case .ask(let text, let ctx): ask(text, boiCanh: ctx)
         case .open(let route): open(route)
         }
     }
@@ -316,13 +426,20 @@ final class AppModel {
     func newChat() {
         chat.newChat()
         withAnimation(Motion.smooth) { drawerOpen = false }
-        path.removeAll()
+        path = [.chat]
     }
 
     func openChat(_ summary: ChatSummary) {
         withAnimation(Motion.smooth) { drawerOpen = false }
-        path.removeAll()
+        path = [.chat]
         Task { await chat.open(summary) }
+    }
+
+    /// Hỏi bot từ chỗ khác (màn chính, kết quả đề…): mở màn chat rồi gửi.
+    func ask(_ text: String, boiCanh: BoiCanh? = nil) {
+        withAnimation(Motion.smooth) { drawerOpen = false }
+        if path.last != .chat { path.append(.chat) }
+        chat.send(text, boiCanh: boiCanh)
     }
 
     func deleteChat(_ summary: ChatSummary) {

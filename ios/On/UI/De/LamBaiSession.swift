@@ -61,10 +61,11 @@ final class LamBaiSession {
     }
 
     static func layDe(_ id: String, model: AppModel) async throws -> De {
-        if model.options.mock { return try await model.transport.de(id: id) }
+        let mon = (MonHoc.tuIdDe(id) ?? model.mon).rawValue
+        if model.options.mock { return try await model.transport.de(id: id, mon: mon) }
         let api = DeKit.shared.api(for: model)
         do {
-            let data = try await api.deData(id: id)
+            let data = try await api.deData(id: id, mon: mon)
             let de = try OnJSON.decode(De.self, from: data)
             LamBaiStore.cacheDe(id, data)
             return de

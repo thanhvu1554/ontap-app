@@ -3,21 +3,22 @@ import OnCore
 
 /// Lưu tiến độ theo dạng trên đĩa (`Application Support/tien-do.json`) và dữ liệu mẫu cho chế độ mock.
 enum TienDoStore {
-    private static var fileURL: URL {
+    /// Toán giữ tên file cũ `tien-do.json` (dữ liệu từ trước bản đa môn); môn khác `tien-do-<mon>.json`.
+    private static func fileURL(_ mon: MonHoc) -> URL {
         let base = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                  appropriateFor: nil, create: true))
             ?? FileManager.default.temporaryDirectory
-        return base.appendingPathComponent("tien-do.json")
+        return base.appendingPathComponent(mon == .toan ? "tien-do.json" : "tien-do-\(mon.rawValue).json")
     }
 
-    static func load() -> TienDo {
-        guard let data = try? Data(contentsOf: fileURL), let td = try? OnJSON.decode(TienDo.self, from: data) else { return TienDo() }
+    static func load(mon: MonHoc) -> TienDo {
+        guard let data = try? Data(contentsOf: fileURL(mon)), let td = try? OnJSON.decode(TienDo.self, from: data) else { return TienDo() }
         return td
     }
 
-    static func save(_ td: TienDo) {
+    static func save(_ td: TienDo, mon: MonHoc) {
         guard let data = try? OnJSON.encode(td) else { return }
-        try? data.write(to: fileURL, options: .atomic)
+        try? data.write(to: fileURL(mon), options: .atomic)
     }
 
     /// Mẫu cho mock: vài dạng thành thạo, vài dạng đang yếu, còn lại chưa luyện.

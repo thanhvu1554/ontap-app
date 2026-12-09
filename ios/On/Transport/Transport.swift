@@ -27,8 +27,8 @@ protocol OnTransport: Sendable {
     func health() async throws -> Health
     func models() async throws -> ModelsResponse
     func fetchBundle(mon: String, etag: String?) async throws -> BundleFetch
-    func de(id: String) async throws -> De
-    func luyen(ma: String) async throws -> [Cau]
+    func de(id: String, mon: String) async throws -> De
+    func luyen(ma: String, mon: String) async throws -> [Cau]
     func chats() async throws -> [ChatSummary]
     func chat(id: String) async throws -> ChatChiTiet
     func deleteChat(id: String) async throws

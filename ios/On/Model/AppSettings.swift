@@ -14,6 +14,8 @@ final class AppSettings {
     var modelRaDe: String { didSet { save("modelRaDe", modelRaDe) } }
     var modelNap: String { didSet { save("modelNap", modelNap) } }
     var lastSplash: Int { didSet { save("lastSplash", lastSplash) } }
+    /// Mã môn đang học (`toan`, `ly`, `hoa`, `anh`).
+    var mon: String { didSet { save("mon", mon) } }
 
     private let defaults: UserDefaults
     private let persist: Bool
@@ -31,6 +33,7 @@ final class AppSettings {
         modelRaDe = defaults.string(forKey: "modelRaDe") ?? ""
         modelNap = defaults.string(forKey: "modelNap") ?? ""
         lastSplash = defaults.integer(forKey: "lastSplash")
+        mon = defaults.string(forKey: "mon") ?? "toan"
         Haptics.enabled = haptics
     }
 

@@ -34,8 +34,9 @@ final class LuyenStore {
     var onlyGold: Bool {
         didSet { UserDefaults.standard.set(onlyGold, forKey: "luyenOnlyGold") }
     }
-    private(set) var bank: [String: [Cau]] = [:]
-    private(set) var jobs: [String: LuyenJob] = [:]
+    /// Khóa `"<mon>/<ma>"`: mã dạng Cx.n trùng nhau giữa các môn.
+    private var bank: [String: [Cau]] = [:]
+    private var jobs: [String: LuyenJob] = [:]
     @ObservationIgnored private var jobTasks: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var loading: Set<String> = []
 
@@ -47,23 +48,37 @@ final class LuyenStore {
         onlyGold = UserDefaults.standard.bool(forKey: "luyenOnlyGold")
     }
 
+    private func key(_ ma: String, _ mon: MonHoc? = nil) -> String {
+        "\((mon ?? model?.mon ?? .toan).rawValue)/\(ma)"
+    }
+
+    /// Job sinh câu của dạng `ma` ở môn đang chọn.
+    func job(_ ma: String) -> LuyenJob? { jobs[key(ma)] }
+
     // MARK: Ngân hàng câu
 
     func loadBank(_ ma: String) async {
-        guard let model, !loading.contains(ma) else { return }
-        loading.insert(ma)
-        defer { loading.remove(ma) }
-        if let cau = try? await model.transport.luyen(ma: ma) { bank[ma] = cau }
+        guard let model else { return }
+        await loadBank(ma, mon: model.mon)
+    }
+
+    private func loadBank(_ ma: String, mon: MonHoc) async {
+        guard let model else { return }
+        let k = key(ma, mon)
+        guard !loading.contains(k) else { return }
+        loading.insert(k)
+        defer { loading.remove(k) }
+        if let cau = try? await model.transport.luyen(ma: ma, mon: mon.rawValue) { bank[k] = cau }
     }
 
     func bankCount(_ ma: String) -> Int {
-        bank[ma]?.count ?? model?.goi?.luyen[ma]?.soCau ?? 0
+        bank[key(ma)]?.count ?? model?.goi?.luyen[ma]?.soCau ?? 0
     }
 
     /// Bậc thang NB→VDC (từ kiến thức) rồi câu trong ngân hàng xếp theo mức.
     func questions(_ ma: String) -> [Cau] {
         let ladder = model?.goi?.bacThangCau(ma) ?? []
-        let extra = (bank[ma] ?? []).enumerated()
+        let extra = (bank[key(ma)] ?? []).enumerated()
             .sorted { a, b in
                 let ba = Muc.bac(a.element.muc), bb = Muc.bac(b.element.muc)
                 return ba != bb ? ba < bb : a.offset < b.offset
@@ -75,28 +90,32 @@ final class LuyenStore {
     // MARK: Job sinh thêm câu
 
     func startJob(_ ma: String, soCau: Int = 6) {
-        guard let model, jobs[ma]?.running != true else { return }
-        jobs[ma] = LuyenJob()
+        guard let model else { return }
+        let mon = model.mon
+        let k = key(ma, mon)
+        guard jobs[k]?.running != true else { return }
+        jobs[k] = LuyenJob()
         Haptics.tap()
-        let stream = model.transport.startJob(JobRequest.luyen(ma: ma, model: nil, soCau: soCau))
-        jobTasks[ma] = Task { [weak self] in
+        let stream = model.transport.startJob(JobRequest.luyen(ma: ma, model: nil, soCau: soCau, mon: mon.rawValue))
+        jobTasks[k] = Task { [weak self] in
             do {
                 for try await ev in stream {
                     guard let self else { return }
-                    self.apply(ev, ma: ma)
+                    self.apply(ev, ma: ma, mon: mon)
                 }
             } catch {
-                self?.jobs[ma]?.running = false
-                self?.jobs[ma]?.loi = error.localizedDescription
+                self?.jobs[k]?.running = false
+                self?.jobs[k]?.loi = error.localizedDescription
             }
-            if self?.jobs[ma]?.running == true {
-                self?.jobs[ma]?.running = false
-                if self?.jobs[ma]?.them == nil { self?.jobs[ma]?.loi = "Mất kết nối giữa chừng." }
+            if self?.jobs[k]?.running == true {
+                self?.jobs[k]?.running = false
+                if self?.jobs[k]?.them == nil { self?.jobs[k]?.loi = "Mất kết nối giữa chừng." }
             }
         }
     }
 
-    private func apply(_ ev: StreamEvent, ma: String) {
+    private func apply(_ ev: StreamEvent, ma: String, mon: MonHoc) {
+        let ma = key(ma, mon)   // trong hàm này `ma` là khóa của jobs
         switch ev {
         case .queue(let viTri):
             jobs[ma]?.buoc = viTri > 0 ? "Đang xếp hàng (còn \(viTri) việc trước)" : "Sắp bắt đầu…"
@@ -115,7 +134,7 @@ final class LuyenStore {
             jobs[ma]?.them = them
             jobs[ma]?.buoc = "Xong"
             Haptics.ok()
-            Task { await loadBank(ma) }
+            Task { await loadBank(String(ma.split(separator: "/").last ?? ""), mon: mon) }
         case .error(let loi, _):
             jobs[ma]?.running = false
             jobs[ma]?.loi = loi
@@ -125,7 +144,7 @@ final class LuyenStore {
         }
     }
 
-    func dismissJob(_ ma: String) { jobs[ma] = nil }
+    func dismissJob(_ ma: String) { jobs[key(ma)] = nil }
 }
 
 /// Phiên làm một bộ câu của một dạng (giữ khi đổi tab).

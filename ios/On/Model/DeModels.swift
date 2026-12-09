@@ -247,11 +247,12 @@ enum DeJob: Sendable {
         }
     }
 
-    func body() throws -> Data {
-        var d: [String: Any] = ["loai": loai]
+    func body(mon: String) throws -> Data {
+        var d: [String: Any] = ["loai": loai, "mon": mon]
         switch self {
         case .raDe(let model, let khung):
             if let model { d["model"] = model }
+            d["mon"] = khung.mon
             d["khung"] = try Self.khungObject(khung)
         case .nap(let model, let anh, let ghiChu, let kieu):
             if let model { d["model"] = model }

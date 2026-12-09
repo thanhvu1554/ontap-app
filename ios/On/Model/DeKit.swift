@@ -96,6 +96,8 @@ final class DeKit {
     private(set) var mucluc: MucLucDoc?
     private(set) var muclucLoi: String?
     private(set) var matran: MaTran?
+    /// Môn của `matran`/`mucluc` đang giữ (đổi môn thì bỏ, tải lại theo môn mới).
+    @ObservationIgnored private var monDaTai: MonHoc?
 
     @ObservationIgnored private var mock: MockDeAPI?
     @ObservationIgnored private var https: [String: DeHTTP] = [:]
@@ -122,7 +124,7 @@ final class DeKit {
 
     func start(_ request: DeJob, ten: String, model: AppModel) async throws -> JobRun {
         let api = api(for: model)
-        let handle = try await api.startJob(request)
+        let handle = try await api.startJob(request, mon: model.mon.rawValue)
         if let old = run(id: handle.jobId) { old.cancelTask(); runs.removeAll { $0 === old } }
         let job = JobRun(id: handle.jobId, loai: request.loai, ten: ten)
         runs.insert(job, at: 0)
@@ -186,21 +188,40 @@ final class DeKit {
 
     // MARK: Ma trận và mục lục thi
 
+    /// Đổi môn: bỏ ma trận và mục lục của môn cũ (màn mở lại sẽ tải theo môn mới).
+    func doiMon() {
+        matran = nil
+        mucluc = nil
+        muclucLoi = nil
+        monDaTai = nil
+    }
+
+    private func dungMon(_ model: AppModel) {
+        if monDaTai != model.mon { doiMon(); monDaTai = model.mon }
+    }
+
     func loadMaTran(model: AppModel) async {
+        dungMon(model)
+        let mon = model.mon
         if let goi = model.goi, matran == nil { matran = MaTran.build(from: goi) }
-        if let m = try? await api(for: model).matran() { matran = m }
+        if let m = try? await api(for: model).matran(mon: mon.rawValue), model.mon == mon { matran = m }
     }
 
     func loadMucLuc(model: AppModel) async {
-        if mucluc == nil, !model.options.mock, let d = DeFiles.read("mucluc-toan.md") {
+        dungMon(model)
+        let mon = model.mon
+        let file = "mucluc-\(mon.rawValue).md"
+        if mucluc == nil, !model.options.mock, let d = DeFiles.read(file) {
             mucluc = MucLucDoc.parse(String(decoding: d, as: UTF8.self))
         }
         do {
-            let text = try await api(for: model).mucluc()
+            let text = try await api(for: model).mucluc(mon: mon.rawValue)
+            guard model.mon == mon else { return }
             mucluc = MucLucDoc.parse(text)
             muclucLoi = nil
-            if !model.options.mock { DeFiles.write("mucluc-toan.md", Data(text.utf8)) }
+            if !model.options.mock { DeFiles.write(file, Data(text.utf8)) }
         } catch {
+            guard model.mon == mon else { return }
             muclucLoi = mucluc == nil ? ((error as? LocalizedError)?.errorDescription ?? "Không tải được mục lục.") : nil
         }
     }
