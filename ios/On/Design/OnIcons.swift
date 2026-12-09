@@ -13,6 +13,8 @@ enum IcoTen: String, CaseIterable, Sendable {
     case check, xmark, plus, star, starFill, starSlash, seal, checkCircle, xCircle, minusCircle, question, alert, warning, wifiSlash, flame, bolt, flag, timer
     // học
     case kienThuc, luyen, de, taoDe, maTran, nap, camera, photo, chat, pencil, eraser, bulb, wand, stairs, grid2, stack, quote, listNumber, tray, trash, play, eyeSlash, hand, server
+    // nghe nói, thao tác
+    case speaker, mic, waveform, eye, stop, arrowUp, circle, sparkles, minus, deleteLeft, copy, contrast
     // môn
     case toan, ly, hoa, anh, ngoaiNgu
 
