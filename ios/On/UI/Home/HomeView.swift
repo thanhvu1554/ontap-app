@@ -421,14 +421,16 @@ private struct HomNayRow: View {
 
     /// Vì sao dạng này đứng đầu: nói bằng lời, không bằng điểm số.
     private var lyDo: String {
+        // Sao vàng đã nói "dạng 80/20" nên không nhắc lại; tối đa hai ý cho dễ đọc.
         var p: [String] = []
-        if goi.laVang(ma) { p.append("dạng vàng 80/20") }
-        if goi.phamViDang(ma) == "trong_tam" { p.append("trọng tâm thi") }
+        if goi.phamViDang(ma) == "trong_tam" { p.append("Trọng tâm thi") }
         let n = goi.soLanRaDeThat(ma)
         if n > 0 { p.append("ra \(n) lần trong đề thật") }
         let st = model.tienDo.thongKe(ma)
         p.append(st.lan == 0 ? "chưa luyện" : "\(Int((st.tiLeDung * 100).rounded()))% đúng gần đây")
-        return p.joined(separator: ", ")
+        if p.count > 2 { p.removeFirst() }
+        let s = p.joined(separator: ", ")
+        return s.prefix(1).uppercased() + s.dropFirst()
     }
 }
 
