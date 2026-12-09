@@ -32,6 +32,8 @@ struct LamBaiState: Codable, Sendable {
     var diem: Double?
     var toiDa: Double?
     var daGhiTL: [String] = []
+    /// Làm trên giấy rồi nhập đáp án vào phiếu (không có đồng hồ).
+    var lamGiay: Bool?
 
     var daNop: Bool { nopLuc != nil }
 

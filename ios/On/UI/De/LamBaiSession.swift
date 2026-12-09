@@ -5,7 +5,7 @@ import OnCore
 /// Một phiên làm bài: tải đề, đồng hồ đếm ngược, lưu nháp, nộp và chấm, ghi `Attempt` (che_do "de").
 @MainActor @Observable
 final class LamBaiSession {
-    enum Phase { case tai, loi, batDau, lam, ketQua }
+    enum Phase { case tai, loi, batDau, lam, phieu, ketQua }
 
     let deID: String
     private(set) var phase: Phase = .tai
@@ -88,6 +88,18 @@ final class LamBaiSession {
         ketQua = nil
         phase = .lam
         startTicker()
+        luu(force: true)
+    }
+
+    /// Làm trên giấy: mở phiếu đáp án, không chạy đồng hồ. Có nháp thì giữ đáp án đã nhập.
+    func batDauGiay() {
+        guard let de else { return }
+        var s = nhap ?? .moi(deID: deID, phut: de.thoiGian)
+        s.lamGiay = true
+        state = s
+        hetGio = false
+        ketQua = nil
+        phase = .phieu
         luu(force: true)
     }
 
@@ -265,6 +277,10 @@ final class LamBaiSession {
                 if let i = de.cau.firstIndex(where: { $0.khoa == ds.khoa }) { state?.viTri = i }
                 state?.danhDau = [ds.khoa]
             }
+        case .phieu?:
+            batDauGiay()
+            let chon = ["B", "A", "D", "C"]
+            for (i, c) in de.cau.enumerated() where c.loai == .TN && i < 7 { state?.dap[c.khoa] = .tn(chon[i % 4]) }
         case .ketqua?:
             batDau(tiepTuc: false)
             state?.conLai = 32 * 60 + 5

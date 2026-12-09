@@ -29,13 +29,15 @@ struct LamBaiView: View {
                 if let de = session.de { GioiThieuView(de: de, session: session).transition(.opacity) }
             case .lam:
                 if let de = session.de { lamBai(de).transition(.opacity) }
+            case .phieu:
+                if let de = session.de { PhieuDapAnView(de: de, session: session) { xacNhanNop = true }.transition(.opacity) }
             case .ketQua:
                 if let de = session.de { KetQuaView(model: model, de: de, session: session).transition(.opacity) }
             }
         }
         .animation(Motion.smooth, value: session.phase)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle(session.phase == .lam || session.phase == .batDau ? "" : (session.phase == .ketQua ? "Kết quả" : session.tenDe))
+        .navigationTitle(session.phase == .lam || session.phase == .batDau || session.phase == .phieu ? "" : (session.phase == .ketQua ? "Kết quả" : session.tenDe))
         .deScreen()
         .toolbar {
             if session.phase == .lam {
@@ -58,8 +60,8 @@ struct LamBaiView: View {
         .onAppear { session.trolaiMan() }
         .onDisappear { session.roiMan() }
         .confirmationDialog(textNop, isPresented: $xacNhanNop, titleVisibility: .visible) {
-            Button("Nộp bài") { session.nop() }
-            Button("Làm tiếp", role: .cancel) {}
+            Button(session.phase == .phieu ? "Chấm bài" : "Nộp bài") { session.nop() }
+            Button(session.phase == .phieu ? "Nhập tiếp" : "Làm tiếp", role: .cancel) {}
         }
         .onChange(of: session.phase) { _, p in
             if p == .ketQua && session.hetGio { baoHetGio = true }
@@ -82,6 +84,10 @@ struct LamBaiView: View {
 
     private var textNop: String {
         guard let de = session.de else { return "Nộp bài?" }
+        if session.phase == .phieu {
+            let chua = de.cau.filter { $0.loai != .TL }.count - session.soDaLam
+            return chua > 0 ? "Còn \(chua) câu chưa nhập, sẽ tính là bỏ trống. Chấm bài?" : "Chấm bài?"
+        }
         let chua = de.cau.count - session.soDaLam
         return chua > 0 ? "Còn \(chua) câu chưa làm. Nộp bài?" : "Nộp bài?"
     }
@@ -277,7 +283,10 @@ private struct GioiThieuView: View {
                 .labelStyle(.titleAndIcon)
 
                 VStack(spacing: Space.s) {
-                    if let nhap = session.nhap {
+                    if let nhap = session.nhap, nhap.lamGiay == true {
+                        Button { session.batDauGiay() } label: { Text("Nhập tiếp đáp án") }
+                            .buttonStyle(PrimaryButtonStyle())
+                    } else if let nhap = session.nhap {
                         Button {
                             session.batDau(tiepTuc: true)
                         } label: { Text("Làm tiếp, còn \(SoVN.dongHo(nhap.conLai))") }
@@ -289,8 +298,10 @@ private struct GioiThieuView: View {
                                 Button("Giữ bài đang làm", role: .cancel) {}
                             }
                     } else {
-                        Button { session.batDau(tiepTuc: false) } label: { Label { Text("Bắt đầu") } icon: { Ico(.play) } }
+                        Button { session.batDau(tiepTuc: false) } label: { Label { Text("Làm trên máy") } icon: { Ico(.play) } }
                             .buttonStyle(PrimaryButtonStyle())
+                        Button { session.batDauGiay() } label: { Label { Text("Đã làm trên giấy, nhập đáp án") } icon: { Ico(.pencil) } }
+                            .buttonStyle(QuietButtonStyle())
                     }
                 }
             }

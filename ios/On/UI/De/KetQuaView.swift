@@ -33,7 +33,7 @@ struct KetQuaView: View {
         }
         .scrollIndicators(.hidden)
         .sheet(item: $xem) { x in
-            XemLaiSheet(de: de, session: session, start: x.index)
+            XemLaiSheet(model: model, de: de, session: session, start: x.index)
                 .presentationDetents([.large])
         }
         .task {
@@ -348,13 +348,15 @@ struct KetQuaView: View {
 // MARK: - Xem lại từng câu (vuốt giữa các câu, lời giải)
 
 private struct XemLaiSheet: View {
+    let model: AppModel
     let de: De
     let session: LamBaiSession
     let start: Int
     @Environment(\.dismiss) private var dismiss
     @State private var trang: Int
 
-    init(de: De, session: LamBaiSession, start: Int) {
+    init(model: AppModel, de: De, session: LamBaiSession, start: Int) {
+        self.model = model
         self.de = de
         self.session = session
         self.start = start
@@ -376,6 +378,10 @@ private struct XemLaiSheet: View {
                             }
                             QuestionView(cau: c, answer: .constant(session.tra(c)), reveal: c.loai != .TL, showHeader: false)
                             SolutionView(cau: c)
+                            Button { hoi(i, c) } label: {
+                                Label { Text("Hỏi câu này") } icon: { Ico(.chat) }.labelStyle(.titleAndIcon)
+                            }
+                            .buttonStyle(QuietButtonStyle(compact: true))
                         }
                         .padding(.horizontal, Space.l)
                         .padding(.vertical, Space.l)
@@ -389,6 +395,19 @@ private struct XemLaiSheet: View {
             .navigationTitle("\(trang + 1)/\(de.cau.count)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+        }
+    }
+
+    /// Mở chat kèm đề bài câu này; bot gợi ý từng bước trước rồi mới giải hẳn.
+    private func hoi(_ i: Int, _ c: Cau) {
+        let k = session.ketQua?.cau.first(where: { $0.cau.khoa == c.khoa })
+        let tinh = k?.dung == true ? "làm đúng nhưng chưa chắc" : (k?.boTrong == true ? "bỏ trống" : "làm sai")
+        let deBai = c.de.count > 600 ? String(c.de.prefix(600)) + "…" : c.de
+        let text = "Câu \(i + 1) đề \"\(de.ten)\" mình \(tinh):\n\(deBai)\n\nGợi ý từng bước giúp mình, đừng cho đáp án ngay nhé."
+        dismiss()
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            model.askBot(ma: c.dang, cauID: "\(de.id):\(c.khoa)", text: text)
         }
     }
 
