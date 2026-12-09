@@ -139,7 +139,7 @@ class Jobs:
             self.giu.discard(de_id)
             return {"de_id": de_id}
 
-        return job_ra_de(de_id, kh.get("cau_truc", "bgd_ck")), {"de_id": de_id}, kiem
+        return job_ra_de(de_id, kh.get("cau_truc", "bgd_ck"), mon), {"de_id": de_id}, kiem
 
     def _luyen(self, body, mon):
         ma = str(body.get("ma") or "")
@@ -154,8 +154,8 @@ class Jobs:
             raise ApiError(400, "so_cau phải từ 1 đến 20", "so_cau")
         muc = [m for m in (body.get("muc") or ["TH", "VD"]) if m in MUC] or ["TH", "VD"]
         lc = [m for m in (body.get("loai_cau") or ["TN", "TLN"]) if m in LOAI] or ["TN", "TLN"]
-        f = self.app.hoc.file_luyen(ma)
-        truoc = self.app.hoc.luyen(ma)["cau"]
+        f = self.app.hoc.file_luyen(ma, mon)
+        truoc = self.app.hoc.luyen(ma, mon)["cau"]
         if os.path.exists(f):  # sao lưu trước khi nối thêm
             bak = os.path.join(os.path.dirname(f), ".bak")
             os.makedirs(bak, exist_ok=True)
@@ -163,7 +163,7 @@ class Jobs:
         ids = {c.get("id") for c in truoc}
 
         def kiem(res):
-            sau = self.app.hoc.luyen(ma)["cau"]
+            sau = self.app.hoc.luyen(ma, mon)["cau"]
             moi = [c for c in sau if c.get("id") not in ids]
             if len(sau) < len(truoc) or not moi:
                 return "Claude chưa thêm câu nào vào file luyện"
@@ -172,7 +172,7 @@ class Jobs:
                 return "Câu luyện chưa hợp lệ: " + "; ".join(e[:5])
             return {"ma": ma, "them": len(moi)}
 
-        return job_luyen(ma, x["ten"], so, muc, lc, len(truoc)), {"ma": ma}, kiem
+        return job_luyen(ma, x["ten"], so, muc, lc, len(truoc), mon), {"ma": ma, "mon": mon}, kiem
 
     def _nap(self, body, mon):
         anh = [a for a in (body.get("anh") or []) if isinstance(a, str)]

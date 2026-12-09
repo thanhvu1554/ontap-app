@@ -32,6 +32,15 @@ Script chép vào `~/ontap-app/server`, sửa window `web` trong `~/start-ontap.
 - `ontap/turns.py` lượt chat (gộp delta 30 ms, tách thẻ `[[card:...]]`), `ontap/jobs.py` ra_de / luyen / nap, `ontap/khung.py` lập khung đề.
 - Dữ liệu server ghi: `<root>/du_lieu/tiendo.json`, `du_lieu/app/{chats,upload,luyen,prompt}`, `inbox/` (job nap), `hethong/toan/de/` (job ra_de).
 
+## Đa môn (toan, ly, hoa, anh)
+- Mọi endpoint nhận `?mon=` (hoặc `mon` trong body); mặc định `toan`. Môn lạ -> 404 `mon`. Môn chưa có dữ liệu (taxonomy rỗng/thiếu thư mục) vẫn hợp lệ: bundle/ma trận rỗng, `co_du_lieu:false`; khung/job báo 404/400 rõ ràng.
+- `/health`: `mon` (môn có dữ liệu), `bundle_etags` {mon: etag}, `mon_ho_tro`; `bundle_etag` giữ nghĩa cũ (Toán).
+- Bundle có thêm `co_du_lieu`, `cau_truc_ghi_chu` (khác null khi môn dùng cấu trúc chung CV 7991 vì `cau_truc_de.json` thiếu môn đó; khung đề cũng trả `ghi_chu`).
+- Id đề `<mon>-dNN` (`/de/<id>` tự suy môn từ tiền tố); đề/khung nằm ở `hethong/<mon>/de/`.
+- Câu luyện: Toán `du_lieu/app/luyen/<ma>.json` (như cũ), môn khác `du_lieu/app/luyen/<mon>/<ma>.json`; `GET /luyen/<ma>?mon=`.
+- Chat: hội thoại có `mon` (cố định từ lúc tạo; chat cũ = toan); system prompt theo môn ở `du_lieu/app/prompt/chat[_<mon>].md` (Toán: cách cô giảng; Hóa: `$\ce{}$`; Anh: không LaTeX, quy tắc + IPA). `warm` nhận `mon`.
+- Tiến độ: attempt nên có `mon` (không có thì đoán theo tiền tố `deId`, cuối cùng là toan) để tỉ lệ sai không lẫn giữa các môn (mã dạng `C1.1` trùng nhau).
+
 ## Test
 ```bash
 cd server && python -m unittest -v

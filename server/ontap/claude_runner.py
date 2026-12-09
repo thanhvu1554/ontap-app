@@ -153,7 +153,7 @@ class Runner:
 
     def warm(self, chat_id, model_id, system_file, tools, sid=None):
         """Mở sẵn tiến trình Claude (bỏ ~2,5 s khởi động khỏi lượt đầu). Chỉ khi rảnh. chat_id=None: chat mới."""
-        key = ("chat", chat_id or NEW, model_id)
+        key = ("chat", chat_id or NEW, model_id, system_file)  # system_file khác = môn khác
         with self.cv:
             if self.cur is not None or self.q:
                 return "ban"
@@ -239,14 +239,14 @@ class Runner:
                       "--tools", ",".join(dict.fromkeys(x.split("(")[0].strip() for x in t.tools.split(",") if x.strip()))]
         if sid:
             cmd += ["--resume", sid]
-        return Proc(cmd, self.root, (t.kind, t.key, t.model_id) if t.kind == "chat" else None)
+        return Proc(cmd, self.root, (t.kind, t.key, t.model_id, t.system_file) if t.kind == "chat" else None)
 
     def _lay_proc(self, t, sid):
         """Tái dùng tiến trình ấm nếu đúng chat + model; không thì đóng cái cũ, mở cái mới."""
-        key = (t.kind, t.key, t.model_id)
+        key = (t.kind, t.key, t.model_id, t.system_file)
         with self.cv:
             p, self.proc = self.proc, None
-        moi = ("chat", NEW, t.model_id)  # tiến trình làm ấm sẵn cho chat mới: chat mới nào cũng nhận được
+        moi = ("chat", NEW, t.model_id, t.system_file)  # tiến trình làm ấm sẵn cho chat mới: chat mới nào cũng nhận được
         if p and t.kind == "chat" and not sid and p.key == moi and p.alive():
             p.key = key
         if not (p and t.kind == "chat" and p.key == key and p.alive()):

@@ -7,7 +7,7 @@ import uuid
 
 from . import claude_runner as cr
 from .chats import ChatStore
-from .hoc import Hoc
+from .hoc import MONS, Hoc
 from .jobs import Jobs
 from .streams import Hub
 from .tiendo import Tiendo
@@ -94,18 +94,25 @@ class App:
 
     # ---------- sức khỏe ----------
     def health(self):
-        pv = self.hoc.etag("toan") if self.hoc.co_mon("toan") else None
+        mons = self.hoc.mon_co_du_lieu()
+        etags = {m: self.hoc.etag(m) for m in mons}
+        # bundle_etag giữ cho app cũ (= Toán); mon / bundle_etags cho app đa môn
         ky = (self.hoc_meta() or {}).get("ky_thi")
-        return {"ok": True, "ver": VER, "bundle_etag": pv, "claude": self.runner.status(),
-                "mem_mb": mem_mb(), "ky_thi": ky}
+        return {"ok": True, "ver": VER, "bundle_etag": etags.get("toan"), "mon": mons, "bundle_etags": etags,
+                "mon_ho_tro": list(MONS), "claude": self.runner.status(), "mem_mb": mem_mb(), "ky_thi": ky}
 
     def hoc_meta(self):
-        return jload(os.path.join(self.hoc.ht, "toan", "meta.json"), {})
+        """meta của Toán (nếu có), không thì của môn có dữ liệu đầu tiên / môn đầu tiên có meta."""
+        for m in ["toan"] + list(MONS):
+            d = jload(os.path.join(self.hoc.ht, m, "meta.json"), {})
+            if isinstance(d, dict) and d.get("ky_thi"):
+                return d
+        return {}
 
     # ---------- sự kiện toàn cục ----------
     def bao_bundle(self, force=False):
-        for mon in ("toan", "ly", "hoa", "anh"):
-            if self.hoc.co_mon(mon):
+        for mon in MONS:
+            if os.path.isdir(os.path.join(self.hoc.ht, mon)):
                 tag = self.hoc.etag(mon, tuoi=0)
                 if self._etag_cu.get(mon) != tag:
                     if mon in self._etag_cu:

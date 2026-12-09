@@ -44,18 +44,19 @@ def cau_mau(i, loai, dang, muc):
 
 
 def lam_job(text):
-    m = re.search(r"khung/(toan-d\d+)\.json", text)
+    m = re.search(r"hethong/(\w+)/de/khung/(\w+-d\d+)\.json", text)
     if m and "ra đề" in text:
-        kh = json.load(open(f"hethong/toan/de/khung/{m.group(1)}.json", encoding="utf-8"))
+        mon = m.group(1)
+        kh = json.load(open(f"hethong/{mon}/de/khung/{m.group(2)}.json", encoding="utf-8"))
         cau = [cau_mau(i + 1, o["loai"], o["dang"], o["muc"]) for i, o in enumerate(kh["o"])]
-        d = {"id": kh["id"], "mon": "toan", "ten": "Đề giả", "thoi_gian": kh["thoi_gian"], "diem": kh["diem"],
+        d = {"id": kh["id"], "mon": mon, "ten": "Đề giả", "thoi_gian": kh["thoi_gian"], "diem": kh["diem"],
              "cau_truc": kh["cau_truc"], "cau": cau}
-        json.dump(d, open(f"hethong/toan/de/{kh['id']}.json", "w", encoding="utf-8"), ensure_ascii=False)
+        json.dump(d, open(f"hethong/{mon}/de/{kh['id']}.json", "w", encoding="utf-8"), ensure_ascii=False)
         return
     m = re.search(r"ra (\d+) câu luyện cho dạng (\S+) ", text)
     if m:
         n, ma = int(m.group(1)), m.group(2)
-        p = f"du_lieu/app/luyen/{ma}.json"
+        p = re.search(r"GHI VÀO (\S+\.json)", text).group(1)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"ma": ma, "cau": []}
         k = len(d["cau"])

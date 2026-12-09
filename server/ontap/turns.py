@@ -177,6 +177,12 @@ def lich_su_ngan(c, n=6):
     return "[Hội thoại trước đó]\n" + "\n".join(ds) + "\n\n" if ds else ""
 
 
+def chat_prompt(app, mon):
+    """File system prompt của môn (chat_<mon>.md; Toán giữ tên cũ chat.md)."""
+    ten = "chat.md" if mon == "toan" else f"chat_{mon}.md"
+    return ghi_neu_doi(os.path.join(app.hoc.app_dir, "prompt", ten), system_chat(app.hoc.mucluc_thi(mon), mon))
+
+
 def bat_dau(app, chat_id, body):
     """Tạo/mở chat, lưu tin user, xếp việc cho Claude. Trả Turn."""
     text = str(body.get("text") or "").strip()
@@ -194,12 +200,16 @@ def bat_dau(app, chat_id, body):
         paths.append(p)
     bc = body.get("boi_canh") if isinstance(body.get("boi_canh"), dict) else None
     ch = app.chats
+    mon_req = body.get("mon") or (bc or {}).get("mon")
+    if mon_req and not app.hoc.co_mon(mon_req):
+        raise ApiError(404, f"Chưa có môn {mon_req}", "mon")
     with ch.lock:
         if chat_id == "new":
-            c = ch.tao(model_id, bc)
+            c = ch.tao(model_id, bc, mon_req or "toan")
             c["tieu_de"] = (text or "Ảnh")[:40]
         else:
             c = ch.get(chat_id)
+        mon = c.setdefault("mon", mon_req or "toan")  # môn của hội thoại cố định từ lúc tạo (chat cũ = toan)
         doi_bc = bool(bc) and bc != c.get("boi_canh")
         if bc:
             c["boi_canh"] = bc
@@ -207,7 +217,7 @@ def bat_dau(app, chat_id, body):
         ch.them_tin(c, "user", text, anh=anh)
         ch.luu(c)
         cid = c["id"]
-        ngu = app.hoc.ngu_canh("toan", bc.get("ma"), bc.get("cau_id"), bc.get("che_do")) if (bc and (doi_bc or chat_id == "new")) else ""
+        ngu = app.hoc.ngu_canh(mon, bc.get("ma"), bc.get("cau_id"), bc.get("che_do")) if (bc and (doi_bc or chat_id == "new")) else ""
         hist = lich_su_ngan(c)
     nho = ("Ảnh học sinh gửi (xem bằng Read):\n" + "\n".join(f"- {p}" for p in paths) + "\n") if paths else ""
     prompt = "\n".join(x for x in (ngu, nho, text) if x)
@@ -215,10 +225,10 @@ def bat_dau(app, chat_id, body):
     turn = Turn(app, cid, stream, model_id)
     app.hub.objs[tid] = turn
     stream.emit("start", {"turn_id": tid, "chat_id": cid, "model": model_id})
-    sf = ghi_neu_doi(os.path.join(app.hoc.app_dir, "prompt", "chat.md"), system_chat(app.hoc.mucluc_thi()))
+    sf = chat_prompt(app, mon)
     t = cr.Task("chat", cid, model_id, prompt, sf, cr.TOOLS_CHAT,
                 session_fn=lambda: ch.get(cid).get("session_id"),
-                fallback_prompt=hist + "\n".join(x for x in (ngu or app.hoc.ngu_canh("toan", (c.get("boi_canh") or {}).get("ma")), nho, text) if x),
+                fallback_prompt=hist + "\n".join(x for x in (ngu or app.hoc.ngu_canh(mon, (c.get("boi_canh") or {}).get("ma")), nho, text) if x),
                 timeout=600)
     t.on_queue, t.on_start, t.on_delta, t.on_tool = turn.on_queue, turn.on_start, turn.on_delta, turn.on_tool
     t.on_done, t.on_error = turn.on_done, turn.on_error
@@ -236,8 +246,11 @@ def lam_am(app, chat_id, body):
     model_id = (body or {}).get("model") or app.mac_dinh("chat")
     if model_id not in {m["id"] for m in app.models()["chat"]}:
         raise ApiError(400, f"Model không hợp lệ: {model_id}", "model")
-    sid = None
+    sid, mon = None, (body or {}).get("mon") or "toan"
     if chat_id != "new":
-        sid = app.chats.get(chat_id).get("session_id")
-    sf = ghi_neu_doi(os.path.join(app.hoc.app_dir, "prompt", "chat.md"), system_chat(app.hoc.mucluc_thi()))
+        c = app.chats.get(chat_id)
+        sid, mon = c.get("session_id"), c.get("mon") or "toan"
+    if not app.hoc.co_mon(mon):
+        raise ApiError(404, f"Chưa có môn {mon}", "mon")
+    sf = chat_prompt(app, mon)
     return app.runner.warm(None if chat_id == "new" else chat_id, model_id, sf, cr.TOOLS_CHAT, sid)

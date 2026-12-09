@@ -13,6 +13,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from . import khung as khung_mod
 from . import turns
+from .hoc import MONS
 from .jobs import Job
 from .util import VER, ApiError, jdump, jload
 
@@ -230,7 +231,11 @@ def r_bundle(h, m, q):
 
 def r_de(h, m, q):
     hoc = h.app.hoc
-    f = hoc.duong_de(q.get("mon") or "toan", m.group(1))
+    de_id = m.group(1)
+    if not q.get("mon"):  # id dạng <mon>-dNN tự cho biết môn
+        pre = de_id.split("-", 1)[0]
+        q = dict(q, mon=pre if pre in MONS else "toan")
+    f = hoc.duong_de(mon_of(h, q), de_id)
     if not f:
         raise ApiError(404, "Không có đề này", "khong_co")
     st = os.stat(f)
@@ -241,9 +246,10 @@ def r_de(h, m, q):
 
 def r_luyen(h, m, q):
     ma = m.group(1)
-    if not h.app.hoc.file_luyen(ma):
+    mon = mon_of(h, q)
+    if not h.app.hoc.file_luyen(ma, mon):
         raise ApiError(400, "Mã dạng không hợp lệ", "ma")
-    h._json(200, h.app.hoc.luyen(ma))
+    h._json(200, h.app.hoc.luyen(ma, mon))
 
 
 def r_matran(h, m, q):
@@ -300,7 +306,8 @@ def r_chats(h, m, q):
 
 def r_chat_get(h, m, q):
     c = h.app.chats.get(m.group(1))
-    h._json(200, {k: c.get(k) for k in ("id", "tieu_de", "cap_nhat", "model", "boi_canh", "tin")})
+    h._json(200, {k: c.get(k) for k in ("id", "tieu_de", "cap_nhat", "model", "boi_canh", "tin")}
+            | {"mon": c.get("mon") or "toan"})
 
 
 def r_chat_del(h, m, q):

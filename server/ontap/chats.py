@@ -26,7 +26,8 @@ class ChatStore:
                 if f.endswith(".json"):
                     c = jload(os.path.join(self.dir, f))
                     if isinstance(c, dict) and "id" in c:
-                        out.append({k: c.get(k) for k in ("id", "tieu_de", "cap_nhat", "model", "boi_canh")})
+                        out.append({**{k: c.get(k) for k in ("id", "tieu_de", "cap_nhat", "model", "boi_canh")},
+                                    "mon": c.get("mon") or "toan"})
         return sorted(out, key=lambda c: c.get("cap_nhat") or 0, reverse=True)
 
     def get(self, cid):
@@ -35,9 +36,9 @@ class ChatStore:
             raise ApiError(404, "Không có hội thoại này", "khong_co")
         return c
 
-    def tao(self, model, boi_canh=None):
+    def tao(self, model, boi_canh=None, mon="toan"):
         c = {"id": "c_" + uuid.uuid4().hex[:8], "tieu_de": "Hội thoại mới", "cap_nhat": now_ms(),
-             "model": model, "boi_canh": boi_canh, "session_id": None, "tin": []}
+             "model": model, "mon": mon, "boi_canh": boi_canh, "session_id": None, "tin": []}
         return c
 
     def luu(self, c):

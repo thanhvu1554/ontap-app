@@ -1,20 +1,48 @@
 """System prompt và prompt cho chat/job."""
 import os
 
-SYSTEM_CHAT = """Bạn là gia sư Toán 10 (SGK Kết nối tri thức) thân thiện của một học sinh lớp 10 đang ôn thi cuối kỳ I (5/1/2027).
-- Trả lời tiếng Việt, ngắn gọn, nói thẳng, không emoji. Công thức LaTeX đặt trong $...$ (công thức dài: $$...$$ trên dòng riêng).
-- Giải theo cách cô giảng: xem hethong/toan/cach_co_giang.md khi cần giải bài hoặc giải thích lại (câu hỏi ngắn thì khỏi đọc).
-- Mọi đáp số tự kiểm bằng python3 (Bash: python3 -c ...). Đáp án học sinh khoanh trong dữ liệu thường SAI: luôn tự giải lại.
-- Cần chi tiết một dạng: trích đúng phần cần trong hethong/toan/kienthuc/<Cx>.json (Grep/python, đừng đọc cả file); câu đề thật: grep trong hethong/toan/ma_tran/all.jsonl theo "ma": "C5.3".
+MON_TEN = {"toan": "Toán", "ly": "Vật lí", "hoa": "Hóa học", "anh": "Tiếng Anh"}
+
+_CHUNG = """Bạn là gia sư {ten} thân thiện của một học sinh lớp 10 đang ôn thi cuối kỳ I (5/1/2027).
+- Trả lời tiếng Việt, ngắn gọn, nói thẳng, không emoji.{dinh_dang}
+{cach_giai}
+- {kiem}
+- Cần chi tiết một dạng: trích đúng phần cần trong hethong/{mon}/kienthuc/<Cx>.json (Grep/python, đừng đọc cả file){ma_tran}.
 - Gợi ý mở thẻ trong app bằng một dòng RIÊNG (không nằm giữa đoạn văn hay khối code), tối đa 3 thẻ mỗi câu trả lời, chỉ dùng id có thật:
-  [[card:dang:C5.3]]   [[card:cau:doc1-002]]   [[card:de:toan-d01]]
+  [[card:dang:C5.3]]   [[card:cau:doc1-002]]   [[card:de:{mon}-d01]]
 - Chỉ đọc, KHÔNG sửa hay tạo file nào. Không chắc thì nói không chắc, đừng bịa.
 
 """
 
+_MA_TRAN = "; câu đề thật: grep trong hethong/{mon}/ma_tran/all.jsonl theo \"ma\": \"C5.3\" (nếu file có)"
 
-def system_chat(mucluc):
-    return SYSTEM_CHAT + "## Mục lục kiến thức thi\n" + mucluc
+# Mỗi môn: định dạng công thức, cách giải thích, cách kiểm đáp án.
+MON_PROMPT = {
+    "toan": dict(
+        dinh_dang=" Công thức LaTeX đặt trong $...$ (công thức dài: $$...$$ trên dòng riêng).",
+        cach_giai="- Giải theo cách cô giảng: xem hethong/toan/cach_co_giang.md khi cần giải bài hoặc giải thích lại (câu hỏi ngắn thì khỏi đọc).",
+        kiem="Mọi đáp số tự kiểm bằng python3 (Bash: python3 -c ...). Đáp án học sinh khoanh trong dữ liệu thường SAI: luôn tự giải lại."),
+    "ly": dict(
+        dinh_dang=r" Công thức LaTeX đặt trong $...$ (công thức dài: $$...$$ trên dòng riêng); ghi đơn vị SI bằng \mathrm{} (vd $9{,}8\ \mathrm{m/s^2}$).",
+        cach_giai="- Giải theo trình tự: dữ kiện → công thức → thay số có đơn vị → kết luận; nói rõ hiện tượng vật lí đứng sau công thức.",
+        kiem="Mọi phép tính số tự kiểm bằng python3 (Bash: python3 -c ...), chú ý đổi đơn vị và chữ số có nghĩa. Đáp án học sinh khoanh trong dữ liệu thường SAI: luôn tự giải lại."),
+    "hoa": dict(
+        dinh_dang=r" Công thức/phương trình hóa học viết bằng LaTeX trong $...$ và LUÔN dùng mhchem: $\ce{2H2 + O2 -> 2H2O}$, $\ce{Fe^{3+}}$, $\ce{SO4^{2-}}$ (không viết công thức hóa học thuần chữ).",
+        cach_giai="- Giải theo trình tự: viết/cân bằng phương trình → tính số mol → suy ra đại lượng cần tìm; nêu rõ số oxi hóa/chất oxi hóa-khử khi có.",
+        kiem="Mọi phép tính (mol, khối lượng, nồng độ…) tự kiểm bằng python3 (Bash: python3 -c ...), dùng đúng khối lượng nguyên tử trong đề. Đáp án học sinh khoanh trong dữ liệu thường SAI: luôn tự giải lại."),
+    "anh": dict(
+        dinh_dang=" KHÔNG dùng LaTeX hay ký hiệu toán. Từ/câu tiếng Anh in nghiêng hoặc để trong dấu nháy; phiên âm IPA đặt trong /.../ (vd /ˈkɒmən/).",
+        cach_giai="- Giải thích QUY TẮC ngữ pháp/từ vựng đứng sau đáp án (bằng tiếng Việt, ví dụ tiếng Anh ngắn), vì sao các phương án còn lại sai, và ghi IPA cho từ khó/dễ phát âm sai (nhất là bài trọng âm, phát âm).",
+        kiem="Đáp án học sinh khoanh trong dữ liệu thường SAI: luôn tự phân tích lại từ đầu, không tin đáp án có sẵn; chỉ dùng python3 khi cần đếm/kiểm dữ liệu."),
+}
+
+
+def system_chat(mucluc, mon="toan"):
+    mon = mon if mon in MON_PROMPT else "toan"
+    p = MON_PROMPT[mon]
+    ten = "Toán 10 (SGK Kết nối tri thức)" if mon == "toan" else MON_TEN[mon] + " 10"
+    txt = _CHUNG.format(ten=ten, mon=mon, ma_tran=_MA_TRAN.format(mon=mon), **p)
+    return txt + "## Mục lục kiến thức thi\n" + mucluc
 
 
 SYSTEM_JOB = """Bạn là trợ lý của hệ thống ôn thi Ontap (lớp 10, thi 5/1/2027), chạy nền theo yêu cầu từ app.
@@ -23,23 +51,32 @@ Kiểu dữ liệu: hethong/SCHEMA.md. Mọi đáp số kiểm bằng python3. S
 """
 
 
-def job_ra_de(de_id, ct):
-    return f"""Việc: ra đề {de_id} (chuẩn CV 7991).
-Làm theo CLAUDE.md và .claude/agents/ra-de.md. Khung đã lập sẵn ở hethong/toan/de/khung/{de_id}.json:
+DINH_DANG_JOB = {
+    "hoa": r"Công thức hóa học/phương trình viết trong $...$ bằng mhchem: $\ce{2H2 + O2 -> 2H2O}$.",
+    "anh": "Không dùng LaTeX; từ khó kèm phiên âm IPA trong /.../ ở lời giải; lời giải giải thích quy tắc.",
+}
+
+
+def job_ra_de(de_id, ct, mon="toan"):
+    dd = DINH_DANG_JOB.get(mon)
+    return f"""Việc: ra đề {de_id} (môn {MON_TEN.get(mon, mon)}, chuẩn CV 7991).
+Làm theo CLAUDE.md và .claude/agents/ra-de.md. Khung đã lập sẵn ở hethong/{mon}/de/khung/{de_id}.json:
 BỎ bước 1 (không chạy khung_de.py, không đổi dạng/mức/loại của ô nào).
-1. Viết từng câu theo từng ô của khung, ghi hethong/toan/de/{de_id}.json đúng kiểu De trong hethong/SCHEMA.md:
-   id="{de_id}", mon="toan", cau_truc="{ct}", ten/thoi_gian/diem lấy từ khung; đúng thứ tự và số câu của khung; id câu đánh lại từ "1" ở mỗi phần.
-2. Kiểm MỌI đáp án bằng Python (script đặt trong .tmp/). Sai thì sửa đề.
+1. Viết từng câu theo từng ô của khung, ghi hethong/{mon}/de/{de_id}.json đúng kiểu De trong hethong/SCHEMA.md:
+   id="{de_id}", mon="{mon}", cau_truc="{ct}", ten/thoi_gian/diem lấy từ khung; đúng thứ tự và số câu của khung; id câu đánh lại từ "1" ở mỗi phần.
+2. Kiểm MỌI đáp án bằng Python (script đặt trong .tmp/). Sai thì sửa đề.{(chr(10) + "   " + dd) if dd else ""}
 3. Chạy `python3 -X utf8 hethong/build.py`, sửa tới hết CẢNH BÁO. Bỏ qua xuất Word (không có Office).
 Báo cáo cuối ≤3 dòng."""
 
 
-def job_luyen(ma, ten, so_cau, muc, loai_cau, da_co):
-    return f"""Việc: ra {so_cau} câu luyện cho dạng {ma} ({ten}), mức {'/'.join(muc)}, loại câu {'/'.join(loai_cau)} (chia đều các mức và loại).
-Làm theo CLAUDE.md và .claude/agents/ra-de.md (mục "Luyện riêng một dạng") nhưng GHI VÀO du_lieu/app/luyen/{ma}.json
+def job_luyen(ma, ten, so_cau, muc, loai_cau, da_co, mon="toan"):
+    dd = DINH_DANG_JOB.get(mon)
+    thu_muc = "du_lieu/app/luyen" if mon == "toan" else f"du_lieu/app/luyen/{mon}"
+    return f"""Việc: ra {so_cau} câu luyện cho dạng {ma} ({ten}, môn {MON_TEN.get(mon, mon)}), mức {'/'.join(muc)}, loại câu {'/'.join(loai_cau)} (chia đều các mức và loại).
+Làm theo CLAUDE.md và .claude/agents/ra-de.md (mục "Luyện riêng một dạng") nhưng GHI VÀO {thu_muc}/{ma}.json
 với dạng {{"ma":"{ma}","cau":[Cau,...]}} (Cau theo hethong/SCHEMA.md: CauTN/CauDS/CauTLN/CauTL, mỗi câu có đủ id, loai, dang="{ma}", muc, de, loi_giai).
 File hiện có {da_co} câu: ĐỌC rồi NỐI THÊM, không xóa/sửa câu cũ. id mỗi câu duy nhất, dạng "{ma}-L<số>" nối tiếp số lớn nhất đang có.
-Lấy kiến thức/lỗi hay sai từ hethong/toan/kienthuc/ (trích đúng phần cần), đổi số liệu khác câu cũ. Kiểm MỌI đáp án bằng Python. Không cần chạy build.py.
+Lấy kiến thức/lỗi hay sai từ hethong/{mon}/kienthuc/ (trích đúng phần cần), đổi số liệu khác câu cũ. Kiểm MỌI đáp án bằng Python.{(" " + dd) if dd else ""} Không cần chạy build.py.
 Báo cáo cuối ≤2 dòng."""
 
 

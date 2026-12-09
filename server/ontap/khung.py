@@ -8,7 +8,7 @@ import collections
 import os
 import random
 
-from .hoc import LOAI, dang_map
+from .hoc import LOAI, MONS, dang_map
 from .util import ApiError, jload, jsonl
 
 SO_CAU_MAC_DINH = {"TN": 5, "DS": 0, "TLN": 0, "TL": 0}
@@ -41,14 +41,22 @@ def _thong_ke(rows, dm, pv, ng):
     return st
 
 
+def mon_cua_lan_lam(a):
+    """Môn của một lần làm: trường mon, không có thì đoán theo tiền tố deId (ly-d01), cuối cùng là toán (dữ liệu cũ)."""
+    if a.get("mon") in MONS:
+        return a["mon"]
+    pre = str(a.get("deId") or "").split("-", 1)[0]
+    return pre if pre in MONS else "toan"
+
+
 def ti_le_sai(path, mon):
-    """{ma: tỉ lệ sai} từ du_lieu/tiendo.json (cả kiểu cũ có items và kiểu v1 phẳng)."""
+    """{ma: tỉ lệ sai} của môn `mon` từ du_lieu/tiendo.json (cả kiểu cũ có items và kiểu v1 phẳng)."""
     out = collections.defaultdict(lambda: [0, 0])
     for a in (jload(path, {}) or {}).get("attempts", []):
+        if mon_cua_lan_lam(a) != mon:
+            continue
         its = a.get("items")
         if its is not None:
-            if a.get("mon") not in (None, mon):
-                continue
             pairs = [(it.get("dang"), it.get("dung")) for it in its]
         else:
             pairs = [(a.get("ma"), a.get("dung"))]
@@ -69,7 +77,8 @@ def _o(i, p, L, muc, ma, x, s, sai, mau):
 def lap(hoc, root, mon="toan", che_do="tong", ma=None, so_cau=None, seed=None, id=None, cau_truc="bgd_ck"):
     ht = hoc.ht
     d = hoc._nap(mon)
-    ct = (jload(os.path.join(ht, "cau_truc_de.json"), {}) or {}).get(mon, {}).get(cau_truc)
+    cts, ghi_chu = hoc.cau_truc(mon)  # thiếu cấu trúc riêng thì dùng cấu trúc chung CV 7991 (ghi_chu báo điều đó)
+    ct = cts.get(cau_truc)
     if not ct or not d["dm"]:
         raise ApiError(404, "Môn này chưa có cấu trúc đề hoặc dạng", "khong_co_du_lieu")
     dm, pv = d["dm"], d["pv"]
@@ -142,4 +151,5 @@ def lap(hoc, root, mon="toan", che_do="tong", ma=None, so_cau=None, seed=None, i
                     cu_dem[L] += 1
                 o.append(_o(i, p, L, mucs[i] if mucs else None, m, dm[m], st[m], sai, mau))
     return {"id": id, "mon": mon, "cau_truc": cau_truc, "ten": ct["ten"], "thoi_gian": ct["thoi_gian"],
-            "diem": {p["loai"]: p["diem_cau"] for p in ct["phan"]}, "luat": ct.get("luat", []), "o": o}
+            "diem": {p["loai"]: p["diem_cau"] for p in ct["phan"]}, "luat": ct.get("luat", []), "o": o,
+            "ghi_chu": ghi_chu}

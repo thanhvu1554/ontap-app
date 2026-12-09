@@ -1,4 +1,5 @@
 """Dữ liệu học trong <root>/hethong: gói bundle (ETag), ma trận, mục lục thi, đề, câu luyện, ngữ cảnh chat."""
+import copy
 import glob
 import gzip
 import hashlib
@@ -13,15 +14,42 @@ MONS = ("toan", "ly", "hoa", "anh")
 LOAI = ("TN", "DS", "TLN", "TL")
 MA_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,40}$")
 PV_TEN = {"trong_tam": "trọng tâm", "cu": "cũ", "ngoai": "ngoài"}
+TEN_MON = {"toan": "Toán", "ly": "Vật lí", "hoa": "Hóa học", "anh": "Tiếng Anh"}
+
+# Cấu trúc chung CV 7991 (12 TN · 2 Đ/S · 4 TLN · 3 TL, 90 phút): dùng khi cau_truc_de.json thiếu môn
+# và cũng thiếu cả "chung"/"toan" để mượn.
+CAU_TRUC_CHUNG = {"bgd_ck": {
+    "ten": "Kiểm tra cuối kỳ I – chuẩn CV 7991", "thoi_gian": 90,
+    "phan": [
+        {"loai": "TN", "ten": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn", "so_cau": 12, "diem_cau": 0.25,
+         "muc": {"NB": 8, "TH": 4}},
+        {"loai": "DS", "ten": "PHẦN II. Câu trắc nghiệm đúng sai", "so_cau": 2, "diem_cau": 1,
+         "muc_y": ["NB", "TH", "TH", "VD"]},
+        {"loai": "TLN", "ten": "PHẦN III. Câu trắc nghiệm trả lời ngắn", "so_cau": 4, "diem_cau": 0.5,
+         "muc": {"TH": 2, "VD": 2}},
+        {"loai": "TL", "ten": "PHẦN IV. Tự luận", "so_cau": 3, "diem_cau": 1, "muc": {"TH": 1, "VD": 2}}],
+    "luat": []}}
+
+
+def _d(x):
+    """Chỉ nhận dict (file môn mới tạo có thể là [] hoặc rỗng)."""
+    return x if isinstance(x, dict) else {}
 
 
 def dang_map(taxo):
     """taxonomy -> {ma: {ten, bai, cd, ...}}"""
     out = {}
-    for cd, c in taxo.items():
-        for d in c.get("dang", []):
+    for cd, c in _d(taxo).items():
+        for d in _d(c).get("dang", []):
             out[d["ma"]] = dict(d, cd=cd)
     return out
+
+
+def _ghep(x):
+    """Danh sách chuỗi hoặc một chuỗi -> một chuỗi."""
+    if isinstance(x, str):
+        return x
+    return " ".join(str(i) for i in x) if isinstance(x, list) else ""
 
 
 def so_chuong(cd):
@@ -42,7 +70,29 @@ class Hoc:
 
     # ---------- đường dẫn / nguồn ----------
     def co_mon(self, mon):
-        return mon in MONS and os.path.isdir(os.path.join(self.ht, mon))
+        """Môn hợp lệ (toan/ly/hoa/anh). Chưa có thư mục/dữ liệu vẫn hợp lệ: bundle rỗng."""
+        return mon in MONS
+
+    def co_du_lieu(self, mon):
+        """Môn đã có ít nhất một dạng trong taxonomy.json."""
+        return bool(dang_map(jload(self._p(mon, "taxonomy.json"), {})))
+
+    def mon_co_du_lieu(self):
+        return [m for m in MONS if self.co_du_lieu(m)]
+
+    def ten_mon(self, mon):
+        return _d(jload(self._p(mon, "meta.json"), {})).get("ten") or TEN_MON.get(mon, mon)
+
+    def cau_truc(self, mon):
+        """(cấu trúc đề của môn, ghi chú|None). Thiếu môn trong cau_truc_de.json thì dùng cấu trúc chung CV 7991."""
+        f = _d(jload(os.path.join(self.ht, "cau_truc_de.json"), {}))
+        if isinstance(f.get(mon), dict) and f[mon]:
+            return f[mon], None
+        base = f.get("chung") if isinstance(f.get("chung"), dict) and f.get("chung") else None
+        base = base or (f.get("toan") if isinstance(f.get("toan"), dict) and f.get("toan") else None)
+        ghi = (f"Môn {self.ten_mon(mon)} chưa có cấu trúc đề riêng trong cau_truc_de.json: "
+               "dùng cấu trúc chung CV 7991 (12 TN · 2 Đ/S · 4 TLN · 3 TL, 90 phút).")
+        return copy.deepcopy(base or CAU_TRUC_CHUNG), ghi
 
     def _p(self, mon, *a):
         return os.path.join(self.ht, mon, *a)
@@ -54,8 +104,7 @@ class Hoc:
         fs += sorted(glob.glob(self._p(mon, "kienthuc", "*.json")))
         fs += sorted(glob.glob(self._p(mon, "tom_tat", "*.json")))
         fs += sorted(glob.glob(self._p(mon, "de", "*.json")))
-        if mon == "toan":
-            fs += sorted(glob.glob(os.path.join(self.luyen_dir, "*.json")))
+        fs += sorted(glob.glob(os.path.join(self.luyen_mon(mon), "*.json")))
         return fs
 
     def etag(self, mon, tuoi=1.0):
@@ -126,30 +175,34 @@ class Hoc:
         return f"{mon}-d{so + 1:02d}"
 
     # ---------- câu luyện ----------
-    def file_luyen(self, ma):
-        return os.path.join(self.luyen_dir, f"{ma}.json") if MA_RE.match(ma) else None
+    def luyen_mon(self, mon):
+        """Toán giữ chỗ cũ du_lieu/app/luyen/<ma>.json; môn khác: du_lieu/app/luyen/<mon>/<ma>.json (mã dạng có thể trùng giữa các môn)."""
+        return self.luyen_dir if mon == "toan" else os.path.join(self.luyen_dir, mon)
 
-    def luyen_dem(self):
+    def file_luyen(self, ma, mon="toan"):
+        return os.path.join(self.luyen_mon(mon), f"{ma}.json") if MA_RE.match(ma) and mon in MONS else None
+
+    def luyen_dem(self, mon="toan"):
         out = {}
-        for f in glob.glob(os.path.join(self.luyen_dir, "*.json")):
+        for f in glob.glob(os.path.join(self.luyen_mon(mon), "*.json")):
             d = jload(f, {})
             n = len(d.get("cau", [])) if isinstance(d, dict) else 0
             if n:
                 out[os.path.basename(f)[:-5]] = {"so_cau": n}
         return out
 
-    def luyen(self, ma):
-        f = self.file_luyen(ma)
+    def luyen(self, ma, mon="toan"):
+        f = self.file_luyen(ma, mon)
         d = jload(f, None) if f else None
         return {"ma": ma, "cau": d.get("cau", []) if isinstance(d, dict) else []}
 
     # ---------- thống kê ----------
     def _nap(self, mon):
-        taxo = jload(self._p(mon, "taxonomy.json"), {})
+        taxo = _d(jload(self._p(mon, "taxonomy.json"), {}))
         return {
             "taxo": taxo, "dm": dang_map(taxo),
-            "pv": jload(self._p(mon, "pham_vi.json"), {}),
-            "ng": jload(self._p(mon, "nguon.json"), {}),
+            "pv": _d(jload(self._p(mon, "pham_vi.json"), {})),
+            "ng": _d(jload(self._p(mon, "nguon.json"), {})),
             "rows": jsonl(self._p(mon, "ma_tran", "all.jsonl")),
         }
 
@@ -193,7 +246,7 @@ class Hoc:
                 return c["derived"]
         d = self._nap(mon)
         ts = self.tan_suat(d)
-        luyen = self.luyen_dem() if mon == "toan" else {}
+        luyen = self.luyen_dem(mon)
         der = {"tan_suat": ts, "matran": self._matran(mon, d, ts, luyen, self._co_kt(mon)),
                "mucluc_thi": self._mucluc(mon, d, ts, vang=self._vang(mon)), "luyen": luyen}
         with self.lock:
@@ -226,7 +279,7 @@ class Hoc:
         """Mã các dạng hạng 'vang' trên toàn đề (tóm tắt 80/20)."""
         out = set()
         for f in glob.glob(self._p(mon, "tom_tat", "*.json")):
-            for x in (jload(f, {}) or {}).get("dang", []):
+            for x in _d(jload(f, {})).get("dang", []):
                 if x.get("hang") == "vang":
                     out.add(x.get("ma"))
         return out
@@ -271,7 +324,7 @@ class Hoc:
                 return tag, c["gz"]
         d = self._nap(mon)
         der = self._dan_xuat(mon)
-        ct = (jload(os.path.join(self.ht, "cau_truc_de.json"), {}) or {}).get(mon, {})
+        ct, ct_ghi = self.cau_truc(mon)
         kt = {}
         for f in sorted(glob.glob(self._p(mon, "kienthuc", "*.json"))):
             kt[os.path.basename(f)[:-5]] = jload(f, {})
@@ -287,9 +340,10 @@ class Hoc:
                 x["hinh"] = True
             that.append(x)
         obj = {"etag": tag, "mon": mon, "tao_luc": now_ms(),
-               "meta": jload(self._p(mon, "meta.json"), {}),
+               "meta": _d(jload(self._p(mon, "meta.json"), {})),
                "muc_luc": jload(self._p(mon, "sgk", "muc_luc.json"), {}),
-               "pham_vi": d["pv"], "cau_truc": ct, "taxonomy": d["taxo"],
+               "pham_vi": d["pv"], "cau_truc": ct, "cau_truc_ghi_chu": ct_ghi, "co_du_lieu": bool(d["dm"]),
+               "taxonomy": d["taxo"],
                "tan_suat": der["tan_suat"], "kienthuc": kt, "tom_tat": tt, "cau_that": that,
                "de": self.ds_de(mon), "luyen": der["luyen"]}
         gz = gzip.compress(jdump(obj).encode("utf-8"), 6)
@@ -303,30 +357,29 @@ class Hoc:
         """Văn bản chèn vào lượt user: nội dung dạng/câu học sinh đang xem."""
         out = []
         if ma:
-            taxo = jload(self._p(mon, "taxonomy.json"), {})
-            dm = dang_map(taxo)
+            dm = dang_map(jload(self._p(mon, "taxonomy.json"), {}))
             x = dm.get(ma)
             if x:
                 out.append(f"Dạng {ma}: {x['ten']} (SGK bài {x.get('bai')}, chương {x['cd']})")
-                k = jload(self._p(mon, "kienthuc", f"{x['cd']}.json"), {}) or {}
+                k = _d(jload(self._p(mon, "kienthuc", f"{x['cd']}.json"), {}))
                 for dg in k.get("dang", []):
-                    if dg.get("id") == ma:
-                        vd = dg.get("vi_du", {})
-                        bits = ["Cách làm: " + " ".join(dg.get("cach_lam", [])),
-                                "Lỗi hay sai: " + " ".join(dg.get("loi_hay_sai", [])),
+                    if _d(dg).get("id") == ma:
+                        vd = _d(dg.get("vi_du"))
+                        bits = ["Cách làm: " + _ghep(dg.get("cach_lam")),
+                                "Lỗi hay sai: " + _ghep(dg.get("loi_hay_sai")),
                                 f"Ví dụ: {vd.get('de', '')} → {vd.get('giai', '')}"]
                         out.append("\n".join(bits)[:2500])
-                tt = jload(self._p(mon, "tom_tat", f"{x['cd']}.json"), {}) or {}
+                tt = _d(jload(self._p(mon, "tom_tat", f"{x['cd']}.json"), {}))
                 for dg in tt.get("dang", []):
-                    if dg.get("ma") == ma:  # phần chốt 80/20 của dạng
-                        out.append(f"Chốt 80/20 (hạng {dg.get('hang')}): " + " ".join(dg.get("chot", []))
+                    if _d(dg).get("ma") == ma:  # phần chốt 80/20 của dạng
+                        out.append(f"Chốt 80/20 (hạng {dg.get('hang')}): " + _ghep(dg.get("chot"))
                                    + f" Mẹo: {dg.get('meo', '')} Bẫy: {dg.get('bay', '')}")
         if cau_id and MA_RE.match(cau_id):
             r = next((r for r in jsonl(self._p(mon, "ma_tran", "all.jsonl")) if r.get("id") == cau_id), None)
             if r:
                 out.append(f"Câu thật {cau_id} (dạng {r.get('ma')}, mức {r.get('muc_do')}): {r.get('tom_tat')}")
             else:
-                for c in self.luyen(ma or "").get("cau", []):
+                for c in self.luyen(ma or "", mon).get("cau", []):
                     if c.get("id") == cau_id:
                         out.append(f"Câu luyện {cau_id}: {c.get('de')} {c.get('pa', '')}")
         if not out:
