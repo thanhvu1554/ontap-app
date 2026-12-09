@@ -96,7 +96,7 @@ struct KetQuaView: View {
 
     private func tuChamNote(_ kq: DeKQ) -> some View {
         HStack(alignment: .top, spacing: Space.s) {
-            Image(systemName: "pencil.and.list.clipboard").foregroundStyle(Palette.accent)
+            Ico(.taoDe).foregroundStyle(Palette.accent)
             Text("Còn \(kq.soTLChuaCham) câu tự luận chưa tự chấm nên chưa tính vào điểm. Đối chiếu lời giải ở mục Tự chấm bên dưới.")
                 .font(TypeScale.callout)
                 .foregroundStyle(Ink.secondary)
@@ -196,7 +196,7 @@ struct KetQuaView: View {
                                 Text("sai \(d.soSai)/\(d.soCau)")
                                     .font(TypeScale.caption.monospacedDigit())
                                     .foregroundStyle(Ink.secondary)
-                                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.tertiary)
+                                Ico(.chevronRight, size: 13.8, weight: .semibold).foregroundStyle(Ink.tertiary)
                             }
                             .padding(.horizontal, Space.m)
                             .padding(.vertical, Space.s + 2)
@@ -215,9 +215,9 @@ struct KetQuaView: View {
         Button {
             Haptics.tap()
             model.open(.dang(top.ma))
-        } label: { Label("Luyện dạng này", systemImage: "function").labelStyle(.titleAndIcon) }
+        } label: { Label { Text("Luyện dạng này") } icon: { Ico(.toan) }.labelStyle(.titleAndIcon) }
             .buttonStyle(PrimaryButtonStyle(compact: true))
-        Button { hoiBot(top) } label: { Label("Hỏi bot", systemImage: "bubble.left").labelStyle(.titleAndIcon) }
+        Button { hoiBot(top) } label: { Label { Text("Hỏi bot") } icon: { Ico(.chat) }.labelStyle(.titleAndIcon) }
             .buttonStyle(QuietButtonStyle(compact: true))
     }
 
@@ -245,7 +245,7 @@ struct KetQuaView: View {
                                 HStack(spacing: 6) {
                                     Text("Câu \(k.stt)").font(TypeScale.headline)
                                     Text("tối đa \(SoVN.diem(k.toiDa)) đ").font(TypeScale.caption).foregroundStyle(Ink.secondary)
-                                    Image(systemName: "text.book.closed").font(.system(size: 13)).foregroundStyle(Palette.accent)
+                                    Ico(.kienThuc, size: 16.2).foregroundStyle(Palette.accent)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -305,7 +305,7 @@ struct KetQuaView: View {
                     } label: {
                         VStack(spacing: 1) {
                             Text("\(k.stt)").font(.system(size: 15, weight: .semibold).monospacedDigit())
-                            Image(systemName: icon).font(.system(size: 9, weight: .bold))
+                            Ico(sf: icon, size: 11.2, weight: .bold)
                         }
                         .foregroundStyle(fg)
                         .frame(width: 46, height: 46)
@@ -330,7 +330,7 @@ struct KetQuaView: View {
             Button {
                 Haptics.tap()
                 hoiLamLai = true
-            } label: { Label("Làm lại đề này", systemImage: "arrow.counterclockwise") }
+            } label: { Label { Text("Làm lại đề này") } icon: { Ico(.refresh) } }
                 .buttonStyle(QuietButtonStyle())
                 .confirmationDialog("Làm lại đề này từ đầu? Kết quả và bài làm hiện tại sẽ bị xóa.", isPresented: $hoiLamLai, titleVisibility: .visible) {
                     Button("Làm lại", role: .destructive) { session.lamLai() }
@@ -396,11 +396,11 @@ private struct XemLaiSheet: View {
     private func verdict(_ c: Cau) -> some View {
         if let k = session.ketQua?.cau.first(where: { $0.cau.khoa == c.khoa }) {
             if k.dung == true {
-                Label("Đúng", systemImage: "checkmark.circle.fill").foregroundStyle(Palette.dung)
+                Label { Text("Đúng") } icon: { Ico(.checkCircle) }.foregroundStyle(Palette.dung)
             } else if k.dung == false {
-                Label(k.boTrong ? "Bỏ trống" : "Sai", systemImage: "xmark.circle.fill").foregroundStyle(Palette.sai)
+                Label { Text(k.boTrong ? "Bỏ trống" : "Sai") } icon: { Ico(.xCircle) }.foregroundStyle(Palette.sai)
             } else {
-                Label("Chưa chấm", systemImage: "minus.circle").foregroundStyle(Ink.secondary)
+                Label { Text("Chưa chấm") } icon: { Ico(.minusCircle) }.foregroundStyle(Ink.secondary)
             }
         }
     }

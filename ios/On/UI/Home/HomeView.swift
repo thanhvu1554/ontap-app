@@ -75,8 +75,7 @@ struct HomeView: View {
                     Haptics.tap()
                     withAnimation(Motion.smooth) { model.drawerOpen.toggle() }
                 } label: {
-                    Image(systemName: "line.3.horizontal")
-                        .font(.system(size: 19, weight: .regular))
+                    Ico(.menu, size: 23.8, weight: .regular)
                         .frame(width: Size.tap, height: Size.tap)
                 }
                 .buttonStyle(PressScaleStyle(scale: 0.92))
@@ -84,7 +83,7 @@ struct HomeView: View {
                 .padding(.leading, -Space.s)
                 Spacer()
                 if model.streak > 0 {
-                    Label("\(model.streak)", systemImage: "flame.fill")
+                    Label { Text("\(model.streak)") } icon: { Ico(.flame) }
                         .labelStyle(.titleAndIcon)
                         .font(TypeScale.calloutStrong.monospacedDigit())
                         .foregroundStyle(Palette.accent)
@@ -143,7 +142,7 @@ struct HomeView: View {
             Haptics.tap()
             model.open(.chat)
         } label: {
-            Label("Hỏi bot", systemImage: "bubble.left.and.text.bubble.right.fill")
+            Label { Text("Hỏi bot") } icon: { Ico(.chat) }
                 .labelStyle(.titleAndIcon)
                 .font(TypeScale.headline)
                 .foregroundStyle(Palette.ink)
@@ -177,8 +176,7 @@ struct MonSwitcher: View {
                         chon(m)
                     } label: {
                         HStack(spacing: 5) {
-                            Image(systemName: SacMon(m).symbol)
-                                .font(.system(size: 12, weight: .semibold))
+                            Ico(sf: SacMon(m).symbol, size: 15, weight: .semibold)
                             Text(m.tenNgan)
                                 .font(TypeScale.calloutStrong)
                                 .lineLimit(1)
@@ -234,8 +232,7 @@ struct MonHeroCard: View {
                         .font(TypeScale.caption)
                         .foregroundStyle(Ink.secondary)
                 } else {
-                    Label(model.trangThai(mon) == .loi ? "Chưa tải được dữ liệu" : "Chưa có đề, vở \(mon.tenNgan)",
-                          systemImage: model.trangThai(mon) == .loi ? "wifi.slash" : "tray.and.arrow.down")
+                    Label { Text(model.trangThai(mon) == .loi ? "Chưa tải được dữ liệu" : "Chưa có đề, vở \(mon.tenNgan)") } icon: { Ico(sf: model.trangThai(mon) == .loi ? "wifi.slash" : "tray.and.arrow.down") }
                         .font(TypeScale.callout)
                         .foregroundStyle(Ink.secondary)
                 }
@@ -353,13 +350,13 @@ struct HomNayCard: View {
                     model.open(.taoDe)
                 } label: {
                     HStack(spacing: Space.m) {
-                        Image(systemName: "checkmark.seal.fill").font(.system(size: 22)).foregroundStyle(Palette.dung)
+                        Ico(.seal, size: 27.5).foregroundStyle(Palette.dung)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Đã thạo mọi dạng trong phạm vi thi").font(TypeScale.headline).foregroundStyle(Palette.ink)
                             Text("Làm một đề tổng để giữ phong độ").font(TypeScale.caption).foregroundStyle(Ink.secondary)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.tertiary)
+                        Ico(.chevronRight, size: 16.2, weight: .semibold).foregroundStyle(Ink.tertiary)
                     }
                     .padding(Space.l)
                     .surface()
@@ -410,8 +407,7 @@ private struct HomNayRow: View {
                         .lineLimit(2)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                Ico(.chevronRight, size: 16.2, weight: .semibold)
                     .foregroundStyle(Ink.tertiary)
                     .padding(.top, 4)
             }
@@ -485,8 +481,7 @@ struct LoiVaoRow: View {
             action()
         } label: {
             HStack(spacing: Space.m) {
-                Image(systemName: symbol)
-                    .font(.system(size: 18, weight: .medium))
+                Ico(sf: symbol, size: 22.5, weight: .medium)
                     .foregroundStyle(Palette.accent)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 1) {
@@ -498,7 +493,7 @@ struct LoiVaoRow: View {
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.tertiary)
+                Ico(.chevronRight, size: 16.2, weight: .semibold).foregroundStyle(Ink.tertiary)
             }
             .padding(.horizontal, Space.l)
             .frame(minHeight: 62)
@@ -530,7 +525,7 @@ struct NgoaiNguCard: View {
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.tertiary)
+                Ico(.chevronRight, size: 16.2, weight: .semibold).foregroundStyle(Ink.tertiary)
             }
             .padding(.horizontal, Space.l)
             .frame(minHeight: 66)

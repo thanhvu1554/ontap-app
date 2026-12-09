@@ -78,8 +78,7 @@ struct NNBaiView: View {
                     Haptics.tap()
                     model.open(.nnVe(lang, bai.id))
                 } label: {
-                    Image(systemName: "pencil.and.scribble")
-                        .font(.system(size: 18, weight: .semibold))
+                    Ico(.pencil, size: 22.5, weight: .semibold)
                         .frame(width: 50, height: 50)
                 }
                 .buttonStyle(.plain)
@@ -90,7 +89,7 @@ struct NNBaiView: View {
                     Haptics.tap()
                     model.open(.nnLuyen(lang, bai.id))
                 } label: {
-                    Label("Luyện bài này", systemImage: "play.fill")
+                    Label { Text("Luyện bài này") } icon: { Ico(.play) }
                         .font(TypeScale.headline)
                         .foregroundStyle(Palette.onAccent)
                         .frame(maxWidth: .infinity)
@@ -127,8 +126,7 @@ struct NNMucCard: View {
                     dauMuc
                     if let g = muc.ghiChu, !g.isEmpty {
                         HStack(alignment: .top, spacing: Space.s) {
-                            Image(systemName: "lightbulb")
-                                .font(.system(size: 13, weight: .semibold))
+                            Ico(.bulb, size: 16.2, weight: .semibold)
                                 .foregroundStyle(Palette.accent)
                                 .padding(.top, 2)
                             NNRichText(text: g)
@@ -201,8 +199,7 @@ struct NNViDuRow: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Text(en).font(TypeScale.callout.italic())
-                                Image(systemName: nn.playing == v.auEn && v.auEn != nil ? "speaker.wave.2.fill" : "speaker.wave.1")
-                                    .font(.system(size: 11))
+                                Ico(sf: nn.playing == v.auEn && v.auEn != nil ? "speaker.wave.2.fill" : "speaker.wave.1", size: 13.8)
                                     .symbolEffect(.variableColor.iterative, isActive: nn.playing == v.auEn && v.auEn != nil)
                             }
                             .foregroundStyle(Ink.secondary)
@@ -231,8 +228,7 @@ struct NNPlayButton: View {
                 Haptics.tap()
                 nn.play(lang, name)
             } label: {
-                Image(systemName: on ? "speaker.wave.2.fill" : "play.fill")
-                    .font(.system(size: size * 0.36, weight: .semibold))
+                Ico(sf: on ? "speaker.wave.2.fill" : "play.fill", size: (size * 0.36) * 1.25, weight: .semibold)
                     .foregroundStyle(Palette.accent)
                     .symbolEffect(.variableColor.iterative, isActive: on)
                     .contentTransition(.symbolEffect(.replace))

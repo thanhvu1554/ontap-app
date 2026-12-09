@@ -107,8 +107,7 @@ struct NapView: View {
                             Button {
                                 withAnimation(Motion.snappy) { anh.removeAll { $0.id == a.id } }
                             } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.system(size: 20))
+                                Ico(.xCircle, size: 25)
                                     .symbolRenderingMode(.palette)
                                     .foregroundStyle(Palette.paper, Palette.ink.opacity(0.75))
                             }
@@ -128,11 +127,11 @@ struct NapView: View {
 
     private var addTile: some View {
         Menu {
-            Button { showCamera = true } label: { Label("Chụp ảnh", systemImage: "camera") }
-            Button { showPhotos = true } label: { Label("Chọn từ thư viện", systemImage: "photo.on.rectangle") }
+            Button { showCamera = true } label: { Label { Text("Chụp ảnh") } icon: { Ico(.camera) } }
+            Button { showPhotos = true } label: { Label { Text("Chọn từ thư viện") } icon: { Ico(.photo) } }
         } label: {
             VStack(spacing: 6) {
-                Image(systemName: "plus").font(.system(size: 22, weight: .regular)).accessibilityHidden(true)
+                Ico(.plus, size: 27.5, weight: .regular).accessibilityHidden(true)
                 Text(anh.isEmpty ? "Thêm ảnh" : "Thêm").font(TypeScale.caption)
             }
             .foregroundStyle(Palette.accent)
@@ -166,14 +165,14 @@ struct NapView: View {
                         model.settings.modelNap = m.id
                         Haptics.select()
                     } label: {
-                        if m.id == model.napModelID { Label(m.ten, systemImage: "checkmark") } else { Text(m.ten) }
+                        if m.id == model.napModelID { Label { Text(m.ten) } icon: { Ico(.check) } } else { Text(m.ten) }
                     }
                 }
             } label: {
                 HStack(spacing: 5) {
                     Text(model.napModels.first(where: { $0.id == model.napModelID })?.ten ?? "Model")
                         .font(TypeScale.caption.weight(.semibold))
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
+                    Ico(.chevronUpDown, size: 11.2, weight: .semibold)
                 }
                 .foregroundStyle(Ink.secondary)
                 .padding(.horizontal, Space.m)
@@ -219,7 +218,7 @@ struct NapView: View {
                             .multilineTextAlignment(.leading)
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.tertiary)
+                    Ico(.chevronRight, size: 15, weight: .semibold).foregroundStyle(Ink.tertiary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .deCard()

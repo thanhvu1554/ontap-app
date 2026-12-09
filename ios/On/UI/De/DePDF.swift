@@ -246,13 +246,13 @@ struct XuatPDFMenu: View {
                 Button {
                     Haptics.tap()
                     Task { await xuat.xuat(k, deID: deID, de: de, model: model) }
-                } label: { Label(k.nhan, systemImage: k.icon) }
+                } label: { Label { Text(k.nhan) } icon: { Ico(sf: k.icon) } }
             }
         } label: {
             if xuat.dangTao {
                 ProgressView()
             } else {
-                Label("Xuất PDF", systemImage: "square.and.arrow.up").labelStyle(.iconOnly)
+                Label { Text("Xuất PDF") } icon: { Ico(.share) }.labelStyle(.iconOnly)
             }
         }
         .disabled(xuat.dangTao)

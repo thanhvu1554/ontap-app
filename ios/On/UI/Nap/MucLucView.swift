@@ -25,7 +25,7 @@ struct MucLucView: View {
                         stat("\(d.soVang)", "dạng vàng", accent: true)
                     }
                     Toggle(isOn: $chiVang.animation(Motion.smooth)) {
-                        Label("Chỉ dạng vàng", systemImage: "star.fill").font(TypeScale.callout)
+                        Label { Text("Chỉ dạng vàng") } icon: { Ico(.starFill, size: 16) }.font(TypeScale.callout)
                     }
                     .tint(Palette.accent)
                     ForEach(d.chuong) { c in

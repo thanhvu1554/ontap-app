@@ -65,7 +65,7 @@ struct DeListView: View {
                 Button {
                     Haptics.tap()
                     model.open(.taoDe)
-                } label: { Label("Tạo đề", systemImage: "plus") }
+                } label: { Label { Text("Tạo đề") } icon: { Ico(.plus) } }
             }
         }
         .task {
@@ -109,8 +109,8 @@ struct DeListView: View {
                     Text(run.ten).font(TypeScale.headline).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                     Spacer()
                     switch run.state {
-                    case .xong: Label("Xong", systemImage: "checkmark").font(TypeScale.caption.weight(.semibold)).foregroundStyle(Palette.dung)
-                    case .loi: Label("Lỗi", systemImage: "exclamationmark").font(TypeScale.caption.weight(.semibold)).foregroundStyle(Palette.sai)
+                    case .xong: Label { Text("Xong") } icon: { Ico(.check, size: 14) }.font(TypeScale.caption.weight(.semibold)).foregroundStyle(Palette.dung)
+                    case .loi: Label { Text("Lỗi") } icon: { Ico(.alert, size: 14) }.font(TypeScale.caption.weight(.semibold)).foregroundStyle(Palette.sai)
                     default:
                         Text("\(Int(run.phanTram))%")
                             .font(TypeScale.caption.weight(.semibold).monospacedDigit())
@@ -134,7 +134,7 @@ struct DeListView: View {
         .buttonStyle(PressScaleStyle(scale: 0.985))
         .contextMenu {
             if !run.dangChay {
-                Button(role: .destructive) { kit.dismiss(run) } label: { Label("Ẩn khỏi danh sách", systemImage: "eye.slash") }
+                Button(role: .destructive) { kit.dismiss(run) } label: { Label { Text("Ẩn khỏi danh sách") } icon: { Ico(.eyeSlash) } }
             }
         }
     }
@@ -148,8 +148,7 @@ struct DeListView: View {
                 HStack(spacing: Space.m) {
                     ZStack {
                         RoundedRectangle(cornerRadius: Radius.m, style: .continuous).fill(Palette.accent.opacity(0.12))
-                        Image(systemName: d.nguon == "tay" ? "doc.text" : "sparkles")
-                            .font(.system(size: 17, weight: .regular))
+                        Ico(sf: d.nguon == "tay" ? "doc.text" : "sparkles", size: 21.2, weight: .regular)
                             .foregroundStyle(Palette.accent)
                     }
                     .frame(width: 40, height: 40)
@@ -166,8 +165,7 @@ struct DeListView: View {
                         if let st = tinhTrang[d.id] { statusLine(st) }
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .semibold))
+                    Ico(.chevronRight, size: 15, weight: .semibold)
                         .foregroundStyle(Ink.tertiary)
                 }
                 .padding(.vertical, Space.m)
@@ -185,7 +183,7 @@ struct DeListView: View {
             ForEach(DePDFKieu.allCases) { k in
                 Button {
                     Task { await pdf.xuat(k, deID: d.id, de: nil, model: model) }
-                } label: { Label("Xuất PDF: \(k.nhan)", systemImage: "square.and.arrow.up") }
+                } label: { Label { Text("Xuất PDF: \(k.nhan)") } icon: { Ico(.share) } }
             }
         }
     }

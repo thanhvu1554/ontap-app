@@ -81,8 +81,7 @@ struct NNVeView: View {
                 .frame(maxWidth: 420)
 
             if let d = diem {
-                Label(d >= NNNet.nguong ? "Trùng \(Int(d * 100))% nét mẫu" : "Mới trùng \(Int(d * 100))% — viết lại cho khớp nét nhé",
-                      systemImage: d >= NNNet.nguong ? "checkmark.circle.fill" : "arrow.counterclockwise.circle.fill")
+                Label { Text(d >= NNNet.nguong ? "Trùng \(Int(d * 100))% nét mẫu" : "Mới trùng \(Int(d * 100))% — viết lại cho khớp nét nhé") } icon: { Ico(sf: d >= NNNet.nguong ? "checkmark.circle.fill" : "arrow.counterclockwise.circle.fill") }
                     .font(TypeScale.headline)
                     .foregroundStyle(d >= NNNet.nguong ? Palette.dung : Palette.sai)
                     .transition(.opacity)
@@ -96,7 +95,7 @@ struct NNVeView: View {
 
     private var ketThuc: some View {
         VStack(spacing: Space.l) {
-            Image(systemName: "pencil.and.scribble").font(.system(size: 56)).foregroundStyle(Palette.accent)
+            Ico(.pencil, size: 70).foregroundStyle(Palette.accent)
             Text("Viết xong \(muc.count) chữ").font(TypeScale.title)
             Text("\(dat) chữ viết không nhìn mẫu đạt").font(TypeScale.callout).foregroundStyle(Ink.secondary)
             Button("Viết lại từ đầu") {
@@ -116,7 +115,7 @@ struct NNVeView: View {
                 Button {
                     Haptics.tap(); xoa()
                 } label: {
-                    Image(systemName: "eraser").font(.system(size: 18, weight: .semibold)).frame(width: 50, height: 50)
+                    Ico(.eraser, size: 22.5, weight: .semibold).frame(width: 50, height: 50)
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .circle)
@@ -127,7 +126,7 @@ struct NNVeView: View {
                     withAnimation(Motion.snappy) { hienMau.toggle(); xoa() }
                     if !hienMau { phat() }
                 } label: {
-                    Image(systemName: hienMau ? "eye.slash" : "eye").font(.system(size: 18, weight: .semibold)).frame(width: 50, height: 50)
+                    Ico(sf: hienMau ? "eye.slash" : "eye", size: 22.5, weight: .semibold).frame(width: 50, height: 50)
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .circle)

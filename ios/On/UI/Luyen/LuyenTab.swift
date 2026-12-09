@@ -85,7 +85,7 @@ struct LuyenTab: View {
             VStack(spacing: Space.m) {
                 ZStack {
                     Circle().fill(Palette.dung.opacity(0.14))
-                    Image(systemName: "checkmark").font(.system(size: 24, weight: .bold)).foregroundStyle(Palette.dung)
+                    Ico(.check, size: 30, weight: .bold).foregroundStyle(Palette.dung)
                 }
                 .frame(width: 64, height: 64)
                 Text("Đã xong \(items.count) câu").font(TypeScale.title)
@@ -135,16 +135,16 @@ struct LuyenTab: View {
                 InkProgressBar(progress: job.phanTram)
             } else {
                 if let job, let loi = job.loi {
-                    Label(loi, systemImage: "exclamationmark.triangle").font(TypeScale.caption).foregroundStyle(Palette.sai)
+                    Label { Text(loi) } icon: { Ico(.warning, size: 14) }.font(TypeScale.caption).foregroundStyle(Palette.sai)
                 } else if let job, let them = job.them {
-                    Label("Đã thêm \(them) câu mới vào ngân hàng.", systemImage: "checkmark.circle")
+                    Label { Text("Đã thêm \(them) câu mới vào ngân hàng.") } icon: { Ico(.checkCircle) }
                         .font(TypeScale.caption).foregroundStyle(Palette.dung)
                 }
                 Button {
                     store.startJob(ma)
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "plus").font(.system(size: 13, weight: .semibold))
+                        Ico(.plus, size: 16.2, weight: .semibold)
                         Text("Sinh thêm câu").font(TypeScale.calloutStrong)
                     }
                     .foregroundStyle(Palette.accent)

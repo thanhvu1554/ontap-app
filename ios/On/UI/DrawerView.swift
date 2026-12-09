@@ -56,7 +56,7 @@ struct DrawerView: View {
                     ForEach(model.chats) { c in
                         ChatRow(summary: c, current: c.id == model.chat.chatID) { model.openChat(c) }
                             .contextMenu {
-                                Button(role: .destructive) { xoaChat = c } label: { Label("Xóa", systemImage: "trash") }
+                                Button(role: .destructive) { xoaChat = c } label: { Label { Text("Xóa") } icon: { Ico(.trash) } }
                             }
                             .accessibilityAction(named: "Xóa") { xoaChat = c }
                     }
@@ -140,8 +140,7 @@ struct MonDrawerRow: View {
                     .monospacedDigit()
                     .foregroundStyle(Ink.tertiary)
                 if on {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 13, weight: .bold))
+                    Ico(.check, size: 16.2, weight: .bold)
                         .foregroundStyle(SacMon(mon).mau)
                 }
             }
@@ -179,8 +178,7 @@ struct DrawerRow: View {
             action()
         } label: {
             HStack(spacing: Space.m) {
-                Image(systemName: symbol)
-                    .font(.system(size: 17, weight: .regular))
+                Ico(sf: symbol, size: 21.2, weight: .regular)
                     .foregroundStyle(Ink.secondary)
                     .frame(width: 26)
                     .accessibilityHidden(true)

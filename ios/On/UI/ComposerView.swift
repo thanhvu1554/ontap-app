@@ -59,8 +59,7 @@ struct ComposerView: View {
                             Button {
                                 withAnimation(Motion.snappy) { chat.removeAttachment(a.id) }
                             } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.system(size: 20))
+                                Ico(.xCircle, size: 25)
                                     .symbolRenderingMode(.palette)
                                     .foregroundStyle(Palette.paper, Palette.ink.opacity(0.75))
                             }
@@ -79,11 +78,10 @@ struct ComposerView: View {
 
     private var plusMenu: some View {
         Menu {
-            Button { showCamera = true } label: { Label("Chụp ảnh", systemImage: "camera") }
-            Button { showPhotos = true } label: { Label("Chọn ảnh", systemImage: "photo.on.rectangle") }
+            Button { showCamera = true } label: { Label { Text("Chụp ảnh") } icon: { Ico(.camera) } }
+            Button { showPhotos = true } label: { Label { Text("Chọn ảnh") } icon: { Ico(.photo) } }
         } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 16, weight: .medium))
+            Ico(.plus, size: 20, weight: .medium)
                 .foregroundStyle(Palette.ink)
                 .frame(width: Size.send, height: Size.send)
                 .overlay(Circle().stroke(Palette.rule, lineWidth: Stroke.hairline))
@@ -100,15 +98,14 @@ struct ComposerView: View {
                     onSelectModel(m.id)
                     Haptics.select()
                 } label: {
-                    if m.id == selectedID { Label(m.ten, systemImage: "checkmark") } else { Text(m.ten) }
+                    if m.id == selectedID { Label { Text(m.ten) } icon: { Ico(.check) } } else { Text(m.ten) }
                 }
             }
         } label: {
             HStack(spacing: 5) {
                 Text(selectedName)
                     .font(TypeScale.caption.weight(.semibold))
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 9, weight: .semibold))
+                Ico(.chevronUpDown, size: 11.2, weight: .semibold)
             }
             .foregroundStyle(Ink.secondary)
             .padding(.horizontal, Space.m)
@@ -127,8 +124,7 @@ struct ComposerView: View {
         } label: {
             ZStack {
                 Circle().fill(chat.busy || canSend ? Palette.accent : Ink.faint)
-                Image(systemName: chat.busy ? "stop.fill" : "arrow.up")
-                    .font(.system(size: chat.busy ? 13 : 16, weight: .bold))
+                Ico(sf: chat.busy ? "stop.fill" : "arrow.up", size: (chat.busy ? 13 : 16) * 1.25, weight: .bold)
                     .foregroundStyle(chat.busy || canSend ? Palette.onAccent : Ink.tertiary)
                     .contentTransition(.symbolEffect(.replace))
             }

@@ -156,7 +156,7 @@ struct QuestionView: View {
 
     private func hinhNote(_ hinh: String) -> some View {
         HStack(alignment: .top, spacing: Space.s) {
-            Image(systemName: "photo").font(.system(size: 14)).foregroundStyle(Ink.tertiary).padding(.top, 2)
+            Ico(.photo, size: 17.5).foregroundStyle(Ink.tertiary).padding(.top, 2)
             Text(hinh).font(TypeScale.caption).foregroundStyle(Ink.secondary)
         }
         .padding(Space.m)
@@ -217,9 +217,9 @@ struct QuestionView: View {
         ZStack {
             Circle().fill(right ? Palette.dung : (wrong ? Palette.sai : (chosen ? Palette.accent : Ink.wash)))
             if right {
-                Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.onAccent)
+                Ico(.check, size: 16.2, weight: .bold).foregroundStyle(Palette.onAccent)
             } else if wrong {
-                Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.onAccent)
+                Ico(.xmark, size: 16.2, weight: .bold).foregroundStyle(Palette.onAccent)
             } else {
                 Text(letter)
                     .font(.system(size: 14, weight: .semibold))
@@ -250,8 +250,7 @@ struct QuestionView: View {
             }
             if reveal {
                 HStack(alignment: .top, spacing: Space.s) {
-                    Image(systemName: dungY == true ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .font(.system(size: 14))
+                    Ico(sf: dungY == true ? "checkmark.circle.fill" : "xmark.circle.fill", size: 17.5)
                         .foregroundStyle(dungY == true ? Palette.dung : Palette.sai)
                         .padding(.top, 3)
                     VStack(alignment: .leading, spacing: 2) {
@@ -330,8 +329,7 @@ struct QuestionView: View {
                 }
                 Spacer(minLength: 0)
                 if reveal {
-                    Image(systemName: result?.dung == true ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .font(.system(size: 20))
+                    Ico(sf: result?.dung == true ? "checkmark.circle.fill" : "xmark.circle.fill", size: 25)
                         .foregroundStyle(tint)
                 }
             }
@@ -360,7 +358,7 @@ struct QuestionView: View {
 
     private var tlArea: some View {
         HStack(spacing: Space.s) {
-            Image(systemName: "pencil.and.list.clipboard").foregroundStyle(Palette.accent)
+            Ico(.taoDe).foregroundStyle(Palette.accent)
             Text("Tự luận: làm ra giấy rồi đối chiếu với lời giải.")
                 .font(TypeScale.callout)
                 .foregroundStyle(Ink.secondary)
@@ -381,7 +379,7 @@ struct SolutionView: View {
         if let giai = cau.loiGiai, !giai.isEmpty {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(spacing: Space.xs + 2) {
-                    Image(systemName: "lightbulb").font(.system(size: 13, weight: .semibold))
+                    Ico(.bulb, size: 16.2, weight: .semibold)
                     Text(title).font(TypeScale.caption.weight(.semibold))
                 }
                 .foregroundStyle(Palette.accent)

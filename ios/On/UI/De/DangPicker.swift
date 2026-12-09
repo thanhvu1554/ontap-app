@@ -95,7 +95,7 @@ struct DangChonMotSheet: View {
                                     DangRowLabel(item: it, loai: loai, tanSuat: goi?.tanSuat[it.ma])
                                     Spacer(minLength: Space.s)
                                     if it.ma == hienTai {
-                                        Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.accent)
+                                        Ico(.check, size: 17.5, weight: .semibold).foregroundStyle(Palette.accent)
                                     }
                                 }
                             }
@@ -131,7 +131,7 @@ struct DangChonNhieuSheet: View {
                 Section {
                     HStack(spacing: Space.s) {
                         Button { withAnimation(Motion.snappy) { chon = vang } } label: {
-                            Label("Dạng vàng", systemImage: "star.fill")
+                            Label { Text("Dạng vàng") } icon: { Ico(.starFill) }
                         }
                         .buttonStyle(QuietButtonStyle(compact: true))
                         .disabled(vang.isEmpty)
@@ -156,8 +156,7 @@ struct DangChonNhieuSheet: View {
                                 HStack(alignment: .top) {
                                     DangRowLabel(item: it, loai: nil, tanSuat: goi?.tanSuat[it.ma])
                                     Spacer(minLength: Space.s)
-                                    Image(systemName: chon.contains(it.ma) ? "checkmark.circle.fill" : "circle")
-                                        .font(.system(size: 20))
+                                    Ico(sf: chon.contains(it.ma) ? "checkmark.circle.fill" : "circle", size: 25)
                                         .foregroundStyle(chon.contains(it.ma) ? Palette.accent : Ink.faint)
                                         .padding(.top, 2)
                                 }

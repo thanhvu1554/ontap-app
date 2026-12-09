@@ -85,8 +85,7 @@ struct PlaceholderScreen: View {
         VStack(spacing: Space.l) {
             ZStack {
                 Circle().fill(Palette.accent.opacity(0.12))
-                Image(systemName: symbol)
-                    .font(.system(size: 30, weight: .regular))
+                Ico(sf: symbol, size: 37.5, weight: .regular)
                     .foregroundStyle(Palette.accent)
                     .accessibilityHidden(true)
             }

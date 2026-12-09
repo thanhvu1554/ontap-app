@@ -90,7 +90,7 @@ struct SettingsView: View {
                                 Text(c.buoi).foregroundStyle(Palette.ink)
                                 Spacer()
                                 Text(c.tacGia).foregroundStyle(Ink.secondary)
-                                Image(systemName: "arrow.up.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.tertiary)
+                                Ico(.arrowUpRight, size: 13.8, weight: .semibold).foregroundStyle(Ink.tertiary)
                             }
                         }
                     }

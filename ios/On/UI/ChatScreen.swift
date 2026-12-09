@@ -28,7 +28,7 @@ struct ChatScreen: View {
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
             if let err = chat.lastError, chat.isEmpty || !chat.busy {
-                Label(err, systemImage: "exclamationmark.circle")
+                Label { Text(err) } icon: { Ico(.alert) }
                     .labelStyle(.titleAndIcon)
                     .font(TypeScale.caption)
                     .foregroundStyle(Palette.sai)
@@ -51,7 +51,7 @@ struct ChatScreen: View {
                     focused = false
                     model.newChat()
                 } label: {
-                    Image(systemName: "square.and.pencil")
+                    Ico(.pencil)
                 }
                 .accessibilityLabel("Cuộc trò chuyện mới")
             }
@@ -83,7 +83,7 @@ struct ChatScreen: View {
     /// Mất kết nối tới máy chủ: nói rõ và cho thử lại ngay (không phải đợi lần thử tự động).
     private var offlineBanner: some View {
         HStack(spacing: Space.s) {
-            Image(systemName: "wifi.slash").accessibilityHidden(true)
+            Ico(.wifiSlash).accessibilityHidden(true)
             Text("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.")
             Spacer(minLength: Space.s)
             Button("Thử lại") {
@@ -165,8 +165,7 @@ struct SuggestionCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Image(systemName: suggestion.symbol)
-                .font(.system(size: 15, weight: .semibold))
+            Ico(sf: suggestion.symbol, size: 18.8, weight: .semibold)
                 .foregroundStyle(Palette.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text(suggestion.title)

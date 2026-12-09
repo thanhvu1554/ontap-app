@@ -62,10 +62,10 @@ struct ChuongScreen: View {
                     model.open(.tomTat(cd))
                 } label: {
                     HStack(spacing: Space.s) {
-                        Image(systemName: "star.fill").font(.system(size: 13))
+                        Ico(.starFill, size: 16.2)
                         Text("Tóm tắt 80/20").font(TypeScale.headline)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                        Ico(.chevronRight, size: 16.2, weight: .semibold)
                     }
                     .foregroundStyle(Palette.onAccent)
                     .padding(.horizontal, Space.l)
@@ -109,7 +109,7 @@ extension ChuongScreen {
             model.open(.dang(ma))
         } label: {
             HStack(spacing: Space.m) {
-                Image(systemName: "scope").font(.title3).foregroundStyle(Palette.accent)
+                Ico(.luyen, size: 22).font(.title3).foregroundStyle(Palette.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Nên ôn tiếp: \(ma)").font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
                     Text(goi.tenDang(ma) ?? ma).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -117,7 +117,7 @@ extension ChuongScreen {
                 }
                 Spacer(minLength: 0)
                 HangBadge(hang: goi.hang(ma), compact: true)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.tertiary)
+                Ico(.chevronRight, size: 15, weight: .semibold).font(.footnote.weight(.semibold)).foregroundStyle(Ink.tertiary)
             }
             .padding(Space.m + 2)
             .background(Palette.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))

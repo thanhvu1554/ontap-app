@@ -143,8 +143,7 @@ struct MaTranView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 ForEach(cot, id: \.self) { l in heat(h.dem(l), height: 34, max: maxCell * 4) }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
+                Ico(.chevronRight, size: 13.8, weight: .semibold)
                     .foregroundStyle(Ink.tertiary)
                     .rotationEffect(.degrees(open ? 90 : 0))
                     .frame(width: 16)
@@ -183,8 +182,7 @@ struct MaTranView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.leading, 14)
                         ForEach(cot, id: \.self) { l in heat(d.dem(l), height: 26, max: maxCell) }
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 10, weight: .semibold))
+                        Ico(.chevronRight, size: 12.5, weight: .semibold)
                             .foregroundStyle(Ink.faint)
                             .frame(width: 16)
                     }
@@ -280,7 +278,7 @@ struct MaTranView: View {
             Haptics.tap()
             model.open(.taoDe)
         } label: {
-            Label("Tạo đề", systemImage: "wand.and.stars")
+            Label { Text("Tạo đề") } icon: { Ico(.wand) }
         }
         .buttonStyle(PrimaryButtonStyle())
         .padding(.horizontal, Space.l)

@@ -32,7 +32,7 @@ struct LuyenHomeView: View {
                 }
             } else if model.connection == .offline {
                 ContentUnavailableView {
-                    Label("Chưa tải được dữ liệu", systemImage: "wifi.slash")
+                    Label { Text("Chưa tải được dữ liệu") } icon: { Ico(.wifiSlash) }
                 } description: {
                     Text("Không kết nối được máy chủ. Kiểm tra Tailscale và địa chỉ máy chủ trong Cài đặt.")
                 } actions: {
@@ -101,7 +101,7 @@ struct LuyenHomeView: View {
                         Text("Thành thạo \(model.tienDo.soThanhThao(all))/\(all.count) dạng")
                             .font(TypeScale.callout).foregroundStyle(Ink.secondary)
                         HStack(spacing: 4) {
-                            Image(systemName: "star.fill").font(.system(size: 11)).foregroundStyle(Palette.vang)
+                            Ico(.starFill, size: 13.8).foregroundStyle(Palette.vang)
                             Text("Dạng vàng \(model.tienDo.soThanhThao(vang))/\(vang.count)")
                                 .font(TypeScale.callout).foregroundStyle(Ink.secondary)
                         }
@@ -151,7 +151,7 @@ struct ChuongCardView: View {
                         Text("\(maDang.count) dạng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
                         if vang > 0 {
                             HStack(spacing: 3) {
-                                Image(systemName: "star.fill").imageScale(.small).foregroundStyle(Palette.vang)
+                                Ico(.starFill, size: 13).foregroundStyle(Palette.vang)
                                 Text("\(vang) vàng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
                             }
                         }

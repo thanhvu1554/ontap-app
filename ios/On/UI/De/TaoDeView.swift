@@ -141,7 +141,7 @@ struct TaoDeView: View {
                     Button {
                         Haptics.select()
                         withAnimation(Motion.snappy) { chon = vang }
-                    } label: { Label("Dùng nhóm dạng vàng (\(vang.count))", systemImage: "star.fill") }
+                    } label: { Label { Text("Dùng nhóm dạng vàng (\(vang.count))") } icon: { Ico(.starFill) } }
                         .buttonStyle(QuietButtonStyle(compact: true))
                 }
             }
@@ -191,8 +191,7 @@ struct TaoDeView: View {
                             seed += 1
                             Task { await lap() }
                         } label: {
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                                .font(.system(size: 16, weight: .medium))
+                            Ico(.refresh, size: 20, weight: .medium)
                                 .frame(width: Size.tap, height: Size.tap)
                         }
                         .accessibilityLabel("Lập lại khung")
@@ -277,8 +276,7 @@ struct TaoDeView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 11, weight: .semibold))
+                Ico(.chevronUpDown, size: 13.8, weight: .semibold)
                     .foregroundStyle(Ink.tertiary)
                     .padding(.top, 4)
             }
@@ -299,14 +297,14 @@ struct TaoDeView: View {
                         model.settings.modelRaDe = m.id
                         Haptics.select()
                     } label: {
-                        if m.id == model.raDeModelID { Label(m.ten, systemImage: "checkmark") } else { Text(m.ten) }
+                        if m.id == model.raDeModelID { Label { Text(m.ten) } icon: { Ico(.check) } } else { Text(m.ten) }
                     }
                 }
             } label: {
                 HStack(spacing: 5) {
                     Text(model.raDeModels.first(where: { $0.id == model.raDeModelID })?.ten ?? "Model")
                         .font(TypeScale.caption.weight(.semibold))
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
+                    Ico(.chevronUpDown, size: 11.2, weight: .semibold)
                 }
                 .foregroundStyle(Ink.secondary)
                 .padding(.horizontal, Space.m)
@@ -326,7 +324,7 @@ struct TaoDeView: View {
                 Button { Task { await sinh() } } label: {
                     HStack(spacing: Space.s) {
                         if dangSinh { ProgressView().tint(Palette.onAccent) }
-                        Label("Sinh đề", systemImage: "wand.and.stars")
+                        Label { Text("Sinh đề") } icon: { Ico(.wand) }
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())

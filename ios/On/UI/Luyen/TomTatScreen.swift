@@ -24,8 +24,11 @@ struct TomTatScreen: View {
             } else if model.goi == nil {
                 ProgressView("Đang tải…").padding(.top, 80)
             } else {
-                ContentUnavailableView("Chưa có tóm tắt 80/20", systemImage: "star.slash",
-                                       description: Text("Chương này chưa có tóm tắt. Xem kiến thức từng dạng ở màn chương."))
+                ContentUnavailableView {
+                    Label { Text("Chưa có tóm tắt 80/20") } icon: { Ico(.starSlash, size: 44) }
+                } description: {
+                    Text("Chương này chưa có tóm tắt. Xem kiến thức từng dạng ở màn chương.")
+                }
                     .padding(.top, 60)
             }
         }
@@ -42,7 +45,7 @@ struct TomTatScreen: View {
                 QuestionChip(text: cd, tone: .accent)
                 ScopeChip(muc: goi.phamVi.chuong[cd]?.muc ?? "trong_tam")
                 HStack(spacing: 3) {
-                    Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(Palette.vang)
+                    Ico(.starFill, size: 12.5).foregroundStyle(Palette.vang)
                     Text("\(goi.soDangVang(cd)) dạng vàng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
                 }
             }
@@ -137,7 +140,7 @@ struct TomTatScreen: View {
                             if let n = d.deThat, n > 0 {
                                 Text("ra \(n) lần").font(TypeScale.caption).foregroundStyle(Ink.tertiary)
                             }
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.tertiary)
+                            Ico(.chevronRight, size: 15, weight: .semibold).foregroundStyle(Ink.tertiary)
                         }
                         Text(goi.tenDang(d.ma) ?? d.ma)
                             .font(.system(.title3, design: .rounded).weight(.semibold))

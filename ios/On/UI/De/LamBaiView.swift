@@ -40,7 +40,7 @@ struct LamBaiView: View {
         .toolbar {
             if session.phase == .lam {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { banDo = true } label: { Image(systemName: "square.grid.3x3") }
+                    Button { banDo = true } label: { Ico(.maTran) }
                         .accessibilityLabel("Bản đồ câu")
                     Button("Nộp bài") { xacNhanNop = true }
                         .font(TypeScale.calloutStrong)
@@ -88,7 +88,7 @@ struct LamBaiView: View {
 
     private var loiView: some View {
         VStack(spacing: Space.m) {
-            Image(systemName: "wifi.exclamationmark").font(.system(size: 34)).foregroundStyle(Ink.tertiary)
+            Ico(.wifiSlash, size: 42.5).foregroundStyle(Ink.tertiary)
                 .accessibilityHidden(true)
             Text(session.loiTai ?? "Không tải được đề.")
                 .font(TypeScale.callout)
@@ -132,7 +132,7 @@ struct LamBaiView: View {
         return VStack(spacing: Space.s) {
             HStack {
                 HStack(spacing: 6) {
-                    Image(systemName: "timer").font(.system(size: 14, weight: .semibold))
+                    Ico(.timer, size: 17.5, weight: .semibold)
                     Text(SoVN.dongHo(con))
                         .font(TypeScale.headline.monospacedDigit())
                         .contentTransition(.numericText(countsDown: true))
@@ -177,8 +177,7 @@ struct LamBaiView: View {
                 Haptics.select()
                 withAnimation(Motion.snappy) { session.doiDauCo(c) }
             } label: {
-                Image(systemName: session.danhDau(c) ? "flag.fill" : "flag")
-                    .font(.system(size: 17))
+                Ico(sf: session.danhDau(c) ? "flag.fill" : "flag", size: 21.2)
                     .foregroundStyle(session.danhDau(c) ? Palette.accent : Ink.tertiary)
                     .frame(width: Size.tap, height: Size.tap)
                     .contentTransition(.symbolEffect(.replace))
@@ -195,7 +194,7 @@ struct LamBaiView: View {
             Button {
                 go(i - 1)
             } label: {
-                Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold))
+                Ico(.chevronLeft, size: 20, weight: .semibold)
                     .frame(width: 52, height: 48)
             }
             .buttonStyle(QuietButtonStyle(compact: true))
@@ -206,7 +205,7 @@ struct LamBaiView: View {
                     .buttonStyle(PrimaryButtonStyle())
             } else {
                 Button { go(i + 1) } label: {
-                    HStack(spacing: Space.s) { Text("Câu sau"); Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)) }
+                    HStack(spacing: Space.s) { Text("Câu sau"); Ico(.chevronRight, size: 17.5, weight: .semibold) }
                 }
                 .buttonStyle(PrimaryButtonStyle())
             }
@@ -269,9 +268,9 @@ private struct GioiThieuView: View {
                 .surface()
 
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Label("Đồng hồ chạy khi bạn ở trong bài, tạm dừng khi thoát ra.", systemImage: "timer")
-                    Label("Bài làm dở được lưu trên máy.", systemImage: "internaldrive")
-                    Label("Tự luận: làm ra giấy, nộp xong tự chấm theo lời giải.", systemImage: "pencil.and.list.clipboard")
+                    Label { Text("Đồng hồ chạy khi bạn ở trong bài, tạm dừng khi thoát ra.") } icon: { Ico(.timer) }
+                    Label { Text("Bài làm dở được lưu trên máy.") } icon: { Ico(.server) }
+                    Label { Text("Tự luận: làm ra giấy, nộp xong tự chấm theo lời giải.") } icon: { Ico(.taoDe) }
                 }
                 .font(TypeScale.caption)
                 .foregroundStyle(Ink.secondary)
@@ -290,7 +289,7 @@ private struct GioiThieuView: View {
                                 Button("Giữ bài đang làm", role: .cancel) {}
                             }
                     } else {
-                        Button { session.batDau(tiepTuc: false) } label: { Label("Bắt đầu", systemImage: "play.fill") }
+                        Button { session.batDau(tiepTuc: false) } label: { Label { Text("Bắt đầu") } icon: { Ico(.play) } }
                             .buttonStyle(PrimaryButtonStyle())
                     }
                 }
@@ -339,7 +338,7 @@ private struct BanDoCauView: View {
                     HStack(spacing: Space.l) {
                         legend(fill: Palette.accent, text: "Đã làm")
                         legend(fill: Ink.wash, text: "Chưa làm")
-                        HStack(spacing: 5) { Image(systemName: "flag.fill").font(.system(size: 10)).foregroundStyle(Palette.accent); Text("Đánh dấu") }
+                        HStack(spacing: 5) { Ico(.flag, size: 12.5).foregroundStyle(Palette.accent); Text("Đánh dấu") }
                             .font(TypeScale.caption).foregroundStyle(Ink.secondary)
                     }
                 }
@@ -368,8 +367,7 @@ private struct BanDoCauView: View {
                     .overlay(RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
                         .stroke(hien ? Palette.ink : .clear, lineWidth: Stroke.regular))
                 if session.danhDau(c) {
-                    Image(systemName: "flag.fill")
-                        .font(.system(size: 9))
+                    Ico(.flag, size: 11.2)
                         .foregroundStyle(xong ? Palette.onAccent : Palette.accent)
                         .padding(5)
                 }

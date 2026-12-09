@@ -78,7 +78,7 @@ struct KienThucTab: View {
 
         VStack(alignment: .leading, spacing: Space.m) {
             if d.nguon == "sgk" {
-                Label("Phần này lấp từ SGK, chờ thay bằng vở thật.", systemImage: "book.closed")
+                Label { Text("Phần này lấp từ SGK, chờ thay bằng vở thật.") } icon: { Ico(.kienThuc) }
                     .font(.footnote).foregroundStyle(Ink.secondary)
             }
             if co.count > 2 { mucLuc(co) }
@@ -127,7 +127,7 @@ struct KienThucTab: View {
     private func section<C: View>(_ m: Phan, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: Space.s + 2) {
             HStack(spacing: 6) {
-                Image(systemName: m.symbol).font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
+                Ico(sf: m.symbol, size: 15, weight: .semibold).font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
                 Text(m.ten).font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
             }
             .accessibilityElement(children: .combine)
@@ -145,7 +145,7 @@ struct KienThucTab: View {
                         Haptics.select()
                         onJump(m.id)
                     } label: {
-                        Label(m.ten, systemImage: m.symbol)
+                        Label { Text(m.ten) } icon: { Ico(sf: m.symbol) }
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(Palette.ink)
                             .padding(.horizontal, Space.m)
@@ -171,7 +171,7 @@ struct KienThucTab: View {
             onLuyen()
         } label: {
             HStack(spacing: Space.m) {
-                Image(systemName: "stairs").font(.title3).foregroundStyle(Palette.onAccent)
+                Ico(.stairs, size: 22).font(.title3).foregroundStyle(Palette.onAccent)
                     .frame(width: 44, height: 44)
                     .background(Palette.accent, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
@@ -180,7 +180,7 @@ struct KienThucTab: View {
                         .font(.footnote).foregroundStyle(Ink.secondary)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.tertiary)
+                Ico(.chevronRight, size: 15, weight: .semibold).font(.footnote.weight(.semibold)).foregroundStyle(Ink.tertiary)
             }
             .padding(Space.l)
             .surface()
@@ -192,7 +192,7 @@ struct KienThucTab: View {
 
     private var trong: some View {
         ContentUnavailableView {
-            Label("Chưa có kiến thức", systemImage: "book")
+            Label { Text("Chưa có kiến thức") } icon: { Ico(.kienThuc) }
         } description: {
             Text("Dạng này chưa có phần kiến thức. Hỏi bot hoặc luyện thẳng ở tab Luyện.")
         } actions: {
@@ -214,10 +214,10 @@ struct KienThucTab: View {
                 withAnimation(Motion.smooth) { chungOpen.toggle() }
             } label: {
                 HStack {
-                    Image(systemName: "square.grid.2x2").foregroundStyle(Palette.accent)
+                    Ico(.grid2).foregroundStyle(Palette.accent)
                     Text("Kiến thức chung của chương").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                     Spacer()
-                    Image(systemName: "chevron.down")
+                    Ico(.chevronDown, size: 15, weight: .semibold)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Ink.tertiary)
                         .rotationEffect(.degrees(chungOpen ? 180 : 0))
@@ -289,7 +289,7 @@ struct ViDuCard: View {
                 Divider().overlay(Palette.rule)
                 if shown == 0 {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                        Image(systemName: "hand.raised").foregroundStyle(Palette.accent)
+                        Ico(.hand).foregroundStyle(Palette.accent)
                         Text(steps.count > 1
                              ? "Thử tự làm trước, rồi hé lời giải từng bước (\(steps.count) bước)."
                              : "Thử tự làm trước, rồi xem lời giải.")
@@ -337,7 +337,7 @@ struct ViDuCard: View {
                     .buttonStyle(PressScaleStyle())
                 }
             } else {
-                Label("Đã xem hết lời giải", systemImage: "checkmark.circle.fill")
+                Label { Text("Đã xem hết lời giải") } icon: { Ico(.checkCircle) }
                     .font(.footnote).foregroundStyle(Palette.dung)
                 Spacer(minLength: 0)
                 Button("Ẩn lại") {
@@ -392,9 +392,9 @@ struct DangKeBar: View {
             } label: {
                 VStack(alignment: sau ? .trailing : .leading, spacing: 4) {
                     HStack(spacing: 4) {
-                        if !sau { Image(systemName: "chevron.left") }
+                        if !sau { Ico(.chevronLeft) }
                         Text(sau ? "Dạng sau: \(m)" : "Dạng trước: \(m)")
-                        if sau { Image(systemName: "chevron.right") }
+                        if sau { Ico(.chevronRight) }
                     }
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Palette.accent)

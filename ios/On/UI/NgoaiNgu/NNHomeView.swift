@@ -93,7 +93,7 @@ struct NNHomeView: View {
     }
 
     private func statChip(_ text: String, symbol: String) -> some View {
-        Label(text, systemImage: symbol)
+        Label { Text(text) } icon: { Ico(sf: symbol) }
             .font(TypeScale.caption.weight(.semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, Space.m)
@@ -109,8 +109,7 @@ struct NNHomeView: View {
             HStack(spacing: Space.m) {
                 ZStack {
                     Circle().fill(Palette.accent.opacity(0.12))
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.system(size: 20, weight: .semibold))
+                    Ico(.refresh, size: 25, weight: .semibold)
                         .foregroundStyle(Palette.accent)
                 }
                 .frame(width: 46, height: 46)

@@ -41,7 +41,7 @@ struct HangBadge: View {
     var body: some View {
         if let hang {
             HStack(spacing: 3) {
-                if hang == .vang { Image(systemName: "star.fill").font(.system(size: 9, weight: .bold)) }
+                if hang == .vang { Ico(.starFill, size: 11.2, weight: .bold) }
                 Text(hang.ten).font(TypeScale.micro).tracking(0.3)
             }
             .foregroundStyle(fg(hang))
@@ -113,7 +113,7 @@ struct SectionLabel: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            if let symbol { Image(systemName: symbol).font(.system(size: 11, weight: .semibold)) }
+            if let symbol { Ico(sf: symbol, size: 13.8, weight: .semibold) }
             Text(text).font(TypeScale.caption.weight(.semibold))
         }
         .foregroundStyle(Ink.tertiary)
@@ -132,7 +132,7 @@ struct FilterChip: View {
             withAnimation(Motion.snappy) { isOn.toggle() }
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
+                Ico(sf: symbol, size: 15, weight: .semibold)
                 Text(title).font(TypeScale.calloutStrong)
             }
             .foregroundStyle(isOn ? Palette.onAccent : Palette.ink)

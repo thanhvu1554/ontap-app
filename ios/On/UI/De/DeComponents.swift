@@ -85,8 +85,7 @@ struct PhamViChip: View {
 struct VangStar: View {
     var size: CGFloat = 11
     var body: some View {
-        Image(systemName: "star.fill")
-            .font(.system(size: size, weight: .semibold))
+        Ico(.starFill, size: (size) * 1.25, weight: .semibold)
             .foregroundStyle(Palette.vang)
             .accessibilityLabel("Dạng vàng")
     }
@@ -144,7 +143,7 @@ struct InkBar: View {
 struct ErrorLine: View {
     let text: String
     var body: some View {
-        Label(text, systemImage: "exclamationmark.circle")
+        Label { Text(text) } icon: { Ico(.alert) }
             .font(TypeScale.caption)
             .foregroundStyle(Palette.sai)
             .labelStyle(.titleAndIcon)

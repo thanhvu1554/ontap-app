@@ -122,8 +122,7 @@ struct MonBadge: View {
             .fill(sac.gradient)
             .frame(width: size, height: size)
             .overlay {
-                Image(systemName: sac.symbol)
-                    .font(.system(size: size * 0.46, weight: .semibold))
+                Ico(sf: sac.symbol, size: (size * 0.46) * 1.25, weight: .semibold)
                     .foregroundStyle(Palette.onAccent)
             }
             .accessibilityHidden(true)

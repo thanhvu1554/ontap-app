@@ -173,8 +173,7 @@ struct NNLuyenView: View {
                         Haptics.tap()
                         nn.play(lang, c.phat)
                     } label: {
-                        Image(systemName: nn.playing == c.phat ? "speaker.wave.3.fill" : "speaker.wave.2.fill")
-                            .font(.system(size: 34, weight: .semibold))
+                        Ico(sf: nn.playing == c.phat ? "speaker.wave.3.fill" : "speaker.wave.2.fill", size: 42.5, weight: .semibold)
                             .foregroundStyle(Palette.accent)
                             .symbolEffect(.variableColor.iterative, isActive: nn.playing == c.phat)
                             .frame(width: 96, height: 96)
@@ -306,7 +305,7 @@ struct NNLuyenView: View {
         let ok = c.tuCham ? (noiDung ?? false) : chon == c.dap
         return LuyenCard {
             VStack(alignment: .leading, spacing: Space.s) {
-                Label(ok ? "Đúng" : "Chưa đúng", systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill")
+                Label { Text(ok ? "Đúng" : "Chưa đúng") } icon: { Ico(sf: ok ? "checkmark.circle.fill" : "xmark.circle.fill") }
                     .font(TypeScale.headline)
                     .foregroundStyle(ok ? Palette.dung : Palette.sai)
                 NNViDuRow(nn: nn, lang: lang, v: c.hien)
@@ -342,8 +341,7 @@ struct NNLuyenView: View {
                             if NNMatch.khop(heard, c.dap) { traNoi(c, true) }
                         }
                     } label: {
-                        Image(systemName: speech.state == .listening ? "waveform" : "mic.fill")
-                            .font(.system(size: 28, weight: .semibold))
+                        Ico(sf: speech.state == .listening ? "waveform" : "mic.fill", size: 35, weight: .semibold)
                             .foregroundStyle(speech.state == .listening ? Palette.onAccent : Palette.accent)
                             .symbolEffect(.variableColor.iterative, isActive: speech.state == .listening)
                             .contentTransition(.symbolEffect(.replace))

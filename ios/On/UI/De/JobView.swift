@@ -13,7 +13,7 @@ struct JobView: View {
                 JobBody(model: model, run: run)
             } else {
                 VStack(spacing: Space.m) {
-                    Image(systemName: "questionmark.circle").font(.system(size: 34)).foregroundStyle(Ink.tertiary)
+                    Ico(.question, size: 42.5).foregroundStyle(Ink.tertiary)
                         .accessibilityHidden(true)
                     Text("Không còn theo dõi lượt tạo này.").font(TypeScale.callout).foregroundStyle(Ink.secondary)
                     Button("Về Đề của tôi") {
@@ -87,13 +87,11 @@ private struct JobBody: View {
             Circle().fill(color.opacity(0.12))
             switch run.state {
             case .xong:
-                Image(systemName: "checkmark")
-                    .font(.system(size: 34, weight: .semibold))
+                Ico(.check, size: 42.5, weight: .semibold)
                     .foregroundStyle(Palette.dung)
                     .transition(.scale(scale: 0.4).combined(with: .opacity))
             case .loi:
-                Image(systemName: "exclamationmark")
-                    .font(.system(size: 34, weight: .semibold))
+                Ico(.alert, size: 42.5, weight: .semibold)
                     .foregroundStyle(Palette.sai)
                     .transition(.scale(scale: 0.4).combined(with: .opacity))
             default:
@@ -185,7 +183,7 @@ private struct JobBody: View {
             if let id = run.deID {
                 Button {
                     replace(with: .lamBai(id))
-                } label: { Label("Làm bài ngay", systemImage: "play.fill") }
+                } label: { Label { Text("Làm bài ngay") } icon: { Ico(.play) } }
                     .buttonStyle(PrimaryButtonStyle())
                 Button("Xem trong Đề của tôi") { replace(with: .de) }
                     .buttonStyle(QuietButtonStyle())

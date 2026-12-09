@@ -85,7 +85,7 @@ struct DangScreen: View {
                     Haptics.tap()
                     model.askBot(ma: ma, text: "Giải thích dạng \(ma) (\(goi?.tenDang(ma) ?? ma)) thật ngắn, rồi cho mình một câu luyện nhé.")
                 } label: {
-                    Label("Hỏi bot", systemImage: "bubble.left")
+                    Label { Text("Hỏi bot") } icon: { Ico(.chat) }
                         .labelStyle(.titleAndIcon)
                         .font(TypeScale.calloutStrong)
                 }
@@ -225,13 +225,13 @@ struct Tab8020: View {
                     model.open(.tomTat(cd))
                 } label: {
                     HStack(spacing: Space.m) {
-                        Image(systemName: "rectangle.stack").font(.system(size: 18)).foregroundStyle(Palette.accent)
+                        Ico(.stack, size: 22.5).foregroundStyle(Palette.accent)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Tóm tắt cả chương \(cd)").font(TypeScale.calloutStrong).foregroundStyle(Palette.ink)
                             Text("Một câu, cốt lõi, công thức vàng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.tertiary)
+                        Ico(.chevronRight, size: 16.2, weight: .semibold).foregroundStyle(Ink.tertiary)
                     }
                     .padding(Space.l)
                     .surface()
@@ -286,7 +286,7 @@ struct DeThatTab: View {
                             model.askBot(ma: ma, cauID: c.id, text: "Giải câu này giúp mình, từng bước theo cách cô giảng (dạng \(ma)):\n\n\(c.tomTat)")
                         } label: {
                             HStack(spacing: 6) {
-                                Image(systemName: "bubble.left").font(.system(size: 13))
+                                Ico(.chat, size: 16.2)
                                 Text("Nhờ bot giải").font(TypeScale.calloutStrong)
                             }
                             .foregroundStyle(Palette.accent)

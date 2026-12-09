@@ -149,8 +149,7 @@ struct PracticeQuestion: View {
             ZStack {
                 RippleView(trigger: ripple, color: Palette.dung).frame(width: 40, height: 40)
                 Circle().fill(tint.opacity(0.14))
-                Image(systemName: ok ? "checkmark" : (partial ? "minus" : "xmark"))
-                    .font(.system(size: 16, weight: .bold))
+                Ico(sf: ok ? "checkmark" : (partial ? "minus" : "xmark"), size: 20, weight: .bold)
                     .foregroundStyle(tint)
             }
             .frame(width: 40, height: 40)

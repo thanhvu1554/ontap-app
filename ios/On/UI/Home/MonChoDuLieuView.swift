@@ -16,8 +16,7 @@ struct MonChoDuLieuView: View {
         let content = VStack(alignment: .leading, spacing: Space.l) {
             Group {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    Image(systemName: loi ? "wifi.slash" : "tray.and.arrow.down")
-                        .font(.system(size: 22, weight: .semibold))
+                    Ico(sf: loi ? "wifi.slash" : "tray.and.arrow.down", size: 27.5, weight: .semibold)
                         .foregroundStyle(sac.mau)
                         .frame(width: 48, height: 48)
                         .background(sac.mau.opacity(0.13), in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
@@ -47,7 +46,7 @@ struct MonChoDuLieuView: View {
                         Haptics.tap()
                         model.open(.nap)
                     } label: {
-                        Label("Nạp đề/vở", systemImage: "camera.viewfinder").labelStyle(.titleAndIcon)
+                        Label { Text("Nạp đề/vở") } icon: { Ico(.nap) }.labelStyle(.titleAndIcon)
                     }
                     .buttonStyle(PrimaryButtonStyle(compact: true))
                 }
@@ -100,7 +99,7 @@ struct MonChoDuLieuView: View {
                 .frame(width: 26, height: 26)
                 .background(sac.mau, in: Circle())
             VStack(alignment: .leading, spacing: 1) {
-                Label(title, systemImage: symbol)
+                Label { Text(title) } icon: { Ico(sf: symbol) }
                     .labelStyle(.titleOnly)
                     .font(TypeScale.calloutStrong)
                     .foregroundStyle(Palette.ink)

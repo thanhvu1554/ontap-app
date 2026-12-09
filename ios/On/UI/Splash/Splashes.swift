@@ -286,8 +286,7 @@ struct StreakSplash: View {
         let shown = Int((Double(n) * Ease.out(Ease.seg(p, 0.05, 0.6))).rounded())
         let pulse = 1 + 0.05 * sin(p * Double.pi * 6)
         VStack(spacing: 14) {
-            Image(systemName: "flame.fill")
-                .font(.system(size: 76))
+            Ico(.flame, size: 95)
                 .foregroundStyle(Palette.accent)
                 .scaleEffect(pulse * (0.7 + 0.3 * Ease.back(Ease.seg(p, 0, 0.3))))
             Text("\(shown)")
@@ -305,7 +304,7 @@ struct StreakSplash: View {
                         Circle()
                             .fill(on ? Palette.accent : Ink.faint)
                             .frame(width: 30, height: 30)
-                            .overlay { if on { Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.onAccent) } }
+                            .overlay { if on { Ico(.check, size: 16.2, weight: .bold).foregroundStyle(Palette.onAccent) } }
                             .scaleEffect(on ? 0.5 + 0.5 * lit : 1)
                             .opacity(on ? Ease.clamp(lit * 1.2) : 1)
                         Text(Self.days[i])

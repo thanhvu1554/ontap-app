@@ -62,7 +62,7 @@ struct NumericPad: View {
 
     private func action(_ symbolName: String, label: String, _ act: @escaping () -> Void) -> some View {
         key(label, act) {
-            Image(systemName: symbolName).font(.system(size: 18, weight: .regular)).foregroundStyle(Ink.secondary)
+            Ico(sf: symbolName, size: 22.5, weight: .regular).foregroundStyle(Ink.secondary)
         }
     }
 
