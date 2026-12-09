@@ -58,8 +58,8 @@ struct MaTranView: View {
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) { bottomBar }
-        .navigationTitle("Ma trận đề")
-        .deScreen()
+        .navigationTitle("Ma trận đề thật")
+        .deScreen(large: true)
         .task {
             await tai()
             if !applied {
@@ -79,15 +79,10 @@ struct MaTranView: View {
     // MARK: Phần tử
 
     private var intro: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            Text("Dạng nào hay ra?")
-                .font(TypeScale.largeTitle)
-                .foregroundStyle(Palette.ink)
-            Text("Số câu của mỗi dạng trong đề kiểm tra thật, chia theo loại câu. Chạm một chương để xem từng dạng.")
-                .font(TypeScale.callout)
-                .foregroundStyle(Ink.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        Text("Số câu của mỗi dạng trong các đề kiểm tra thật, chia theo loại câu. Dạng nào ra nhiều thì ô đậm hơn. Chạm một chương để xem từng dạng.")
+            .font(TypeScale.callout)
+            .foregroundStyle(Ink.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var grid: some View {
@@ -95,8 +90,6 @@ struct MaTranView: View {
             HStack(spacing: 4) {
                 Text("Chương")
                     .font(TypeScale.micro)
-                    .textCase(.uppercase)
-                    .tracking(0.6)
                     .foregroundStyle(Ink.tertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 ForEach(cot, id: \.self) { l in

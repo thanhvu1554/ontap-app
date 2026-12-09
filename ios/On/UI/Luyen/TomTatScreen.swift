@@ -140,7 +140,7 @@ struct TomTatScreen: View {
                             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.tertiary)
                         }
                         Text(goi.tenDang(d.ma) ?? d.ma)
-                            .font(.system(.title3, design: .serif).weight(.semibold))
+                            .font(.system(.title3, design: .rounded).weight(.semibold))
                             .foregroundStyle(Palette.ink)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)

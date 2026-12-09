@@ -25,7 +25,7 @@ private struct PhotoCredit: Decodable, Identifiable {
     }
 }
 
-/// Cài đặt: máy chủ, model mặc định, giao diện, màn chào, tín dụng ảnh.
+/// Cài đặt: dữ liệu các môn, model mặc định, giao diện, tín dụng ảnh, nâng cao (máy chủ).
 struct SettingsView: View {
     let model: AppModel
     @Bindable private var settings: AppSettings
@@ -48,40 +48,6 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                HStack {
-                    Text("Địa chỉ")
-                    TextField("mytv:8080", text: $settings.host)
-                        .multilineTextAlignment(.trailing)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
-                        .focused($hostFocused)
-                        .submitLabel(.done)
-                        .onSubmit { applyHost() }
-                        .foregroundStyle(Ink.secondary)
-                }
-                HStack(spacing: Space.s) {
-                    Circle().fill(statusColor).frame(width: 8, height: 8).accessibilityHidden(true)
-                    Text(statusText)
-                        .foregroundStyle(Ink.secondary)
-                    Spacer()
-                    Button("Kiểm tra") {
-                        hostFocused = false
-                        applyHost()
-                    }
-                    .frame(minHeight: Size.tap)
-                    .font(TypeScale.calloutStrong)
-                }
-                if let mem = model.health?.memMb {
-                    LabeledContent("RAM máy chủ") { Text("\(mem.free) / \(mem.total) MB trống").monospacedDigit() }
-                }
-                if let c = model.health?.claude {
-                    LabeledContent("Claude") { Text(c.busy ? "Đang bận (hàng đợi \(c.queue))" : "Rảnh") }
-                }
-            } header: { Text("Máy chủ") }
-            .listRowBackground(Palette.card)
-
-            Section {
                 ForEach(MonHoc.allCases) { m in
                     HStack(spacing: Space.m) {
                         MonBadge(sac: SacMon(m), size: 26)
@@ -99,7 +65,7 @@ struct SettingsView: View {
             Section {
                 modelPicker("Chat", options: model.modelOptions?.chat ?? [], selection: $settings.modelChat)
                 modelPicker("Ra đề", options: model.modelOptions?.raDe ?? [], selection: $settings.modelRaDe)
-                modelPicker("Nạp kiến thức", options: model.modelOptions?.nap ?? [], selection: $settings.modelNap)
+                modelPicker("Nạp đề, vở", options: model.modelOptions?.nap ?? [], selection: $settings.modelNap)
             } header: { Text("Model mặc định") } footer: {
                 Text("Danh sách do máy chủ quyết định.")
             }
@@ -136,8 +102,46 @@ struct SettingsView: View {
 
             Section {
                 LabeledContent("Phiên bản") { Text(Self.version).monospacedDigit() }
-                if let v = model.health?.ver { LabeledContent("Máy chủ") { Text(v).monospacedDigit() } }
             } header: { Text("Về Ôn") }
+            .listRowBackground(Palette.card)
+
+            Section {
+                HStack {
+                    Text("Địa chỉ máy chủ")
+                    TextField("mytv:8080", text: $settings.host)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                        .focused($hostFocused)
+                        .submitLabel(.done)
+                        .onSubmit { applyHost() }
+                        .foregroundStyle(Ink.secondary)
+                }
+                HStack(spacing: Space.s) {
+                    Circle().fill(statusColor).frame(width: 8, height: 8).accessibilityHidden(true)
+                    Text(statusText)
+                        .foregroundStyle(Ink.secondary)
+                    Spacer()
+                    Button("Kết nối lại") {
+                        hostFocused = false
+                        applyHost()
+                    }
+                    .frame(minHeight: Size.tap)
+                    .font(TypeScale.calloutStrong)
+                }
+                if let mem = model.health?.memMb {
+                    LabeledContent("Bộ nhớ máy chủ") { Text("còn trống \(mem.free) trong \(mem.total) MB").monospacedDigit() }
+                }
+                if let c = model.health?.claude {
+                    LabeledContent("Trợ lý") {
+                        Text(c.busy ? (c.queue > 0 ? "Đang bận, \(c.queue) lượt đang chờ" : "Đang bận") : "Sẵn sàng")
+                    }
+                }
+                if let v = model.health?.ver { LabeledContent("Phiên bản máy chủ") { Text(v).monospacedDigit() } }
+            } header: { Text("Nâng cao") } footer: {
+                Text("Chỉ cần đổi địa chỉ khi máy chủ chuyển sang chỗ khác.")
+            }
             .listRowBackground(Palette.card)
         }
         .scrollContentBackground(.hidden)
@@ -162,7 +166,7 @@ struct SettingsView: View {
         switch model.trangThai(m) {
         case .coDuLieu:
             let g = model.goiMon[m]
-            return "\(g?.soDang ?? 0) dạng · \(g?.cauThat.count ?? 0) câu thật"
+            return "\(g?.soDang ?? 0) dạng, \(g?.cauThat.count ?? 0) câu đề thật"
         case .trong: return "Chờ dữ liệu"
         case .loi: return "Chưa tải được"
         case .dangTai: return "Đang tải…"

@@ -11,11 +11,11 @@ extension View {
             .surface()
     }
 
-    /// Nền giấy cho màn con.
-    func deScreen() -> some View {
+    /// Nền giấy cho màn con. `large`: tiêu đề lớn của thanh điều hướng (màn danh sách, tạo, nạp).
+    func deScreen(large: Bool = false) -> some View {
         self
             .background(Palette.paper.ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(large ? .large : .inline)
     }
 }
 

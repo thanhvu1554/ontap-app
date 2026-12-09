@@ -40,11 +40,14 @@ struct NNHomeView: View {
         let st = NNLangStyle.of(nn.lang)
         let (thuoc, tong) = nn.soThuoc(nn.lang)
         return ZStack(alignment: .bottomLeading) {
-            LinearGradient(colors: st.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            // Nền phẳng một màu theo ngôn ngữ; chữ đặc trưng (あ, Ä, Aa) nằm góc dưới phải theo bố cục, không lệch toạ độ cứng.
+            Rectangle().fill(st.colors[0])
             Text(st.glyph)
-                .font(.system(size: 190, weight: .bold, design: .serif))
-                .foregroundStyle(.white.opacity(0.13))
-                .offset(x: 170, y: 40)
+                .font(.system(size: 120, weight: .bold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.16))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(.trailing, Space.l)
                 .contentTransition(.opacity)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.m) {
@@ -62,7 +65,7 @@ struct NNHomeView: View {
             .padding(Space.l)
         }
         .frame(height: 230)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.panel, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.l, style: .continuous))
     }
 
     /// Các viên chọn ngôn ngữ: kính trong, viên đang chọn được tô màu, chuyển kiểu "giọt nước".
@@ -79,7 +82,7 @@ struct NNHomeView: View {
                             .font(TypeScale.calloutStrong)
                             .foregroundStyle(.white)
                             .padding(.horizontal, Space.l)
-                            .padding(.vertical, Space.s + 2)
+                            .frame(minHeight: Size.tap)
                     }
                     .buttonStyle(.plain)
                     .glassEffect(on ? .regular.tint(.white.opacity(0.28)).interactive() : .regular.interactive(), in: .capsule)
@@ -113,7 +116,7 @@ struct NNHomeView: View {
                 .frame(width: 46, height: 46)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Ôn hôm nay").font(TypeScale.headline)
-                    Text(den == 0 ? "Chưa có mục đến hạn — học bài mới nhé" : "\(den) mục đến hạn ôn")
+                    Text(den == 0 ? "Chưa có mục đến hạn. Học bài mới ở dưới." : "\(den) mục đến hạn ôn")
                         .font(TypeScale.callout).foregroundStyle(Ink.secondary)
                         .contentTransition(.numericText())
                 }
@@ -124,6 +127,7 @@ struct NNHomeView: View {
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.accent)
+                .controlSize(.large)
                 .disabled(den == 0)
             }
         }
@@ -132,8 +136,8 @@ struct NNHomeView: View {
     // MARK: Danh sách bài
 
     private func danhSach(_ L: NNLang) -> some View {
-        let groups = Dictionary(grouping: L.bai, by: { "\($0.cap) · \($0.nhom)" })
-        let order = L.bai.map { "\($0.cap) · \($0.nhom)" }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        let groups = Dictionary(grouping: L.bai, by: { "\($0.cap), \($0.nhom)" })
+        let order = L.bai.map { "\($0.cap), \($0.nhom)" }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         return VStack(alignment: .leading, spacing: Space.s) {
             ForEach(order, id: \.self) { g in
                 SectionLabel(text: g)
@@ -160,7 +164,7 @@ struct NNBaiRow: View {
         } label: {
             HStack(spacing: Space.m) {
                 Text(String(bai.id.suffix(2)))
-                    .font(.system(size: 22, weight: .semibold, design: .serif).monospacedDigit())
+                    .font(.system(size: 22, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(Palette.accent)
                     .frame(width: 34)
                 VStack(alignment: .leading, spacing: 3) {

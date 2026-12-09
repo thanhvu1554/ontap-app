@@ -126,10 +126,10 @@ struct DangScreen: View {
                     ScopeChip(muc: goi?.phamViDang(ma) ?? "trong_tam")
                 }
                 Text(goi?.tenDang(ma) ?? ma)
-                    .font(.system(.title2, design: .serif))
+                    .font(.system(.title2, design: .rounded))
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(ra > 0 ? "Ra \(ra) lần trong đề thật · \(Self.loaiText(tl))" : "Chưa thấy trong đề thật")
+                Text(ra > 0 ? "Ra \(ra) lần trong đề thật (\(Self.loaiText(tl)))" : "Chưa thấy trong đề thật")
                     .font(.footnote).foregroundStyle(Ink.secondary)
             }
             Spacer(minLength: 0)
@@ -145,7 +145,7 @@ struct DangScreen: View {
             guard let n = tl[k], n > 0 else { return nil }
             return "\(k == "DS" ? "Đ/S" : k) \(n)"
         }
-        return parts.isEmpty ? "chưa phân loại" : parts.joined(separator: " · ")
+        return parts.isEmpty ? "chưa phân loại" : parts.joined(separator: ", ")
     }
 
     // MARK: Thanh tab
@@ -162,7 +162,8 @@ struct DangScreen: View {
                             .foregroundStyle(tab == t ? Palette.ink : Ink.secondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
-                            .frame(maxWidth: .infinity)
+                            // 29,5 + 8 + 2,5 + 4 (padding trên) = vùng chạm 44
+                            .frame(maxWidth: .infinity, minHeight: Size.tap - 14.5)
                         ZStack {
                             Capsule().fill(Color.clear).frame(height: 2.5)
                             if tab == t {
@@ -275,7 +276,7 @@ struct DeThatTab: View {
                             if let m = c.mucDo { QuestionChip(text: m, tone: .muc(m)) }
                             Spacer(minLength: 0)
                             if let src = c.src {
-                                Text(c.trang.map { "\(src) · tr.\($0)" } ?? src)
+                                Text(c.trang.map { "\(src), trang \($0)" } ?? src)
                                     .font(TypeScale.caption).foregroundStyle(Ink.tertiary)
                             }
                         }
@@ -292,6 +293,8 @@ struct DeThatTab: View {
                             .padding(.horizontal, Space.m + 2)
                             .frame(height: 36)
                             .background(Palette.accent.opacity(0.12), in: Capsule())
+                            .frame(minHeight: Size.tap)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(PressScaleStyle())
                     }

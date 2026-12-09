@@ -114,7 +114,7 @@ struct SectionLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             if let symbol { Image(systemName: symbol).font(.system(size: 11, weight: .semibold)) }
-            Text(text).font(TypeScale.micro).textCase(.uppercase).tracking(0.7)
+            Text(text).font(TypeScale.caption.weight(.semibold))
         }
         .foregroundStyle(Ink.tertiary)
     }

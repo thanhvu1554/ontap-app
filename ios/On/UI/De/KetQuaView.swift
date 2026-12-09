@@ -9,6 +9,7 @@ struct KetQuaView: View {
 
     @State private var hienDiem: Double = 0
     @State private var xem: XemCau?
+    @State private var hoiLamLai = false
 
     private struct XemCau: Identifiable { let index: Int; var id: Int { index } }
 
@@ -37,10 +38,10 @@ struct KetQuaView: View {
         }
         .task {
             try? await Task.sleep(for: .milliseconds(model.options.mock ? 250 : 350))
-            withAnimation(.easeOut(duration: 1.1)) { hienDiem = kq.tong }
+            withAnimation(Motion.gentle) { hienDiem = kq.tong }
         }
         .onChange(of: kq.tong) { _, new in
-            withAnimation(.easeOut(duration: 0.6)) { hienDiem = new }
+            withAnimation(Motion.smooth) { hienDiem = new }
         }
     }
 
@@ -49,7 +50,7 @@ struct KetQuaView: View {
     private func scoreCard(_ kq: DeKQ) -> some View {
         VStack(spacing: Space.s) {
             Text("Điểm của bạn")
-                .font(TypeScale.micro).textCase(.uppercase).tracking(0.6)
+                .font(TypeScale.caption.weight(.semibold))
                 .foregroundStyle(Ink.tertiary)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(SoVN.diem(hienDiem))
@@ -59,7 +60,7 @@ struct KetQuaView: View {
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                 Text("/ \(SoVN.diem(kq.toiDa))")
-                    .font(Font.system(.title2, design: .serif).monospacedDigit())
+                    .font(Font.system(.title2, design: .rounded).monospacedDigit())
                     .foregroundStyle(Ink.tertiary)
             }
             Text(nhanXet(kq))
@@ -68,7 +69,7 @@ struct KetQuaView: View {
                 .multilineTextAlignment(.center)
             if let s = session.state {
                 let dung = kq.cau.filter { $0.dung == true }.count
-                Text("Đúng \(dung)/\(kq.cau.count) câu · làm trong \(thoiGianLam(s, de))")
+                Text("Đúng \(dung)/\(kq.cau.count) câu, làm trong \(thoiGianLam(s, de))")
                     .font(TypeScale.caption)
                     .foregroundStyle(Ink.tertiary)
                     .monospacedDigit()
@@ -80,13 +81,11 @@ struct KetQuaView: View {
     }
 
     private func nhanXet(_ kq: DeKQ) -> String {
-        let r = kq.toiDa > 0 ? kq.tong / kq.toiDa : 0
-        switch r {
-        case 0.9...: return "Rất tốt. Giữ phong độ này."
-        case 0.75...: return "Khá chắc. Vá vài dạng nữa là đẹp."
-        case 0.5...: return "Qua nửa rồi. Tập trung vào dạng sai bên dưới."
-        default: return "Còn nhiều chỗ ăn điểm. Bắt đầu từ dạng sai nhiều nhất."
+        if let top = kq.dang.first(where: { $0.soSai > 0 }) {
+            return "Mất nhiều điểm nhất ở dạng \(top.ma). Xem mục Dạng cần ôn bên dưới."
         }
+        return kq.soTLChuaCham > 0 ? "Chưa tính các câu tự luận chưa tự chấm." : "Không có dạng nào bị sai."
+
     }
 
     private func thoiGianLam(_ s: LamBaiState, _ de: De) -> String {
@@ -160,7 +159,7 @@ struct KetQuaView: View {
                         .foregroundStyle(Palette.accent)
                     if model.goi?.laVang(top.ma) == true { VangStar() }
                     Spacer()
-                    Text("sai \(top.soSai)/\(top.soCau) câu · mất \(SoVN.diem(top.mat)) đ")
+                    Text("sai \(top.soSai)/\(top.soCau) câu, mất \(SoVN.diem(top.mat)) điểm")
                         .font(TypeScale.caption.weight(.semibold).monospacedDigit())
                         .foregroundStyle(Palette.sai)
                 }
@@ -168,14 +167,9 @@ struct KetQuaView: View {
                     .font(TypeScale.title)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: Space.s) {
-                    Button {
-                        Haptics.tap()
-                        model.open(.dang(top.ma))
-                    } label: { Label("Luyện dạng này", systemImage: "function").labelStyle(.titleAndIcon).lineLimit(1) }
-                        .buttonStyle(PrimaryButtonStyle(compact: true))
-                    Button { hoiBot(top) } label: { Label("Hỏi bot", systemImage: "bubble.left").labelStyle(.titleAndIcon).lineLimit(1) }
-                        .buttonStyle(QuietButtonStyle(compact: true))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.s) { dangNut(top) }
+                    VStack(alignment: .leading, spacing: Space.s) { dangNut(top) }
                 }
             }
             .deCard()
@@ -196,7 +190,6 @@ struct KetQuaView: View {
                                     Text(model.goi?.tenDang(d.ma) ?? d.ma)
                                         .font(TypeScale.callout)
                                         .foregroundStyle(Palette.ink)
-                                        .lineLimit(2)
                                         .multilineTextAlignment(.leading)
                                 }
                                 Spacer(minLength: Space.s)
@@ -215,6 +208,17 @@ struct KetQuaView: View {
                 .surface()
             }
         }
+    }
+
+    @ViewBuilder
+    private func dangNut(_ top: DangKQ) -> some View {
+        Button {
+            Haptics.tap()
+            model.open(.dang(top.ma))
+        } label: { Label("Luyện dạng này", systemImage: "function").labelStyle(.titleAndIcon) }
+            .buttonStyle(PrimaryButtonStyle(compact: true))
+        Button { hoiBot(top) } label: { Label("Hỏi bot", systemImage: "bubble.left").labelStyle(.titleAndIcon) }
+            .buttonStyle(QuietButtonStyle(compact: true))
     }
 
     private func hoiBot(_ d: DangKQ) {
@@ -325,9 +329,13 @@ struct KetQuaView: View {
         VStack(spacing: Space.s) {
             Button {
                 Haptics.tap()
-                session.lamLai()
+                hoiLamLai = true
             } label: { Label("Làm lại đề này", systemImage: "arrow.counterclockwise") }
                 .buttonStyle(QuietButtonStyle())
+                .confirmationDialog("Làm lại đề này từ đầu? Kết quả và bài làm hiện tại sẽ bị xóa.", isPresented: $hoiLamLai, titleVisibility: .visible) {
+                    Button("Làm lại", role: .destructive) { session.lamLai() }
+                    Button("Giữ kết quả", role: .cancel) {}
+                }
             Button {
                 model.path.removeAll { $0 == .lamBai(de.id) }
                 model.open(.de)

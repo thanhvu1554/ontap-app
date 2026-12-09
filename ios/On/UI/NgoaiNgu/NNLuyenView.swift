@@ -306,7 +306,7 @@ struct NNLuyenView: View {
         let ok = c.tuCham ? (noiDung ?? false) : chon == c.dap
         return LuyenCard {
             VStack(alignment: .leading, spacing: Space.s) {
-                Label(ok ? "Đúng rồi!" : "Chưa đúng", systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill")
+                Label(ok ? "Đúng" : "Chưa đúng", systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .font(TypeScale.headline)
                     .foregroundStyle(ok ? Palette.dung : Palette.sai)
                 NNViDuRow(nn: nn, lang: lang, v: c.hien)
@@ -328,7 +328,7 @@ struct NNLuyenView: View {
                     } label: {
                         Text("Kiểm tra")
                             .font(TypeScale.headline)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Palette.onAccent)
                             .frame(maxWidth: .infinity)
                             .frame(height: 54)
                     }
@@ -344,7 +344,7 @@ struct NNLuyenView: View {
                     } label: {
                         Image(systemName: speech.state == .listening ? "waveform" : "mic.fill")
                             .font(.system(size: 28, weight: .semibold))
-                            .foregroundStyle(speech.state == .listening ? .white : Palette.accent)
+                            .foregroundStyle(speech.state == .listening ? Palette.onAccent : Palette.accent)
                             .symbolEffect(.variableColor.iterative, isActive: speech.state == .listening)
                             .contentTransition(.symbolEffect(.replace))
                             .frame(width: 76, height: 76)
@@ -359,7 +359,7 @@ struct NNLuyenView: View {
                     } label: {
                         Text(i + 1 < cau.count ? "Tiếp" : "Xem kết quả")
                             .font(TypeScale.headline)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Palette.onAccent)
                             .frame(maxWidth: .infinity)
                             .frame(height: 54)
                     }
@@ -436,7 +436,7 @@ struct NNLuyenView: View {
                     .foregroundStyle(Palette.ink)
                     .contentTransition(.numericText())
                     .padding(.top, Space.xxl)
-                Text(dung == cau.count ? "Tuyệt đối! 🎉" : "Mục sai sẽ quay lại trong phần Ôn hôm nay.")
+                Text(dung == cau.count ? "Đúng hết, không có mục nào phải ôn lại." : "Mục sai sẽ quay lại trong phần Ôn hôm nay.")
                     .font(TypeScale.callout).foregroundStyle(Ink.secondary)
                     .multilineTextAlignment(.center)
                 if !sai.isEmpty {

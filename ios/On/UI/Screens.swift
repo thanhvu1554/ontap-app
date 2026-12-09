@@ -69,13 +69,13 @@ extension Route {
     }
 }
 
-/// Màn trống có tiêu đề: dấu hiệu của màn sẽ có ở giai đoạn sau.
+/// Màn trống có tiêu đề: dấu hiệu của màn chưa làm xong.
 struct PlaceholderScreen: View {
     let title: String
     let symbol: String
     let detail: String?
     /// Dòng ghi chú nhỏ dưới cùng (mặc định: màn chưa làm). `nil` để ẩn.
-    var note: String? = "Màn này sẽ có ở giai đoạn 2."
+    var note: String? = "Chưa làm xong phần này."
     /// Có thì hiện nút "Thử lại" (màn lỗi tải).
     var retry: (() -> Void)?
     /// Đặt trong màn khác (không đổi tiêu đề điều hướng, không phủ nền).

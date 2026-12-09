@@ -41,8 +41,8 @@ struct NNBaiView: View {
                     .foregroundStyle(Palette.accent)
                     .padding(.horizontal, Space.s).padding(.vertical, 4)
                     .background(Palette.accent.opacity(0.12), in: Capsule())
-                Text(bai.nhom.uppercased())
-                    .font(TypeScale.micro).tracking(0.6).foregroundStyle(Ink.tertiary)
+                Text(bai.nhom)
+                    .font(TypeScale.caption.weight(.semibold)).foregroundStyle(Ink.tertiary)
             }
             Text(bai.ten)
                 .font(TypeScale.largeTitle)
@@ -92,7 +92,7 @@ struct NNBaiView: View {
                 } label: {
                     Label("Luyện bài này", systemImage: "play.fill")
                         .font(TypeScale.headline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Palette.onAccent)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
                 }

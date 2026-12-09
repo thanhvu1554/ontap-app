@@ -40,7 +40,6 @@ struct HomeView: View {
             .padding(.bottom, 96)
         }
         .scrollIndicators(.hidden)
-        .background(alignment: .top) { backdrop }
         .background(Palette.paper.ignoresSafeArea())
         .overlay(alignment: .bottomTrailing) { askButton }
         .toolbar(.hidden, for: .navigationBar)
@@ -65,16 +64,6 @@ struct HomeView: View {
         let j = i + d
         guard all.indices.contains(j) else { Haptics.fail(); return }
         chon(all[j])
-    }
-
-    /// Quầng màu môn mờ phía trên: cả màn "nhuộm" theo môn mà không lấn chữ.
-    private var backdrop: some View {
-        RadialGradient(colors: [Palette.accent.opacity(0.20), Palette.accent.opacity(0)],
-                       center: .topLeading, startRadius: 10, endRadius: 420)
-            .frame(height: 420)
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 
     // MARK: Thanh trên
@@ -107,11 +96,6 @@ struct HomeView: View {
                 statusDot
             }
             .foregroundStyle(Palette.ink)
-            Text(BuoiTrongNgay(date: Date()).loiChao)
-                .font(TypeScale.eyebrow)
-                .textCase(.uppercase)
-                .tracking(1)
-                .foregroundStyle(Ink.tertiary)
             Text("Hôm nay ôn gì?")
                 .font(TypeScale.greeting)
                 .foregroundStyle(Palette.ink)
@@ -200,8 +184,8 @@ struct MonSwitcher: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                         }
-                        .foregroundStyle(on ? Color.white : (trong ? Ink.tertiary : Palette.ink))
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .foregroundStyle(on ? Palette.onAccent : (trong ? Ink.tertiary : Palette.ink))
+                        .frame(maxWidth: .infinity, minHeight: Size.tap)
                         .overlay(alignment: .topTrailing) {
                             if trong && !on {
                                 Circle().strokeBorder(Ink.tertiary, lineWidth: 1).frame(width: 6, height: 6).padding(6)
@@ -220,13 +204,12 @@ struct MonSwitcher: View {
     }
 }
 
-// MARK: - Thẻ môn (hero)
+// MARK: - Thẻ môn
 
+/// Thẻ môn: tờ lịch bloc đếm ngược (dải đỏ như bút cô chấm) bên trái, tiến độ môn bên phải. Vuốt ngang để đổi môn.
 struct MonHeroCard: View {
     let model: AppModel
     let mon: MonHoc
-
-    @ScaledMetric(relativeTo: .largeTitle) private var soCo: CGFloat = 64
 
     private var sac: SacMon { SacMon(mon) }
 
@@ -236,132 +219,116 @@ struct MonHeroCard: View {
         let all = goi.map { g in g.chuongSapXep.flatMap { g.taxonomy[$0]?.dang.map(\.ma) ?? [] } } ?? []
         let vang = goi.map { g in all.filter { g.laVang($0) } } ?? []
         let td = model.tienDo
-        let tb = td.trungBinh(all)
 
-        VStack(alignment: .leading, spacing: Space.l) {
-            HStack(spacing: Space.s) {
-                Image(systemName: sac.symbol).font(.system(size: 13, weight: .bold))
-                Text("\(mon.ten) · lớp 10")
-                    .font(TypeScale.eyebrow)
-                    .textCase(.uppercase)
-                    .tracking(1)
-                Spacer()
-                if let ky = model.kyThi {
-                    Text("Thi " + ky.formatted(.dateTime.day().month(.defaultDigits).year().locale(Locale(identifier: "vi_VN"))))
-                        .font(TypeScale.caption.weight(.semibold))
-                        .padding(.horizontal, Space.s + 2)
-                        .padding(.vertical, 4)
-                        .glassEffect(.regular.tint(.white.opacity(0.12)), in: .capsule)
+        HStack(alignment: .top, spacing: Space.l) {
+            LichBloc(ngay: model.ngayConLai, ky: model.kyThi)
+            VStack(alignment: .leading, spacing: Space.m) {
+                HStack(spacing: Space.s) {
+                    MonBadge(sac: sac, size: 24)
+                    Text(mon.ten).font(TypeScale.headline).foregroundStyle(Palette.ink)
                 }
-            }
-            .foregroundStyle(.white.opacity(0.92))
-
-            HStack(alignment: .bottom, spacing: Space.l) {
-                VStack(alignment: .leading, spacing: 0) {
-                    if let d = model.ngayConLai {
-                        Text("\(d)")
-                            .font(.system(size: soCo, weight: .bold, design: .serif).monospacedDigit())
-                            .contentTransition(.numericText())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                        Text(d == 0 ? "Hôm nay thi, bình tĩnh nhé" : "ngày nữa thi")
-                            .font(TypeScale.callout.weight(.medium))
-                            .foregroundStyle(.white.opacity(0.85))
-                    } else {
-                        Text("Ôn thi").font(.system(size: soCo * 0.7, weight: .bold, design: .serif))
-                    }
-                }
-                Spacer(minLength: 0)
                 if co {
-                    HeroRing(progress: tb)
+                    TienDoDong(nhan: "Dạng đã thạo", so: td.soThanhThao(all), tong: all.count, mau: Palette.accent)
+                    TienDoDong(nhan: "Dạng vàng 80/20", so: td.soThanhThao(vang), tong: vang.count, mau: Palette.vang)
+                    Text("\(goi?.cauThat.count ?? 0) câu đề thật để luyện")
+                        .font(TypeScale.caption)
+                        .foregroundStyle(Ink.secondary)
+                } else {
+                    Label(model.trangThai(mon) == .loi ? "Chưa tải được dữ liệu" : "Chưa có đề, vở \(mon.tenNgan)",
+                          systemImage: model.trangThai(mon) == .loi ? "wifi.slash" : "tray.and.arrow.down")
+                        .font(TypeScale.callout)
+                        .foregroundStyle(Ink.secondary)
                 }
             }
-            .foregroundStyle(.white)
-
-            if co {
-                HStack(spacing: Space.m) {
-                    heroStat("\(td.soThanhThao(all))/\(all.count)", "dạng thạo")
-                    divider
-                    heroStat("\(td.soThanhThao(vang))/\(vang.count)", "dạng vàng ★")
-                    divider
-                    heroStat("\(goi?.cauThat.count ?? 0)", "câu đề thật")
-                }
-            } else {
-                Label(model.trangThai(mon) == .loi ? "Chưa tải được dữ liệu" : "Đang chờ đề/vở \(mon.tenNgan)",
-                      systemImage: model.trangThai(mon) == .loi ? "wifi.slash" : "tray.and.arrow.down")
-                    .labelStyle(.titleAndIcon)
-                    .font(TypeScale.calloutStrong)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, Space.m)
-                    .frame(minHeight: 34)
-                    .glassEffect(.regular.tint(.white.opacity(0.10)), in: .capsule)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(Space.xl)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack(alignment: .bottomTrailing) {
-                sac.gradient
-                MonWatermark(sac: sac, size: 170, opacity: 0.13)
-                    .offset(x: 18, y: 46)
-                    .id(sac)
-                    .transition(AnyTransition.scale(scale: 0.8).combined(with: .opacity))
-                // Ánh sáng chéo nhẹ để thẻ có chiều sâu.
-                LinearGradient(colors: [.white.opacity(0.16), .clear], startPoint: .topLeading, endPoint: .center)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: Radius.hero, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.hero, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: Stroke.hairline))
-        .shadow(color: sac.dam.opacity(0.35), radius: 22, x: 0, y: 12)
+        .padding(Space.l)
+        .surface(radius: Radius.l)
         .accessibilityElement(children: .combine)
-    }
-
-    private var divider: some View {
-        Rectangle().fill(.white.opacity(0.25)).frame(width: Stroke.hairline, height: 28)
-    }
-
-    private func heroStat(_ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(value)
-                .font(TypeScale.headline.monospacedDigit())
-                .contentTransition(.numericText())
-            Text(label)
-                .font(TypeScale.caption)
-                .foregroundStyle(.white.opacity(0.78))
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-        }
-        .foregroundStyle(.white)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Vòng tiến độ trắng trên nền màu môn.
-struct HeroRing: View {
-    let progress: Double
-    @ScaledMetric(relativeTo: .title) private var size: CGFloat = 76
+/// Tờ lịch bloc: dải đỏ ghi ngày thi, số ngày còn lại to ở giữa, hai lỗ gáy, một tờ lót bên dưới.
+struct LichBloc: View {
+    let ngay: Int?
+    let ky: Date?
+    @ScaledMetric(relativeTo: .largeTitle) private var so: CGFloat = 50
+    @ScaledMetric(relativeTo: .largeTitle) private var rong: CGFloat = 96
 
     var body: some View {
-        let p = min(1, max(0, progress))
-        ZStack {
-            Circle().stroke(.white.opacity(0.22), lineWidth: 7)
-            Circle()
-                .trim(from: 0, to: max(p, 0.001))
-                .stroke(.white, style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            VStack(spacing: -2) {
-                Text("\(Int((p * 100).rounded()))")
-                    .font(.system(size: size * 0.3, weight: .bold, design: .serif).monospacedDigit())
-                    .contentTransition(.numericText())
-                Text("% thạo").font(.system(size: size * 0.13, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.8))
-            }
-            .foregroundStyle(.white)
+        let shape = RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
+        VStack(spacing: 0) {
+            Text(ky.map { "Thi " + $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(Locale(identifier: "vi_VN"))) } ?? "Ngày thi")
+                .font(TypeScale.caption.weight(.bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 15)
+                .padding(.bottom, 5)
+                .background(Palette.sai)
+                .overlay(alignment: .top) {
+                    HStack(spacing: rong * 0.36) { lo; lo }.padding(.top, 3)
+                }
+            Text(ngay.map { "\(max(0, $0))" } ?? "–")
+                .font(.system(size: so, weight: .heavy, design: .rounded).monospacedDigit())
+                .foregroundStyle(Palette.ink)
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.top, Space.s)
+            Text(ngay == 0 ? "hôm nay thi" : "ngày nữa")
+                .font(TypeScale.caption)
+                .foregroundStyle(Ink.secondary)
+                .padding(.bottom, Space.m)
         }
-        .frame(width: size, height: size)
-        .animation(Motion.smooth, value: p)
+        .frame(width: rong)
+        .background(Palette.card)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Palette.rule, lineWidth: Stroke.hairline))
+        .background(alignment: .bottom) {
+            shape.fill(Palette.card)
+                .overlay(shape.strokeBorder(Palette.rule, lineWidth: Stroke.hairline))
+                .padding(.horizontal, 5)
+                .offset(y: 4)
+        }
+        .padding(.bottom, 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Thành thạo trung bình \(Int((p * 100).rounded())) phần trăm")
+        .accessibilityLabel(ngay.map { "Còn \($0) ngày nữa thi" } ?? "Chưa có ngày thi")
+    }
+
+    private var lo: some View {
+        Capsule().fill(Palette.paper).frame(width: 6, height: 9)
+    }
+}
+
+/// Một dòng tiến độ: nhãn, số x/y, thanh mảnh.
+private struct TienDoDong: View {
+    let nhan: String
+    let so: Int
+    let tong: Int
+    let mau: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(nhan).font(TypeScale.caption).foregroundStyle(Ink.secondary)
+                Spacer(minLength: Space.s)
+                Text("\(so)/\(tong)")
+                    .font(TypeScale.number)
+                    .foregroundStyle(Palette.ink)
+                    .contentTransition(.numericText())
+            }
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Ink.faint)
+                    Capsule().fill(mau)
+                        .frame(width: tong > 0 && so > 0 ? max(6, g.size.width * CGFloat(so) / CGFloat(tong)) : 0)
+                }
+            }
+            .frame(height: 6)
+        }
+        .animation(Motion.smooth, value: so)
     }
 }
 
@@ -379,11 +346,6 @@ struct HomNayCard: View {
                 Text("Hôm nay nên ôn").font(TypeScale.section).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text("80/20 × phạm vi × dạng yếu")
-                    .font(TypeScale.caption)
-                    .foregroundStyle(Ink.tertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
             }
             if ds.isEmpty {
                 Button {
@@ -429,7 +391,7 @@ private struct HomNayRow: View {
         } label: {
             HStack(alignment: .top, spacing: Space.m) {
                 Text("\(thuTu)")
-                    .font(.system(.title2, design: .serif, weight: .bold))
+                    .font(.system(.title2, design: .rounded, weight: .bold))
                     .foregroundStyle(Palette.accent)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 5) {
@@ -470,58 +432,48 @@ private struct HomNayRow: View {
         if n > 0 { p.append("ra \(n) lần trong đề thật") }
         let st = model.tienDo.thongKe(ma)
         p.append(st.lan == 0 ? "chưa luyện" : "\(Int((st.tiLeDung * 100).rounded()))% đúng gần đây")
-        return p.joined(separator: " · ")
+        return p.joined(separator: ", ")
     }
 }
 
 // MARK: - Lối vào
 
+/// Các lối vào của môn: một danh sách gọn (kiểu Cài đặt iOS), không phải lưới thẻ giống nhau.
 struct LoiVaoGrid: View {
     let model: AppModel
     let goi: GoiDuLieu
 
     var body: some View {
         let all = goi.chuongSapXep.flatMap { goi.taxonomy[$0]?.dang.map(\.ma) ?? [] }
-        let cols = [GridItem(.flexible(), spacing: Space.m), GridItem(.flexible(), spacing: Space.m)]
         VStack(alignment: .leading, spacing: Space.m) {
             Text("Học \(model.mon.tenNgan)").font(TypeScale.section).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: cols, spacing: Space.m) {
-                LoiVaoTile(symbol: "book.closed", title: "Kiến thức",
-                           detail: "\(goi.taxonomy.count) chương · \(goi.soDang) dạng") { model.open(.mucLuc) }
-                LoiVaoTile(symbol: "scope", title: "Luyện dạng",
-                           detail: "Thạo \(model.tienDo.soThanhThao(all))/\(all.count)") { model.open(.luyen) }
-                LoiVaoTile(symbol: "doc.text", title: "Đề",
-                           detail: goi.de.isEmpty ? "Tạo đề chuẩn" : "\(goi.de.count) đề sẵn") { model.open(.de) }
-                LoiVaoTile(symbol: "square.grid.3x3", title: "Ma trận",
-                           detail: "\(goi.cauThat.count) câu đề thật") { model.open(.matran) }
+            VStack(spacing: 0) {
+                LoiVaoRow(symbol: "book.closed", title: "Kiến thức",
+                          detail: "\(goi.taxonomy.count) chương, \(goi.soDang) dạng") { model.open(.mucLuc) }
+                vach
+                LoiVaoRow(symbol: "scope", title: "Luyện từng dạng",
+                          detail: "Đã thạo \(model.tienDo.soThanhThao(all))/\(all.count) dạng") { model.open(.luyen) }
+                vach
+                LoiVaoRow(symbol: "doc.text", title: "Làm đề",
+                          detail: goi.de.isEmpty ? "Chưa có đề, vào để tạo đề chuẩn" : "\(goi.de.count) đề có sẵn") { model.open(.de) }
+                vach
+                LoiVaoRow(symbol: "square.grid.3x3", title: "Ma trận đề thật",
+                          detail: "\(goi.cauThat.count) câu, xếp theo dạng") { model.open(.matran) }
+                vach
+                LoiVaoRow(symbol: "camera.viewfinder", title: "Nạp đề hoặc vở mới",
+                          detail: "Chụp ảnh, bot chép lại và gắn dạng") { model.open(.nap) }
             }
-            Button {
-                Haptics.tap()
-                model.open(.nap)
-            } label: {
-                HStack(spacing: Space.m) {
-                    Image(systemName: "camera.viewfinder")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Palette.accent)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Nạp đề/vở mới").font(TypeScale.headline).foregroundStyle(Palette.ink)
-                        Text("Chụp ảnh, bot chép và gắn dạng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.tertiary)
-                }
-                .padding(.horizontal, Space.l)
-                .frame(minHeight: 60)
-                .background(Palette.accentWash, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            }
-            .buttonStyle(PressScaleStyle(scale: 0.985))
+            .surface()
         }
+    }
+
+    private var vach: some View {
+        Rectangle().fill(Palette.rule).frame(height: Stroke.hairline).padding(.leading, 56)
     }
 }
 
-struct LoiVaoTile: View {
+struct LoiVaoRow: View {
     let symbol: String
     let title: String
     let detail: String
@@ -532,29 +484,27 @@ struct LoiVaoTile: View {
             Haptics.tap()
             action()
         } label: {
-            VStack(alignment: .leading, spacing: Space.m) {
+            HStack(spacing: Space.m) {
                 Image(systemName: symbol)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(Palette.accent)
-                    .frame(width: 40, height: 40)
-                    .background(Palette.accentWash, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(TypeScale.headline)
-                        .foregroundStyle(Palette.ink)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(TypeScale.body.weight(.semibold)).foregroundStyle(Palette.ink)
                     Text(detail)
                         .font(TypeScale.caption)
                         .foregroundStyle(Ink.secondary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                 }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.tertiary)
             }
-            .padding(Space.l)
-            .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
-            .surface()
-            .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .padding(.horizontal, Space.l)
+            .frame(minHeight: 62)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(PressScaleStyle(scale: 0.97))
+        .buttonStyle(RowPressStyle())
         .accessibilityElement(children: .combine)
     }
 }
@@ -570,22 +520,20 @@ struct NgoaiNguCard: View {
             action()
         } label: {
             HStack(spacing: Space.m) {
-                MonBadge(sac: .ngoaiNgu, size: 44)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Ngoại ngữ").font(TypeScale.headline).foregroundStyle(Palette.ink)
-                    Text("Nhật · Đức · Anh, nghe và nói mỗi ngày")
+                MonBadge(sac: .ngoaiNgu, size: 36)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Ngoại ngữ").font(TypeScale.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                    Text("Nhật, Đức, phát âm tiếng Anh. Ngoài chương trình thi.")
                         .font(TypeScale.caption)
                         .foregroundStyle(Ink.secondary)
                         .lineLimit(2)
+                        .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Text(SacMon.ngoaiNgu.kyTu)
-                    .font(.system(size: 34, weight: .bold, design: .serif))
-                    .foregroundStyle(SacMon.ngoaiNgu.mau.opacity(0.35))
-                    .accessibilityHidden(true)
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.tertiary)
             }
-            .padding(Space.l)
+            .padding(.horizontal, Space.l)
+            .frame(minHeight: 66)
             .surface()
             .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
@@ -603,7 +551,7 @@ struct HomeSkeleton: View {
             Text("Hôm nay nên ôn").font(TypeScale.section)
             VStack(alignment: .leading, spacing: Space.m) {
                 ForEach(0..<3, id: \.self) { _ in
-                    Text("C0.0 · Tên dạng đang tải về máy").font(TypeScale.body)
+                    Text("C0.0 Tên dạng đang tải về máy").font(TypeScale.body)
                 }
             }
             .padding(Space.l)

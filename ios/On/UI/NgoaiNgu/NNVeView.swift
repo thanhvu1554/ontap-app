@@ -81,7 +81,7 @@ struct NNVeView: View {
                 .frame(maxWidth: 420)
 
             if let d = diem {
-                Label(d >= NNNet.nguong ? "Đẹp! Trùng \(Int(d * 100))% nét mẫu" : "Mới trùng \(Int(d * 100))% — viết lại cho khớp nét nhé",
+                Label(d >= NNNet.nguong ? "Trùng \(Int(d * 100))% nét mẫu" : "Mới trùng \(Int(d * 100))% — viết lại cho khớp nét nhé",
                       systemImage: d >= NNNet.nguong ? "checkmark.circle.fill" : "arrow.counterclockwise.circle.fill")
                     .font(TypeScale.headline)
                     .foregroundStyle(d >= NNNet.nguong ? Palette.dung : Palette.sai)
@@ -136,14 +136,14 @@ struct NNVeView: View {
                 if let d = diem, d >= NNNet.nguong {
                     Button { tiep(u) } label: {
                         Text(hienMau ? "Viết không nhìn" : (i + 1 < muc.count ? "Chữ tiếp" : "Xong"))
-                            .font(TypeScale.headline).foregroundStyle(.white)
+                            .font(TypeScale.headline).foregroundStyle(Palette.onAccent)
                             .frame(maxWidth: .infinity).frame(height: 50)
                     }
                     .buttonStyle(.plain)
                     .glassEffect(.regular.tint(Palette.dung).interactive(), in: .capsule)
                 } else {
                     Button { cham(u) } label: {
-                        Text("Chấm").font(TypeScale.headline).foregroundStyle(.white)
+                        Text("Chấm").font(TypeScale.headline).foregroundStyle(Palette.onAccent)
                             .frame(maxWidth: .infinity).frame(height: 50)
                     }
                     .buttonStyle(.plain)

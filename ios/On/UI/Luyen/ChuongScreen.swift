@@ -111,7 +111,7 @@ extension ChuongScreen {
             HStack(spacing: Space.m) {
                 Image(systemName: "scope").font(.title3).foregroundStyle(Palette.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Nên ôn tiếp · \(ma)").font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                    Text("Nên ôn tiếp: \(ma)").font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
                     Text(goi.tenDang(ma) ?? ma).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
                 }

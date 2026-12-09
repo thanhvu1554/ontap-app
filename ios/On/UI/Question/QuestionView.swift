@@ -217,9 +217,9 @@ struct QuestionView: View {
         ZStack {
             Circle().fill(right ? Palette.dung : (wrong ? Palette.sai : (chosen ? Palette.accent : Ink.wash)))
             if right {
-                Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.onAccent)
             } else if wrong {
-                Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.onAccent)
             } else {
                 Text(letter)
                     .font(.system(size: 14, weight: .semibold))
@@ -382,7 +382,7 @@ struct SolutionView: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(spacing: Space.xs + 2) {
                     Image(systemName: "lightbulb").font(.system(size: 13, weight: .semibold))
-                    Text(title).font(TypeScale.micro).textCase(.uppercase).tracking(0.6)
+                    Text(title).font(TypeScale.caption.weight(.semibold))
                 }
                 .foregroundStyle(Palette.accent)
                 MathView(giai, style: .solution)

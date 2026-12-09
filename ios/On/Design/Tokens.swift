@@ -65,27 +65,28 @@ extension Color {
     }
 }
 
-/// Màu của app: nền giấy ấm (tối: than ấm, không đen tuyền); màu nhấn **đổi theo môn đang học** (xem `SacMon`).
+/// Màu của app: giấy vở trắng hơi xanh (tối: mực xanh đen), bút đỏ cô chấm cho sai, dạ quang vàng cho 80/20;
+/// màu nhấn **đổi theo môn đang học** (xem `SacMon`).
 /// `accent` là thuộc tính tính toán đọc `ThemeState.shared` (@Observable) nên mọi view dùng nó tự vẽ lại khi đổi môn.
 enum Palette {
-    static let paper = Color.adaptive(light: 0xF4F1EA, dark: 0x141311)
+    static let paper = Color.adaptive(light: 0xF3F4F8, dark: 0x111218)
     /// Nền phụ (vùng nhóm, thanh chọn môn) đậm hơn giấy một chút.
-    static let paperDeep = Color.adaptive(light: 0xEBE6DB, dark: 0x1B1A17)
-    static let card = Color.adaptive(light: 0xFFFFFF, dark: 0x1F1E1B)
-    static let rule = Color.adaptive(light: 0xE3DDD0, dark: 0x34322D)
-    static let ink = Color.adaptive(light: 0x1B1A17, dark: 0xEEEBE3)
+    static let paperDeep = Color.adaptive(light: 0xE8EAF0, dark: 0x191A22)
+    static let card = Color.adaptive(light: 0xFFFFFF, dark: 0x1A1C25)
+    static let rule = Color.adaptive(light: 0xDDE0E9, dark: 0x2C2F3C)
+    static let ink = Color.adaptive(light: 0x181B26, dark: 0xE9EAF1)
     static var accent: Color { ThemeState.shared.sac.mau }
     /// Sắc đậm của màu nhấn: cuối dải gradient, chữ nhấn trên nền nhạt.
     static var accentDeep: Color { ThemeState.shared.sac.dam }
     /// Nền nhạt pha màu nhấn (chip, ô chọn).
     static var accentWash: Color { ThemeState.shared.sac.mau.opacity(0.13) }
-    static let onAccent = Color.adaptive(light: 0xFFFFFF, dark: 0x141311)
-    static let dung = Color.adaptive(light: 0x3F8A55, dark: 0x6CC487)
-    static let sai = Color.adaptive(light: 0xC23B33, dark: 0xF0766C)
+    static let onAccent = Color.adaptive(light: 0xFFFFFF, dark: 0x111218)
+    static let dung = Color.adaptive(light: 0x17804D, dark: 0x5DD39A)
+    static let sai = Color.adaptive(light: 0xD02A2A, dark: 0xFF7070)
     /// Vàng 80/20 (sao dạng vàng) không đổi theo môn để luôn nhận ra.
     static let vang = Color.adaptive(light: 0xC98A12, dark: 0xF2BE4A)
     /// Bong bóng tin của học sinh.
-    static let bubble = Color.adaptive(light: 0xEAE5D8, dark: 0x2C2A26)
+    static let bubble = Color.adaptive(light: 0xE7E9F1, dark: 0x252734)
     static let dim = Color.black.opacity(0.28)
 
     /// Bốn sắc độ của màu nhấn cho NB/TH/VD/VDC.
@@ -109,13 +110,13 @@ enum Ink {
     static let wash = Palette.ink.opacity(0.06)
 }
 
-/// Thang chữ: serif (New York) là giọng của bot và tiêu đề lớn; SF cho giao diện; số dùng monospacedDigit.
+/// Thang chữ: SF Rounded đậm cho tiêu đề và số (thân thiện, đọc nhanh trên điện thoại); SF thường cho nội dung; số dùng monospacedDigit.
 /// Dùng text style của hệ thống để chữ co giãn theo Dynamic Type (cỡ mặc định giữ gần như cũ);
 /// riêng `display` (số điểm khổng lồ) cố định vì đã có `minimumScaleFactor`.
 enum TypeScale {
-    static let greeting = Font.system(.largeTitle, design: .serif, weight: .regular)
-    static let largeTitle = Font.system(.title, design: .serif, weight: .regular)
-    static let title = Font.system(.title2, design: .serif, weight: .semibold)
+    static let greeting = Font.system(.largeTitle, design: .rounded, weight: .bold)
+    static let largeTitle = Font.system(.title, design: .rounded, weight: .bold)
+    static let title = Font.system(.title2, design: .rounded, weight: .bold)
     static let headline = Font.system(.headline)
     static let body = Font.system(.body)
     static let callout = Font.system(.subheadline)
@@ -123,15 +124,15 @@ enum TypeScale {
     static let caption = Font.system(.footnote)
     static let micro = Font.system(.caption2, weight: .semibold)
     static let number = Font.system(.subheadline, weight: .medium).monospacedDigit()
-    /// Mã dạng (C5.3…): chữ đơn cách.
-    static let mono = Font.system(.caption, design: .monospaced, weight: .semibold)
-    static let display = Font.system(size: 96, weight: .semibold, design: .serif).monospacedDigit()
-    /// Tiêu đề mục trong màn (serif, nhỏ hơn `title`).
-    static let section = Font.system(.title3, design: .serif, weight: .semibold)
-    /// Nhãn nhỏ viết hoa trên tiêu đề (eyebrow).
-    static let eyebrow = Font.system(.caption, weight: .bold)
-    /// Số lớn trong thẻ (đếm ngược, phần trăm): serif, co giãn theo Dynamic Type từ cỡ largeTitle.
-    static let bigNumber = Font.system(.largeTitle, design: .serif, weight: .bold).monospacedDigit()
+    /// Mã dạng (C5.3…): chữ tròn đậm, số thẳng cột.
+    static let mono = Font.system(.caption, design: .rounded, weight: .bold).monospacedDigit()
+    static let display = Font.system(size: 96, weight: .bold, design: .rounded).monospacedDigit()
+    /// Tiêu đề mục trong màn (nhỏ hơn `title`).
+    static let section = Font.system(.title3, design: .rounded, weight: .bold)
+    /// Nhãn nhỏ phía trên tiêu đề (viết thường, không giãn chữ).
+    static let eyebrow = Font.system(.footnote, weight: .semibold)
+    /// Số lớn trong thẻ (đếm ngược, phần trăm): co giãn theo Dynamic Type từ cỡ largeTitle.
+    static let bigNumber = Font.system(.largeTitle, design: .rounded, weight: .heavy).monospacedDigit()
 }
 
 /// Từ vựng chuyển động: mọi animation là một trong các spring này; tôn trọng Reduce Motion.

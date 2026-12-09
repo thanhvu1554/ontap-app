@@ -71,7 +71,7 @@ struct CountdownSplash: View {
                     .font(TypeScale.title)
                     .opacity(Ease.seg(p, 0.6, 0.8))
                     .offset(y: (1 - Ease.out(Ease.seg(p, 0.6, 0.85))) * 8)
-                Text("Hôm nay ôn \(data.chuong) nhé")
+                Text("Hôm nay ôn \(data.chuong)")
                     .font(TypeScale.callout)
                     .foregroundStyle(Ink.secondary)
                     .opacity(Ease.seg(p, 0.75, 0.95))
@@ -93,7 +93,7 @@ struct FlapTile: View {
         ZStack {
             RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink)
             Text("\(value)")
-                .font(.system(size: 76, weight: .semibold, design: .serif).monospacedDigit())
+                .font(.system(size: 76, weight: .semibold, design: .rounded).monospacedDigit())
                 .foregroundStyle(Palette.paper)
                 .scaleEffect(y: max(0.04, squash))
             Rectangle().fill(Palette.paper.opacity(0.35)).frame(height: 1.5)
@@ -196,7 +196,7 @@ struct VectorSplash: View {
                     }
                 }
                 Text("Ôn")
-                    .font(.system(size: side * 0.7, weight: .semibold, design: .serif))
+                    .font(.system(size: side * 0.7, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.accent)
                     .opacity(hold)
                     .scaleEffect(0.94 + 0.06 * hold)
@@ -378,7 +378,7 @@ struct NumberLineSplash: View {
                 Text("−1 ≤ x ≤ 3")
                     .font(TypeScale.largeTitle.monospacedDigit())
                     .opacity(Ease.seg(p, 0.66, 0.86))
-                Text("Hôm nay ôn \(data.chuong) nhé")
+                Text("Hôm nay ôn \(data.chuong)")
                     .font(TypeScale.callout)
                     .foregroundStyle(Ink.secondary)
                     .opacity(Ease.seg(p, 0.78, 0.98))

@@ -12,16 +12,11 @@ struct MucLucView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.l) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("Mục lục kiến thức thi")
-                        .font(TypeScale.largeTitle)
-                        .foregroundStyle(Palette.ink)
-                    if doc != nil {
-                        Text("Số bên phải mỗi dạng là số lần ra trong đề thật. ★ là dạng vàng 80/20, nên ôn trước. Chạm một dạng để mở.")
-                            .font(TypeScale.caption)
-                            .foregroundStyle(Ink.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                if doc != nil {
+                    Text("Số bên phải mỗi dạng là số lần ra trong đề thật. ★ là dạng vàng 80/20, nên ôn trước. Chạm một dạng để mở.")
+                        .font(TypeScale.caption)
+                        .foregroundStyle(Ink.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let d = doc {
                     HStack(spacing: Space.s) {
@@ -51,15 +46,15 @@ struct MucLucView: View {
         }
         .scrollIndicators(.hidden)
         .refreshable { await kit.loadMucLuc(model: model) }
-        .navigationTitle("Mục lục thi")
-        .deScreen()
+        .navigationTitle("Mục lục kiến thức")
+        .deScreen(large: true)
         .task { await kit.loadMucLuc(model: model) }
     }
 
     private func stat(_ n: String, _ label: String, accent: Bool = false) -> some View {
         VStack(spacing: 2) {
             Text(n)
-                .font(Font.system(.title, design: .serif, weight: .semibold).monospacedDigit())
+                .font(Font.system(.title, design: .rounded, weight: .semibold).monospacedDigit())
                 .foregroundStyle(accent ? Palette.accent : Palette.ink)
             Text(label).font(TypeScale.caption).foregroundStyle(Ink.secondary)
         }
@@ -73,7 +68,7 @@ struct MucLucView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                     Text(c.cd).font(TypeScale.headline).foregroundStyle(Palette.accent)
-                    Text(c.ten).font(TypeScale.headline).foregroundStyle(Palette.ink).lineLimit(2)
+                    Text(c.ten).font(TypeScale.headline).foregroundStyle(Palette.ink)
                 }
                 HStack(spacing: Space.s) {
                     Text(c.phamVi)

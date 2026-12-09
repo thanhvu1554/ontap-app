@@ -88,8 +88,8 @@ struct LuyenTab: View {
                     Image(systemName: "checkmark").font(.system(size: 24, weight: .bold)).foregroundStyle(Palette.dung)
                 }
                 .frame(width: 64, height: 64)
-                Text("Xong bộ câu!").font(TypeScale.title)
-                Text("Đúng \(dung)/\(items.count) câu")
+                Text("Đã xong \(items.count) câu").font(TypeScale.title)
+                Text("Đúng \(dung) câu")
                     .font(.system(size: 17, weight: .medium).monospacedDigit())
                     .foregroundStyle(Ink.secondary)
                     .contentTransition(.numericText())
@@ -125,7 +125,7 @@ struct LuyenTab: View {
         VStack(alignment: .leading, spacing: Space.s) {
             if let job, job.running {
                 HStack {
-                    Text(job.buoc).font(TypeScale.callout).foregroundStyle(Ink.secondary).lineLimit(1)
+                    Text(job.buoc).font(TypeScale.callout).foregroundStyle(Ink.secondary)
                     Spacer(minLength: Space.s)
                     Text("\(Int(job.phanTram * 100))%")
                         .font(.system(size: 13, weight: .medium).monospacedDigit())

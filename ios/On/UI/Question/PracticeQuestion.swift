@@ -144,7 +144,7 @@ struct PracticeQuestion: View {
         let ok = o.dung == true
         let partial = !ok && o.tiLe > 0
         let tint: Color = ok ? Palette.dung : (partial ? Palette.accent : Palette.sai)
-        let title = ok ? "Chính xác!" : (partial ? "Đúng một phần" : "Chưa đúng")
+        let title = ok ? "Đúng" : (partial ? "Đúng một phần" : "Chưa đúng")
         return HStack(spacing: Space.m) {
             ZStack {
                 RippleView(trigger: ripple, color: Palette.dung).frame(width: 40, height: 40)

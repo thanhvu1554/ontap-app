@@ -134,64 +134,38 @@ struct ChuongCardView: View {
             Haptics.tap()
             model.open(.chuong(cd))
         } label: {
-            VStack(spacing: 0) {
-                banner(muc: muc)
-                HStack(spacing: Space.m) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(taxo?.ten ?? cd)
-                            .font(.system(size: 19, weight: .semibold, design: .serif))
-                            .foregroundStyle(Palette.ink)
-                            .multilineTextAlignment(.leading)
-                            .lineLimit(2)
-                        HStack(spacing: Space.s) {
-                            Text("\(maDang.count) dạng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
-                            if vang > 0 {
-                                HStack(spacing: 3) {
-                                    Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(Palette.vang)
-                                    Text("\(vang) vàng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
-                                }
+            HStack(alignment: .top, spacing: Space.m) {
+                // Mã chương to, màu môn: thay dải gradient cũ, vẫn liếc là thấy chương nào.
+                Text(cd)
+                    .font(TypeScale.section.monospacedDigit())
+                    .foregroundStyle(Palette.accent)
+                    .frame(minWidth: 44, alignment: .leading)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(taxo?.ten ?? cd)
+                        .font(TypeScale.headline)
+                        .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: Space.s) {
+                        ScopeChip(muc: muc)
+                        Text("\(maDang.count) dạng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
+                        if vang > 0 {
+                            HStack(spacing: 3) {
+                                Image(systemName: "star.fill").imageScale(.small).foregroundStyle(Palette.vang)
+                                Text("\(vang) vàng").font(TypeScale.caption).foregroundStyle(Ink.secondary)
                             }
                         }
                     }
-                    Spacer(minLength: Space.s)
-                    ProgressRing(progress: tb, size: 46)
                 }
-                .padding(.horizontal, Space.l)
-                .padding(.vertical, Space.m + 2)
+                Spacer(minLength: Space.s)
+                ProgressRing(progress: tb, size: 42)
             }
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+            .padding(Space.l)
+            .surface()
             .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
         .buttonStyle(PressScaleStyle(scale: 0.985))
         .accessibilityElement(children: .combine)
-    }
-
-    private func banner(muc: String) -> some View {
-        ZStack(alignment: .leading) {
-            LinearGradient(colors: [Palette.accent.opacity(0.95), Palette.accent.opacity(0.58)],
-                           startPoint: index % 2 == 0 ? .topLeading : .bottomLeading,
-                           endPoint: index % 2 == 0 ? .bottomTrailing : .topTrailing)
-            Circle()
-                .fill(Palette.onAccent.opacity(0.10))
-                .frame(width: 96, height: 96)
-                .offset(x: 250, y: -22)
-            Circle()
-                .fill(Palette.onAccent.opacity(0.08))
-                .frame(width: 56, height: 56)
-                .offset(x: 196, y: 26)
-            HStack {
-                Text(cd)
-                    .font(.system(size: 26, weight: .semibold, design: .serif))
-                    .foregroundStyle(Palette.onAccent)
-                Spacer()
-                ScopeChip(muc: muc, onAccent: true)
-            }
-            .padding(.horizontal, Space.l)
-        }
-        .frame(height: 54)
-        .clipped()
     }
 }
 

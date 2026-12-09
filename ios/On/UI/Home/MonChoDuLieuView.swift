@@ -14,14 +14,7 @@ struct MonChoDuLieuView: View {
 
     var body: some View {
         let content = VStack(alignment: .leading, spacing: Space.l) {
-            ZStack(alignment: .topTrailing) {
-                Text(sac.kyTu)
-                    .font(.system(size: 120, weight: .bold, design: .serif))
-                    .italic()
-                    .foregroundStyle(sac.mau.opacity(0.12))
-                    .rotationEffect(.degrees(-8))
-                    .offset(x: 10, y: -24)
-                    .accessibilityHidden(true)
+            Group {
                 VStack(alignment: .leading, spacing: Space.s) {
                     Image(systemName: loi ? "wifi.slash" : "tray.and.arrow.down")
                         .font(.system(size: 22, weight: .semibold))
@@ -33,7 +26,7 @@ struct MonChoDuLieuView: View {
                         .foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
                     Text(loi
-                         ? "Không kết nối được máy chủ và máy chưa có bản lưu của môn này. Kiểm tra Tailscale rồi thử lại."
+                         ? "Không kết nối được máy chủ và máy chưa có bản lưu của môn này. Kiểm tra mạng rồi thử lại."
                          : "Máy chủ chưa có đề hay vở \(mon.tenNgan) nào. Gửi ảnh đề/vở lên, bot sẽ chép, tự giải lại và gắn dạng; xong là môn tự mở ở đây.")
                         .font(TypeScale.callout)
                         .foregroundStyle(Ink.secondary)
@@ -43,9 +36,9 @@ struct MonChoDuLieuView: View {
             }
             if !loi {
                 VStack(alignment: .leading, spacing: Space.m) {
-                    buoc(1, "camera.viewfinder", "Chụp đề/vở \(mon.tenNgan)", "Nạp trong app, hoặc thả file vào inbox/ trên máy")
-                    buoc(2, "wand.and.sparkles", "Bot chép, giải, gắn mã dạng", "Đáp án kiểm lại, không tin đáp án khoanh")
-                    buoc(3, "scope", "Ôn theo dạng, làm đề chuẩn", "Tiến độ và \"Hôm nay nên ôn\" bật lên")
+                    buoc(1, "camera.viewfinder", "Chụp đề/vở \(mon.tenNgan)", "Nạp ngay trong app")
+                    buoc(2, "wand.and.sparkles", "Bot chép, giải, gắn mã dạng", "Bot tự giải lại, không tin đáp án khoanh sẵn")
+                    buoc(3, "scope", "Ôn theo dạng, làm đề chuẩn", "Môn mở ra, có gợi ý ôn mỗi ngày")
                 }
             }
             HStack(spacing: Space.s) {
@@ -102,7 +95,7 @@ struct MonChoDuLieuView: View {
     private func buoc(_ so: Int, _ symbol: String, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: Space.m) {
             Text("\(so)")
-                .font(.system(.subheadline, design: .serif, weight: .bold))
+                .font(.system(.subheadline, design: .rounded, weight: .bold))
                 .foregroundStyle(Palette.onAccent)
                 .frame(width: 26, height: 26)
                 .background(sac.mau, in: Circle())

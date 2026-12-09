@@ -15,7 +15,7 @@ struct JobView: View {
                 VStack(spacing: Space.m) {
                     Image(systemName: "questionmark.circle").font(.system(size: 34)).foregroundStyle(Ink.tertiary)
                         .accessibilityHidden(true)
-                    Text("Không còn theo dõi job này.").font(TypeScale.callout).foregroundStyle(Ink.secondary)
+                    Text("Không còn theo dõi lượt tạo này.").font(TypeScale.callout).foregroundStyle(Ink.secondary)
                     Button("Về Đề của tôi") {
                         model.path.removeAll { $0 == .job(jobID) }
                         model.open(.de)
@@ -26,7 +26,7 @@ struct JobView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle("Đang làm")
+        .navigationTitle("Đang tạo")
         .deScreen()
     }
 }
@@ -124,7 +124,6 @@ private struct JobBody: View {
                     Text(run.state == .cho ? waiting : run.buoc)
                         .font(TypeScale.caption)
                         .foregroundStyle(Ink.secondary)
-                        .lineLimit(1)
                         .contentTransition(.opacity)
                     Spacer()
                     Text("\(Int(run.phanTram))%")
@@ -155,7 +154,7 @@ private struct JobBody: View {
                     .font(TypeScale.caption.monospacedDigit())
                     .foregroundStyle(Ink.tertiary)
             }
-            Text("Có thể thoát ra: job vẫn chạy trên máy chủ và hiện ở đầu \"Đề của tôi\".")
+            Text("Bạn có thể thoát ra. Máy chủ vẫn tạo tiếp, đề sẽ hiện ở đầu \"Đề của tôi\".")
                 .font(TypeScale.caption)
                 .foregroundStyle(Ink.tertiary)
                 .multilineTextAlignment(.center)
@@ -163,7 +162,7 @@ private struct JobBody: View {
     }
 
     private var waiting: String {
-        if let n = run.viTri, n > 0 { return "Đang xếp hàng · trước bạn còn \(n)" }
+        if let n = run.viTri, n > 0 { return "Đang xếp hàng, trước bạn còn \(n) lượt" }
         return "Đang chờ máy chủ"
     }
 
@@ -211,7 +210,7 @@ private struct JobBody: View {
         }
     }
 
-    /// Rời màn: job lỗi hoặc đã xong mà không có đề thì gỡ khỏi "Đang làm" cho gọn.
+    /// Rời màn: lượt tạo lỗi hoặc đã xong mà không có đề thì gỡ khỏi danh sách "Đang tạo" cho gọn.
     private func leave() {
         model.path.removeAll { $0 == .job(run.id) }
         let r = run

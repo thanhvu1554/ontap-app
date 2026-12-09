@@ -41,9 +41,6 @@ struct TaoDeView: View {
     private var scroll: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.l) {
-                Text("Tạo đề")
-                    .font(TypeScale.largeTitle)
-                    .foregroundStyle(Palette.ink)
                 modePicker
                 if mode == .tong { tongInfo } else { dangConfig }
                 if let loi {
@@ -75,7 +72,7 @@ struct TaoDeView: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { bottomBar }
         .navigationTitle("Tạo đề")
-        .deScreen()
+        .deScreen(large: true)
         .sheet(item: $suaO) { e in
             if let k = khung, e.index < k.o.count {
                 DangChonMotSheet(goi: model.goi, vang: vang, loai: k.o[e.index].loai, hienTai: k.o[e.index].dang) { ma in
@@ -111,9 +108,9 @@ struct TaoDeView: View {
 
     private var tongInfo: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Text("Đề cuối kỳ chuẩn CV 7991")
+            Text("Đề cuối kỳ đúng cấu trúc của Bộ")
                 .font(TypeScale.headline)
-            Text("12 câu trắc nghiệm · 2 câu Đ/S · 4 câu trả lời ngắn · 3 câu tự luận, làm trong 90 phút. Dạng được chọn theo phạm vi thi và tần suất trong đề thật.")
+            Text("12 câu trắc nghiệm, 2 câu đúng/sai, 4 câu trả lời ngắn, 3 câu tự luận, làm trong 90 phút. Dạng được chọn theo phạm vi thi và tần suất trong đề thật.")
                 .font(TypeScale.callout)
                 .foregroundStyle(Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -126,10 +123,12 @@ struct TaoDeView: View {
         VStack(alignment: .leading, spacing: Space.l) {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack {
-                    SectionLabel(text: "Dạng đã chọn · \(chon.count)")
+                    SectionLabel(text: "Dạng đã chọn: \(chon.count)")
                     Spacer()
                     Button("Chọn dạng") { chonDang = true }
                         .font(TypeScale.calloutStrong)
+                        .frame(minHeight: Size.tap)
+                        .contentShape(Rectangle())
                 }
                 if chon.isEmpty {
                     Text("Chưa chọn dạng nào. Chạm \"Chọn dạng\" hoặc dùng nhóm dạng vàng.")
@@ -199,7 +198,7 @@ struct TaoDeView: View {
                         .accessibilityLabel("Lập lại khung")
                     }
                 }
-                Text("\(k.thoiGian) phút · \(k.o.count) câu · \(SoVN.diem(k.tongDiem)) điểm")
+                Text("\(k.o.count) câu, \(k.thoiGian) phút, \(SoVN.diem(k.tongDiem)) điểm")
                     .font(TypeScale.callout)
                     .foregroundStyle(Ink.secondary)
                     .contentTransition(.numericText())
@@ -212,7 +211,7 @@ struct TaoDeView: View {
                             Text(LoaiTen.ten(phan.loai)).font(TypeScale.headline)
                         }
                         Spacer()
-                        Text("\(phan.ds.count) câu · \(SoVN.diem(phan.ds.reduce(0) { $0 + ($1.o.diem ?? 0) })) đ")
+                        Text("\(phan.ds.count) câu, \(SoVN.diem(phan.ds.reduce(0) { $0 + ($1.o.diem ?? 0) })) điểm")
                             .font(TypeScale.caption)
                             .foregroundStyle(Ink.secondary)
                             .monospacedDigit()
@@ -313,6 +312,8 @@ struct TaoDeView: View {
                 .padding(.horizontal, Space.m)
                 .frame(height: Size.send)
                 .background(Ink.wash, in: Capsule())
+                .frame(minHeight: Size.tap)
+                .contentShape(Rectangle())
             }
             .disabled(model.raDeModels.isEmpty)
         }

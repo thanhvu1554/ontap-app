@@ -35,7 +35,7 @@ struct LamBaiView: View {
         }
         .animation(Motion.smooth, value: session.phase)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle(session.phase == .lam ? "" : (session.phase == .ketQua ? "Kết quả" : session.tenDe))
+        .navigationTitle(session.phase == .lam || session.phase == .batDau ? "" : (session.phase == .ketQua ? "Kết quả" : session.tenDe))
         .deScreen()
         .toolbar {
             if session.phase == .lam {
@@ -233,6 +233,7 @@ extension DeScoring {
 private struct GioiThieuView: View {
     let de: De
     let session: LamBaiSession
+    @State private var hoiLamLai = false
 
     var body: some View {
         ScrollView {
@@ -242,7 +243,7 @@ private struct GioiThieuView: View {
                         .font(TypeScale.largeTitle)
                         .foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("\(de.cau.count) câu · \(de.thoiGian) phút · \(SoVN.diem(tong)) điểm")
+                    Text("\(de.cau.count) câu, \(de.thoiGian) phút, \(SoVN.diem(tong)) điểm")
                         .font(TypeScale.callout)
                         .foregroundStyle(Ink.secondary)
                         .monospacedDigit()
@@ -256,7 +257,7 @@ private struct GioiThieuView: View {
                                 Text(LoaiTen.ten(p.loai)).font(TypeScale.body)
                             }
                             Spacer()
-                            Text("\(p.n) câu · \(SoVN.diem(p.diem)) đ")
+                            Text("\(p.n) câu, \(SoVN.diem(p.diem)) điểm")
                                 .font(TypeScale.callout)
                                 .foregroundStyle(Ink.secondary)
                                 .monospacedDigit()
@@ -280,10 +281,14 @@ private struct GioiThieuView: View {
                     if let nhap = session.nhap {
                         Button {
                             session.batDau(tiepTuc: true)
-                        } label: { Text("Làm tiếp · còn \(SoVN.dongHo(nhap.conLai))") }
+                        } label: { Text("Làm tiếp, còn \(SoVN.dongHo(nhap.conLai))") }
                             .buttonStyle(PrimaryButtonStyle())
-                        Button { session.batDau(tiepTuc: false) } label: { Text("Làm lại từ đầu") }
+                        Button { hoiLamLai = true } label: { Text("Làm lại từ đầu") }
                             .buttonStyle(QuietButtonStyle())
+                            .confirmationDialog("Bỏ phần đã làm dở và bắt đầu lại từ câu 1?", isPresented: $hoiLamLai, titleVisibility: .visible) {
+                                Button("Làm lại từ đầu", role: .destructive) { session.batDau(tiepTuc: false) }
+                                Button("Giữ bài đang làm", role: .cancel) {}
+                            }
                     } else {
                         Button { session.batDau(tiepTuc: false) } label: { Label("Bắt đầu", systemImage: "play.fill") }
                             .buttonStyle(PrimaryButtonStyle())
@@ -324,7 +329,7 @@ private struct BanDoCauView: View {
                         let ds = de.cau.enumerated().filter { $0.element.loai == l }
                         if !ds.isEmpty {
                             VStack(alignment: .leading, spacing: Space.s) {
-                                SectionLabel(text: "\(LoaiTen.phan(l.rawValue)) · \(LoaiTen.ten(l.rawValue))")
+                                SectionLabel(text: "\(LoaiTen.phan(l.rawValue)): \(LoaiTen.ten(l.rawValue))")
                                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 48), spacing: Space.s)], spacing: Space.s) {
                                     ForEach(ds, id: \.offset) { i, c in cell(i, c) }
                                 }

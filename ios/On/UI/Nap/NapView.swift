@@ -20,6 +20,7 @@ struct NapView: View {
     @State private var ghiChu = ""
     @State private var showPhotos = false
     @State private var showCamera = false
+    @State private var hoiXoaHet = false
     @State private var dangGui = false
     @State private var daTai = 0
     @State private var loi: String?
@@ -32,15 +33,10 @@ struct NapView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.l) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("Nạp kiến thức")
-                        .font(TypeScale.largeTitle)
-                        .foregroundStyle(Palette.ink)
-                    Text("Chụp vở hoặc đề mới. Bot sẽ chép nguyên văn, tự giải lại, gắn mã dạng rồi nối vào kho.")
-                        .font(TypeScale.callout)
-                        .foregroundStyle(Ink.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text("Chụp vở hoặc đề mới. Bot sẽ chép lại nguyên văn, tự giải lại và xếp vào đúng dạng bài.")
+                    .font(TypeScale.callout)
+                    .foregroundStyle(Ink.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Picker("Loại", selection: $kieu) {
                     Text("Vở ghi").tag("vo")
                     Text("Đề thi").tag("de")
@@ -61,8 +57,8 @@ struct NapView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { bottomBar }
-        .navigationTitle("Nạp kiến thức")
-        .deScreen()
+        .navigationTitle("Nạp đề, vở")
+        .deScreen(large: true)
         .photosPicker(isPresented: $showPhotos, selection: $picked, maxSelectionCount: max(1, Self.toiDa - anh.count), matching: .images)
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { data in Task { await them(data) } }
@@ -82,13 +78,20 @@ struct NapView: View {
     private var anhCard: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             HStack {
-                SectionLabel(text: "Ảnh · \(anh.count)/\(Self.toiDa)")
+                SectionLabel(text: "Ảnh: \(anh.count)/\(Self.toiDa)")
                 Spacer()
                 if !anh.isEmpty {
-                    Button("Xóa hết") { withAnimation(Motion.smooth) { anh = []; daUp = [:] } }
+                    Button("Xóa hết") { hoiXoaHet = true }
                         .font(TypeScale.caption.weight(.semibold))
                         .foregroundStyle(Ink.secondary)
                         .frame(minHeight: Size.tap)
+                        .contentShape(Rectangle())
+                        .confirmationDialog("Xóa hết \(anh.count) ảnh đã chọn?", isPresented: $hoiXoaHet, titleVisibility: .visible) {
+                            Button("Xóa hết", role: .destructive) {
+                                withAnimation(Motion.smooth) { anh = []; daUp = [:] }
+                            }
+                            Button("Giữ lại", role: .cancel) {}
+                        }
                 }
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: Space.s)], spacing: Space.s) {
@@ -109,8 +112,8 @@ struct NapView: View {
                                     .symbolRenderingMode(.palette)
                                     .foregroundStyle(Palette.paper, Palette.ink.opacity(0.75))
                             }
-                            .padding(4)
-                            .contentShape(Rectangle().inset(by: -10))
+                            .frame(width: Size.tap, height: Size.tap)
+                            .contentShape(Rectangle())
                             .accessibilityLabel("Bỏ ảnh")
                         }
                         .transition(.scale.combined(with: .opacity))
@@ -176,6 +179,8 @@ struct NapView: View {
                 .padding(.horizontal, Space.m)
                 .frame(height: Size.send)
                 .background(Ink.wash, in: Capsule())
+                .frame(minHeight: Size.tap)
+                .contentShape(Rectangle())
             }
             .disabled(model.napModels.isEmpty)
         }
@@ -194,7 +199,7 @@ struct NapView: View {
                 HStack(spacing: Space.m) {
                     VStack(alignment: .leading, spacing: 3) {
                         if let d = kit.mucluc {
-                            Text("\(d.chuong.count) chương · \(d.soDang) dạng")
+                            Text("\(d.chuong.count) chương, \(d.soDang) dạng")
                                 .font(TypeScale.headline)
                                 .foregroundStyle(Palette.ink)
                             HStack(spacing: 5) {
@@ -276,7 +281,7 @@ struct NapView: View {
                 }
                 withAnimation(Motion.snappy) { daTai += 1 }
             }
-            let ten = (kieu == "vo" ? "Nạp vở" : "Nạp đề") + " · \(ids.count) ảnh"
+            let ten = (kieu == "vo" ? "Nạp vở" : "Nạp đề") + ", \(ids.count) ảnh"
             let run = try await kit.start(.nap(model: model.napModelID, anh: ids, ghiChu: ghiChu, kieu: kieu), ten: ten, model: model)
             Haptics.tap()
             anh = []

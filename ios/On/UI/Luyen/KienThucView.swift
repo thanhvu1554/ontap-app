@@ -128,7 +128,7 @@ struct KienThucTab: View {
         VStack(alignment: .leading, spacing: Space.s + 2) {
             HStack(spacing: 6) {
                 Image(systemName: m.symbol).font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
-                Text(m.ten).font(.system(.title3, design: .serif).weight(.semibold)).foregroundStyle(Palette.ink)
+                Text(m.ten).font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
@@ -152,7 +152,8 @@ struct KienThucTab: View {
                             .frame(minHeight: 34)
                             .background(Palette.card, in: Capsule())
                             .overlay(Capsule().stroke(Palette.rule, lineWidth: Stroke.hairline))
-                            .contentShape(Capsule())
+                            .frame(minHeight: Size.tap)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PressScaleStyle())
                     .accessibilityHint("Nhảy tới phần \(m.ten)")
@@ -175,7 +176,7 @@ struct KienThucTab: View {
                     .background(Palette.accent, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Luyện bậc thang").font(.headline).foregroundStyle(Palette.ink)
-                    Text(bt.map(\.muc).joined(separator: " → ") + " · \(bt.count) câu")
+                    Text(bt.map(\.muc).joined(separator: " → ") + ", \(bt.count) câu")
                         .font(.footnote).foregroundStyle(Ink.secondary)
                 }
                 Spacer(minLength: 0)
@@ -313,11 +314,11 @@ struct ViDuCard: View {
                     Haptics.select()
                     withAnimation(Motion.respecting(reduceMotion, Motion.smooth)) { shown += 1 }
                 } label: {
-                    Text(shown == 0 ? (n > 1 ? "Hé bước 1" : "Xem lời giải") : "Bước tiếp · \(shown + 1)/\(n)")
+                    Text(shown == 0 ? (n > 1 ? "Hé bước 1" : "Xem lời giải") : "Bước tiếp (\(shown + 1)/\(n))")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.onAccent)
                         .padding(.horizontal, Space.l)
-                        .frame(minHeight: 40)
+                        .frame(minHeight: Size.tap)
                         .background(Palette.accent, in: Capsule())
                 }
                 .buttonStyle(PressScaleStyle())
@@ -330,7 +331,7 @@ struct ViDuCard: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Palette.accent)
                             .padding(.horizontal, Space.l)
-                            .frame(minHeight: 40)
+                            .frame(minHeight: Size.tap)
                             .background(Palette.accent.opacity(0.12), in: Capsule())
                     }
                     .buttonStyle(PressScaleStyle())
@@ -345,6 +346,7 @@ struct ViDuCard: View {
                 }
                 .font(.footnote.weight(.semibold))
                 .tint(Palette.accent)
+                .frame(minHeight: Size.tap)
             }
         }
     }
@@ -391,7 +393,7 @@ struct DangKeBar: View {
                 VStack(alignment: sau ? .trailing : .leading, spacing: 4) {
                     HStack(spacing: 4) {
                         if !sau { Image(systemName: "chevron.left") }
-                        Text(sau ? "Dạng sau · \(m)" : "\(m) · Dạng trước")
+                        Text(sau ? "Dạng sau: \(m)" : "Dạng trước: \(m)")
                         if sau { Image(systemName: "chevron.right") }
                     }
                     .font(.caption.weight(.semibold))

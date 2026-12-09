@@ -1,7 +1,7 @@
 import OnCore
 import SwiftUI
 
-/// Đề của tôi: job đang chạy ở đầu, rồi danh sách đề (đề mẫu và đề do Claude sinh).
+/// Đề của tôi: đề đang tạo ở đầu, rồi danh sách đề (đề mẫu và đề do Claude sinh).
 struct DeListView: View {
     let model: AppModel
     private let kit = DeKit.shared
@@ -20,28 +20,16 @@ struct DeListView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.l) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Đề của tôi")
-                        .font(TypeScale.largeTitle)
-                        .foregroundStyle(Palette.ink)
-                    Spacer()
-                    Button {
-                        Haptics.tap()
-                        model.open(.taoDe)
-                    } label: { Label("Tạo đề", systemImage: "plus") }
-                        .buttonStyle(PrimaryButtonStyle(compact: true))
-                }
-
                 if !kit.runs.isEmpty {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        SectionLabel(text: "Đang làm")
+                        SectionLabel(text: "Đang tạo")
                         ForEach(kit.runs) { run in jobCard(run) }
                     }
                     .transition(.opacity.combined(with: .move(edge: .top)))
                 }
 
                 VStack(alignment: .leading, spacing: Space.s) {
-                    SectionLabel(text: "Đề · \(ds.count)")
+                    SectionLabel(text: "Đề: \(ds.count)")
                     if ds.isEmpty {
                         HStack(spacing: Space.s) {
                             if model.goi == nil && model.connection != .offline { ProgressView() }
@@ -71,7 +59,15 @@ struct DeListView: View {
         .scrollIndicators(.hidden)
         .refreshable { await model.refreshBundle() }
         .navigationTitle("Đề của tôi")
-        .deScreen()
+        .deScreen(large: true)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    Haptics.tap()
+                    model.open(.taoDe)
+                } label: { Label("Tạo đề", systemImage: "plus") }
+            }
+        }
         .task {
             await kit.adoptRunning(model: model)
             napTinhTrang()
@@ -110,7 +106,7 @@ struct DeListView: View {
         } label: {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack {
-                    Text(run.ten).font(TypeScale.headline).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(run.ten).font(TypeScale.headline).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                     Spacer()
                     switch run.state {
                     case .xong: Label("Xong", systemImage: "checkmark").font(TypeScale.caption.weight(.semibold)).foregroundStyle(Palette.dung)
@@ -125,11 +121,11 @@ struct DeListView: View {
                 if run.dangChay {
                     InkBar(value: run.phanTram, active: true, height: 6)
                     Text(run.state == .cho ? "Đang chờ máy chủ" : run.buoc)
-                        .font(TypeScale.caption).foregroundStyle(Ink.secondary).lineLimit(1)
+                        .font(TypeScale.caption).foregroundStyle(Ink.secondary).multilineTextAlignment(.leading)
                 } else if run.state == .xong {
-                    Text(run.deID != nil ? "Chạm để làm bài" : (run.tomTat ?? "Đã xong")).font(TypeScale.caption).foregroundStyle(Ink.secondary).lineLimit(1)
+                    Text(run.deID != nil ? "Chạm để làm bài" : (run.tomTat ?? "Đã xong")).font(TypeScale.caption).foregroundStyle(Ink.secondary).multilineTextAlignment(.leading)
                 } else {
-                    Text(run.loi ?? "").font(TypeScale.caption).foregroundStyle(Palette.sai).lineLimit(2)
+                    Text(run.loi.flatMap { $0.isEmpty ? nil : $0 } ?? "Không tạo được đề. Thử lại.").font(TypeScale.caption).foregroundStyle(Palette.sai).multilineTextAlignment(.leading)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -163,13 +159,10 @@ struct DeListView: View {
                             .foregroundStyle(Palette.ink)
                             .multilineTextAlignment(.leading)
                             .lineLimit(3)
-                        HStack(spacing: 6) {
-                            Text("\(d.soCau) câu · \(d.thoiGian) phút")
-                            if let ts = d.taoLuc, ts > 0 { Text("·"); Text(Self.ngay(ts)) } else { Text("·"); Text("Đề mẫu") }
-                        }
-                        .font(TypeScale.caption)
-                        .foregroundStyle(Ink.secondary)
-                        .monospacedDigit()
+                        Text(metaDe(d))
+                            .font(TypeScale.caption)
+                            .foregroundStyle(Ink.secondary)
+                            .monospacedDigit()
                         if let st = tinhTrang[d.id] { statusLine(st) }
                     }
                     Spacer(minLength: 0)
@@ -201,12 +194,18 @@ struct DeListView: View {
     private func statusLine(_ st: Status) -> some View {
         switch st {
         case .dangLam(let n, let conLai):
-            Text("Đang làm dở · \(n) câu · còn \(SoVN.dongHo(conLai))")
+            Text("Đang làm dở, đã làm \(n) câu, còn \(SoVN.dongHo(conLai))")
                 .font(TypeScale.caption.weight(.semibold)).foregroundStyle(Palette.accent).monospacedDigit()
         case .daNop(let diem, let toiDa):
-            Text("Đã làm · \(SoVN.diem(diem))/\(SoVN.diem(toiDa)) điểm")
+            Text("Đã làm, được \(SoVN.diem(diem))/\(SoVN.diem(toiDa)) điểm")
                 .font(TypeScale.caption.weight(.semibold)).foregroundStyle(Palette.dung).monospacedDigit()
         }
+    }
+
+    /// "20 câu, 90 phút, tạo ngày 5/12" (đề mẫu: "20 câu, 90 phút, đề mẫu").
+    private func metaDe(_ d: DeTomTat) -> String {
+        let goc = d.taoLuc.map { $0 > 0 ? "tạo ngày \(Self.ngay($0))" : "đề mẫu" } ?? "đề mẫu"
+        return "\(d.soCau) câu, \(d.thoiGian) phút, \(goc)"
     }
 
     private static let dayFormat: DateFormatter = {

@@ -3,7 +3,8 @@ import OnCore
 import SwiftUI
 
 /// Sắc nhận diện của từng môn (và module Ngoại ngữ). Mỗi môn một vùng màu cách xa nhau trên vòng màu
-/// để chỉ cần liếc là biết đang ở môn nào: Toán đất nung, Lí xanh trời sâu, Hóa lục ngọc, Anh đỏ mận, Ngoại ngữ tím.
+/// để chỉ cần liếc là biết đang ở môn nào: Toán mực tím, Lí xanh dương, Hóa xanh ngọc, Anh đỏ mận, Ngoại ngữ chàm xám.
+/// Tránh xanh lá (trùng màu "đúng"), đỏ (trùng bút đỏ "sai") và vàng (trùng 80/20).
 /// Bản tối sáng hơn để đủ tương phản trên nền than; chữ trên nền màu dùng `Palette.onAccent`.
 enum SacMon: String, CaseIterable, Sendable {
     case toan, ly, hoa, anh, ngoaiNgu
@@ -19,22 +20,22 @@ enum SacMon: String, CaseIterable, Sendable {
 
     var mau: Color {
         switch self {
-        case .toan: return Color.adaptive(light: 0xC8562E, dark: 0xF08A5D)
-        case .ly: return Color.adaptive(light: 0x1F6DB0, dark: 0x6CB4F0)
-        case .hoa: return Color.adaptive(light: 0x0B8566, dark: 0x4CCFA6)
+        case .toan: return Color.adaptive(light: 0x4B3BC9, dark: 0xA99DFF)
+        case .ly: return Color.adaptive(light: 0x1767BF, dark: 0x6CB4F0)
+        case .hoa: return Color.adaptive(light: 0x0A7C86, dark: 0x4CC9D0)
         case .anh: return Color.adaptive(light: 0xB2336A, dark: 0xF27BAA)
-        case .ngoaiNgu: return Color.adaptive(light: 0x6045C8, dark: 0xA894FF)
+        case .ngoaiNgu: return Color.adaptive(light: 0x3B4A6B, dark: 0xA7B6D8)
         }
     }
 
     /// Sắc đậm (cuối gradient thẻ môn).
     var dam: Color {
         switch self {
-        case .toan: return Color.adaptive(light: 0x8A3216, dark: 0xB4512C)
+        case .toan: return Color.adaptive(light: 0x2D2190, dark: 0x6F5FE0)
         case .ly: return Color.adaptive(light: 0x103E70, dark: 0x2B67A3)
-        case .hoa: return Color.adaptive(light: 0x05563F, dark: 0x1D8C6C)
+        case .hoa: return Color.adaptive(light: 0x05545B, dark: 0x1E8E94)
         case .anh: return Color.adaptive(light: 0x711A41, dark: 0xA43F6C)
-        case .ngoaiNgu: return Color.adaptive(light: 0x35228A, dark: 0x6A55D0)
+        case .ngoaiNgu: return Color.adaptive(light: 0x242E45, dark: 0x5E6E95)
         }
     }
 
@@ -69,9 +70,9 @@ enum SacMon: String, CaseIterable, Sendable {
         }
     }
 
-    /// Gradient chéo của thẻ môn: màu nhấn → sắc đậm.
+    /// Nền phẳng màu môn (giữ kiểu LinearGradient để các chỗ gọi cũ không phải đổi; không còn pha màu trang trí).
     var gradient: LinearGradient {
-        LinearGradient(colors: [mau, dam], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [mau, mau], startPoint: .top, endPoint: .bottom)
     }
 }
 
@@ -85,7 +86,7 @@ final class ThemeState: @unchecked Sendable {
 
 // MARK: - Bề mặt và độ nổi
 
-/// Bề mặt thẻ: sáng thì nổi bằng bóng mềm + viền mảnh; tối thì không bóng (bóng vô hình trên nền tối), chỉ viền.
+/// Bề mặt thẻ: viền mảnh + mép đáy 1pt khi sáng; tối chỉ viền.
 struct SurfaceModifier: ViewModifier {
     var radius: CGFloat = Radius.card
     var fill: Color = Palette.card
@@ -97,8 +98,8 @@ struct SurfaceModifier: ViewModifier {
         content
             .background(fill, in: shape)
             .overlay(shape.stroke(Palette.rule.opacity(scheme == .dark ? 1 : 0.7), lineWidth: Stroke.hairline))
-            .shadow(color: .black.opacity(raised && scheme != .dark ? 0.05 : 0), radius: 1, x: 0, y: 1)
-            .shadow(color: .black.opacity(raised && scheme != .dark ? 0.06 : 0), radius: 14, x: 0, y: 6)
+            // Phẳng như tờ giấy: chỉ một mép bóng 1pt ở đáy khi sáng, không quầng mờ.
+            .shadow(color: .black.opacity(raised && scheme != .dark ? 0.04 : 0), radius: 0, x: 0, y: 1)
     }
 }
 
@@ -123,7 +124,7 @@ struct MonBadge: View {
             .overlay {
                 Image(systemName: sac.symbol)
                     .font(.system(size: size * 0.46, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.onAccent)
             }
             .accessibilityHidden(true)
     }

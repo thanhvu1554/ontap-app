@@ -4,6 +4,8 @@ import SwiftUI
 /// Ngăn kéo trái: chọn môn, các màn học của môn đang chọn, Ngoại ngữ, hội thoại gần đây, cài đặt.
 struct DrawerView: View {
     @Bindable var model: AppModel
+    /// Hội thoại đang chờ xác nhận xóa.
+    @State private var xoaChat: ChatSummary?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -21,11 +23,11 @@ struct DrawerView: View {
                         model.path.removeAll()
                     }
                     DrawerRow(symbol: "bubble.left.and.text.bubble.right", title: "Hỏi bot") { model.open(.chat) }
-                    DrawerRow(symbol: "book.closed", title: "Kiến thức") { model.open(.mucLuc) }
+                    DrawerRow(symbol: "book.closed", title: "Mục lục kiến thức") { model.open(.mucLuc) }
                     DrawerRow(symbol: "scope", title: "Luyện theo dạng") { model.open(.luyen) }
                     DrawerRow(symbol: "doc.text", title: "Đề của tôi") { model.open(.de) }
-                    DrawerRow(symbol: "square.grid.3x3", title: "Ma trận đề") { model.open(.matran) }
-                    DrawerRow(symbol: "camera.viewfinder", title: "Nạp đề/vở") { model.open(.nap) }
+                    DrawerRow(symbol: "square.grid.3x3", title: "Ma trận đề thật") { model.open(.matran) }
+                    DrawerRow(symbol: "camera.viewfinder", title: "Nạp đề, vở") { model.open(.nap) }
 
                     sectionLabel("Khác")
                     Button {
@@ -54,9 +56,9 @@ struct DrawerView: View {
                     ForEach(model.chats) { c in
                         ChatRow(summary: c, current: c.id == model.chat.chatID) { model.openChat(c) }
                             .contextMenu {
-                                Button(role: .destructive) { model.deleteChat(c) } label: { Label("Xóa", systemImage: "trash") }
+                                Button(role: .destructive) { xoaChat = c } label: { Label("Xóa", systemImage: "trash") }
                             }
-                            .accessibilityAction(named: "Xóa") { model.deleteChat(c) }
+                            .accessibilityAction(named: "Xóa") { xoaChat = c }
                     }
                 }
                 .padding(.horizontal, Space.s)
@@ -70,13 +72,22 @@ struct DrawerView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.paper.ignoresSafeArea())
+        .confirmationDialog(
+            "Xóa hội thoại này?",
+            isPresented: Binding(get: { xoaChat != nil }, set: { if !$0 { xoaChat = nil } }),
+            titleVisibility: .visible,
+            presenting: xoaChat
+        ) { c in
+            Button("Xóa", role: .destructive) { model.deleteChat(c) }
+            Button("Giữ lại", role: .cancel) {}
+        } message: { c in
+            Text(c.tieuDe.isEmpty ? "Hội thoại mới" : c.tieuDe)
+        }
     }
 
     private func sectionLabel(_ text: String) -> some View {
         Text(text)
             .font(TypeScale.micro)
-            .textCase(.uppercase)
-            .tracking(0.8)
             .foregroundStyle(Ink.tertiary)
             .padding(.horizontal, Space.m)
             .padding(.top, Space.l)
@@ -200,7 +211,7 @@ struct ChatRow: View {
                 Text(summary.tieuDe.isEmpty ? "Hội thoại mới" : summary.tieuDe)
                     .font(TypeScale.callout.weight(current ? .semibold : .regular))
                     .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
+                    .lineLimit(2)
                 Spacer(minLength: Space.s)
                 Text(Self.relative(summary.capNhat))
                     .font(TypeScale.caption)

@@ -64,11 +64,11 @@ struct ChatScreen: View {
 
     // MARK: Thanh trên
 
-    /// Tiêu đề: huy hiệu môn + "Hỏi bot · Toán" + chấm trạng thái máy chủ.
+    /// Tiêu đề: huy hiệu môn + "Hỏi bot Toán" + chấm trạng thái máy chủ.
     private var titleView: some View {
         HStack(spacing: 7) {
             MonBadge(sac: SacMon(model.mon), size: 22)
-            Text("Hỏi bot · \(model.mon.tenNgan)")
+            Text("Hỏi bot \(model.mon.tenNgan)")
                 .font(TypeScale.headline)
                 .foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -84,8 +84,7 @@ struct ChatScreen: View {
     private var offlineBanner: some View {
         HStack(spacing: Space.s) {
             Image(systemName: "wifi.slash").accessibilityHidden(true)
-            Text("Chưa kết nối được máy chủ. Kiểm tra Tailscale.")
-                .lineLimit(2)
+            Text("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.")
             Spacer(minLength: Space.s)
             Button("Thử lại") {
                 Haptics.tap()
@@ -127,7 +126,7 @@ struct ChatScreen: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Palette.ink)
             if let d = model.ngayConLai {
-                Text(d == 0 ? "Hôm nay thi rồi, cố lên!" : "Còn \(d) ngày nữa là thi.")
+                Text(d == 0 ? "Hôm nay thi rồi." : "Còn \(d) ngày nữa là thi.")
                     .font(TypeScale.callout)
                     .foregroundStyle(Ink.secondary)
                     .monospacedDigit()
@@ -178,7 +177,7 @@ struct SuggestionCard: View {
                 Text(suggestion.subtitle)
                     .font(TypeScale.caption)
                     .foregroundStyle(Ink.secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
             }
         }
         .padding(Space.m)
