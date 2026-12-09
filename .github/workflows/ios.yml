@@ -59,6 +59,7 @@ jobs:
 
   screenshots:
     name: Ảnh chụp simulator
+    if: github.event_name == 'workflow_dispatch'  # chỉ chạy khi bấm tay, push chỉ build IPA
     runs-on: xcode-27
     timeout-minutes: 60
     env:
