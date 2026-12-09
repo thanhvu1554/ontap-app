@@ -36,9 +36,7 @@ struct ComposerView: View {
             }
         }
         .padding(Space.s)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.composer, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.composer, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
-        .shadow(color: .black.opacity(0.05), radius: 10, y: 2)
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: Radius.composer, style: .continuous))
         .photosPicker(isPresented: $showPhotos, selection: $chat.pickedItems, maxSelectionCount: 4, matching: .images)
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { data in Task { await chat.add(imageData: data) } }
@@ -114,7 +112,7 @@ struct ComposerView: View {
             .foregroundStyle(Ink.secondary)
             .padding(.horizontal, Space.m)
             .frame(minHeight: Size.send)
-            .background(Ink.wash, in: Capsule())
+            .glassEffect(.regular.interactive(), in: .capsule)
             .contentShape(Capsule().inset(by: -4))
         }
         .disabled(models.isEmpty)

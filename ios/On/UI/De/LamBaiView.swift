@@ -190,7 +190,8 @@ struct LamBaiView: View {
     private func bottomNav(_ de: De) -> some View {
         let i = session.viTri
         let cuoi = i >= de.cau.count - 1
-        return HStack(spacing: Space.m) {
+        // Thanh nút nổi bằng Liquid Glass trên nội dung (không còn dải nền đặc).
+        return GlassEffectContainer(spacing: Space.m) { HStack(spacing: Space.m) {
             Button {
                 go(i - 1)
             } label: {
@@ -209,10 +210,9 @@ struct LamBaiView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle())
             }
-        }
+        } }
         .padding(.horizontal, Space.l)
         .padding(.vertical, Space.s)
-        .background(Palette.paper.opacity(0.96).ignoresSafeArea(edges: .bottom))
     }
 
     private func go(_ i: Int) {

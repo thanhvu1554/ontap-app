@@ -279,10 +279,10 @@ struct KetQuaView: View {
                 .foregroundStyle(chon ? Palette.onAccent : Palette.ink)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: Size.tap)
-                .background(chon ? mau : Ink.wash, in: Capsule())
                 .contentShape(Capsule())
         }
-        .buttonStyle(PressScaleStyle(scale: 0.97))
+        .buttonStyle(.plain)
+        .glassEffect(chon ? .regular.tint(mau).interactive() : .regular.interactive(), in: .capsule)
         .animation(Motion.snappy, value: chon)
         .accessibilityAddTraits(chon ? .isSelected : [])
     }

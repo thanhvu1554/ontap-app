@@ -183,46 +183,40 @@ struct MonSwitcher: View {
     let chon: (MonHoc) -> Void
 
     var body: some View {
-        HStack(spacing: Space.xxs) {
-            ForEach(MonHoc.allCases) { m in
-                let on = m == model.mon
-                let trong = model.trangThai(m) == .trong
-                Button {
-                    chon(m)
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: SacMon(m).symbol)
-                            .font(.system(size: 12, weight: .semibold))
-                        Text(m.tenNgan)
-                            .font(TypeScale.calloutStrong)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-                    .foregroundStyle(on ? Color.white : (trong ? Ink.tertiary : Palette.ink))
-                    .frame(maxWidth: .infinity, minHeight: 40)
-                    .background {
-                        if on {
-                            Capsule()
-                                .fill(SacMon(m).gradient)
-                                .shadow(color: SacMon(m).mau.opacity(0.35), radius: 8, x: 0, y: 3)
-                                .matchedGeometryEffect(id: "monPill", in: ns)
+        // Liquid Glass: mỗi môn một viên kính, viên đang chọn tô màu môn; đổi môn thì kính "chảy" sang (glassEffectID).
+        GlassEffectContainer(spacing: Space.xs) {
+            HStack(spacing: Space.xs) {
+                ForEach(MonHoc.allCases) { m in
+                    let on = m == model.mon
+                    let trong = model.trangThai(m) == .trong
+                    Button {
+                        chon(m)
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: SacMon(m).symbol)
+                                .font(.system(size: 12, weight: .semibold))
+                            Text(m.tenNgan)
+                                .font(TypeScale.calloutStrong)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
-                    }
-                    .overlay(alignment: .topTrailing) {
-                        if trong && !on {
-                            Circle().strokeBorder(Ink.tertiary, lineWidth: 1).frame(width: 6, height: 6).padding(7)
+                        .foregroundStyle(on ? Color.white : (trong ? Ink.tertiary : Palette.ink))
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .overlay(alignment: .topTrailing) {
+                            if trong && !on {
+                                Circle().strokeBorder(Ink.tertiary, lineWidth: 1).frame(width: 6, height: 6).padding(6)
+                            }
                         }
+                        .contentShape(Capsule())
                     }
-                    .contentShape(Capsule())
+                    .buttonStyle(.plain)
+                    .glassEffect(on ? .regular.tint(SacMon(m).mau).interactive() : .regular.interactive(), in: .capsule)
+                    .glassEffectID(m.rawValue, in: ns)
+                    .accessibilityLabel("Môn \(m.ten)\(trong ? ", chưa có dữ liệu" : "")")
+                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
-                .buttonStyle(PressScaleStyle(scale: 0.95))
-                .accessibilityLabel("Môn \(m.ten)\(trong ? ", chưa có dữ liệu" : "")")
-                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .padding(Space.xs)
-        .background(Palette.paperDeep, in: Capsule())
-        .overlay(Capsule().stroke(Palette.rule.opacity(0.6), lineWidth: Stroke.hairline))
     }
 }
 
@@ -257,7 +251,7 @@ struct MonHeroCard: View {
                         .font(TypeScale.caption.weight(.semibold))
                         .padding(.horizontal, Space.s + 2)
                         .padding(.vertical, 4)
-                        .background(.white.opacity(0.18), in: Capsule())
+                        .glassEffect(.regular.tint(.white.opacity(0.12)), in: .capsule)
                 }
             }
             .foregroundStyle(.white.opacity(0.92))
@@ -300,7 +294,7 @@ struct MonHeroCard: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, Space.m)
                     .frame(minHeight: 34)
-                    .background(.white.opacity(0.16), in: Capsule())
+                    .glassEffect(.regular.tint(.white.opacity(0.10)), in: .capsule)
             }
         }
         .padding(Space.xl)

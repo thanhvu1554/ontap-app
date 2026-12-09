@@ -19,7 +19,7 @@ extension View {
     }
 }
 
-/// Nút chính: capsule màu nhấn.
+/// Nút chính: Liquid Glass tô màu nhấn của môn (kính có màu, nảy khi chạm).
 struct PrimaryButtonStyle: ButtonStyle {
     var compact = false
     @Environment(\.isEnabled) private var enabled
@@ -31,21 +31,14 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal, compact ? Space.l : Space.xl)
             .frame(minHeight: compact ? Size.buttonCompact : Size.button)
             .frame(maxWidth: compact ? nil : .infinity)
-            .background {
-                Capsule().fill(enabled ? AnyShapeStyle(LinearGradient(colors: [Palette.accent, Palette.accentDeep],
-                                                                       startPoint: .top, endPoint: .bottom))
-                                       : AnyShapeStyle(Ink.faint))
-            }
-            .overlay(Capsule().strokeBorder(.white.opacity(enabled ? 0.18 : 0), lineWidth: Stroke.hairline))
-            .shadow(color: Palette.accent.opacity(enabled ? 0.28 : 0), radius: 10, x: 0, y: 5)
             .contentShape(Capsule())
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.9 : 1)
+            .glassEffect(enabled ? .regular.tint(Palette.accent).interactive() : .regular, in: .capsule)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(Motion.snappy, value: configuration.isPressed)
     }
 }
 
-/// Nút phụ: viền mảnh, chữ mực.
+/// Nút phụ: Liquid Glass trong, chữ mực.
 struct QuietButtonStyle: ButtonStyle {
     var compact = false
     @Environment(\.isEnabled) private var enabled
@@ -57,11 +50,9 @@ struct QuietButtonStyle: ButtonStyle {
             .padding(.horizontal, compact ? Space.l : Space.xl)
             .frame(minHeight: compact ? Size.buttonCompact : Size.button)
             .frame(maxWidth: compact ? nil : .infinity)
-            .background(Capsule().fill(Palette.card))
-            .overlay(Capsule().stroke(Palette.rule, lineWidth: Stroke.hairline))
             .contentShape(Capsule())
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.9 : 1)
+            .glassEffect(.regular.interactive(enabled), in: .capsule)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(Motion.snappy, value: configuration.isPressed)
     }
 }

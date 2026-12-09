@@ -2,7 +2,9 @@ import SwiftUI
 
 /// Một câu luyện.
 struct NNCau: Identifiable {
-    enum Kieu { case nghe, doc, nghia, cap, noi }
+    enum Kieu { case nghe, doc, nghia, cap, noi, viet }
+    /// Kiểu tự chấm (không chọn đáp án): nói và viết.
+    var tuCham: Bool { kieu == .noi || kieu == .viet }
     let id = UUID()
     let unit: NNUnit
     let kieu: Kieu
@@ -32,11 +34,13 @@ enum NNBoCau {
                 return NNCau(unit: u, kieu: .nghe, dap: u.chu, opts: lua(u, all) { $0.chu }, phat: u.au, hien: hien)
             case .tu:
                 let hien = NNViDu(chu: u.chu, doc: u.doc, nghia: u.nghia ?? "", en: u.en, au: u.au, auEn: u.auEn)
-                switch [NNCau.Kieu.nghe, .nghia, .nghia, .noi].randomElement()! {
+                switch [NNCau.Kieu.nghe, .nghia, .nghia, .noi, .viet].randomElement()! {
                 case .nghia where u.nghia != nil:
                     return NNCau(unit: u, kieu: .nghia, dap: u.nghia!, opts: lua(u, all) { $0.nghia }, phat: u.au, hien: hien)
                 case .noi:
                     return NNCau(unit: u, kieu: .noi, dap: u.chu, opts: [], phat: u.au, hien: hien)
+                case .viet:
+                    return NNCau(unit: u, kieu: .viet, dap: u.chu, opts: [], phat: u.au, hien: hien)
                 default:
                     return NNCau(unit: u, kieu: .nghe, dap: u.chu, opts: lua(u, all) { $0.chu }, phat: u.au, hien: hien)
                 }
@@ -69,6 +73,8 @@ struct NNLuyenView: View {
     @State private var confettiN = 0
     @State private var speech = NNSpeech()
     @State private var noiDung: Bool?
+    @State private var go = ""
+    @FocusState private var goFocus: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
 
@@ -139,6 +145,8 @@ struct NNLuyenView: View {
 
                 if c.kieu == .noi {
                     noiView(c)
+                } else if c.kieu == .viet {
+                    vietView(c)
                 } else {
                     luaChon(c)
                         .shake(trigger: shakeN, reduceMotion: reduceMotion)
@@ -201,7 +209,43 @@ struct NNLuyenView: View {
                 }
                 Text(c.unit.nghia ?? "").font(TypeScale.callout).foregroundStyle(Ink.secondary)
             }
+        case .viet:
+            VStack(spacing: Space.m) {
+                Text("Nghe rồi gõ lại từ này").font(TypeScale.callout).foregroundStyle(Ink.secondary)
+                NNPlayButton(nn: nn, lang: lang, name: c.phat, size: 56)
+                if let n = c.unit.nghia {
+                    Text(n).font(TypeScale.headline).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+                }
+            }
         }
+    }
+
+    /// Chép chính tả: gõ bằng bàn phím máy. Nhận cả chữ gốc lẫn cách đọc (kana/romaji), bỏ dấu câu, không phân biệt hoa thường.
+    private func vietView(_ c: NNCau) -> some View {
+        VStack(spacing: Space.m) {
+            TextField("Gõ từ bạn nghe được", text: $go)
+                .font(.system(size: 26, weight: .semibold))
+                .multilineTextAlignment(.center)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+                .focused($goFocus)
+                .disabled(noiDung != nil)
+                .onSubmit { traViet(c) }
+                .padding(.vertical, Space.m)
+                .padding(.horizontal, Space.l)
+                .glassEffect(noiDung == nil ? .regular : .regular.tint((noiDung! ? Palette.dung : Palette.sai).opacity(0.25)),
+                             in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                .shake(trigger: shakeN, reduceMotion: reduceMotion)
+            if noiDung == nil {
+                if let goiY = st.locale.hasPrefix("ja") ? "Gõ kana hoặc romaji đều được." : (st.locale.hasPrefix("de") ? "Thiếu ä/ö/ü/ß thì gõ ae/oe/ue/ss." : nil) {
+                    Text(goiY).font(TypeScale.caption).foregroundStyle(Ink.tertiary)
+                }
+            } else if noiDung == false {
+                Text("Bạn gõ: \(go)").font(TypeScale.callout).foregroundStyle(Ink.secondary)
+            }
+        }
+        .onAppear { goFocus = true }
     }
 
     private func luaChon(_ c: NNCau) -> some View {
@@ -259,7 +303,7 @@ struct NNLuyenView: View {
     }
 
     private func nhanXet(_ c: NNCau) -> some View {
-        let ok = c.kieu == .noi ? (noiDung ?? false) : chon == c.dap
+        let ok = c.tuCham ? (noiDung ?? false) : chon == c.dap
         return LuyenCard {
             VStack(alignment: .leading, spacing: Space.s) {
                 Label(ok ? "Đúng rồi!" : "Chưa đúng", systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill")
@@ -278,7 +322,20 @@ struct NNLuyenView: View {
         let daTra = chon != nil || noiDung != nil
         GlassEffectContainer(spacing: Space.m) {
             HStack(spacing: Space.m) {
-                if c.kieu == .noi && !daTra {
+                if c.kieu == .viet && !daTra {
+                    Button {
+                        traViet(c)
+                    } label: {
+                        Text("Kiểm tra")
+                            .font(TypeScale.headline)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 54)
+                    }
+                    .buttonStyle(.plain)
+                    .glassEffect(.regular.tint(Palette.accent).interactive(), in: .capsule)
+                    .disabled(go.trimmingCharacters(in: .whitespaces).isEmpty)
+                } else if c.kieu == .noi && !daTra {
                     Spacer()
                     Button {
                         speech.toggle(locale: st.locale) { heard in
@@ -326,6 +383,12 @@ struct NNLuyenView: View {
         ghi(c, o == c.dap)
     }
 
+    private func traViet(_ c: NNCau) {
+        guard noiDung == nil, !go.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        goFocus = false
+        traNoi(c, NNMatch.khopViet(go, c.unit))
+    }
+
     private func traNoi(_ c: NNCau, _ ok: Bool) {
         guard noiDung == nil else { return }
         withAnimation(Motion.snappy) { noiDung = ok }
@@ -357,6 +420,7 @@ struct NNLuyenView: View {
             i += 1
             chon = nil
             noiDung = nil
+            go = ""
             speech.heard = []
         }
         phatDe()

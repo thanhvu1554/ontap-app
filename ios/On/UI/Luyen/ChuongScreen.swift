@@ -70,9 +70,10 @@ struct ChuongScreen: View {
                     .foregroundStyle(Palette.onAccent)
                     .padding(.horizontal, Space.l)
                     .frame(height: 50)
-                    .background(Palette.accent, in: Capsule())
+                    .contentShape(Capsule())
                 }
-                .buttonStyle(PressScaleStyle())
+                .buttonStyle(.plain)
+                .glassEffect(.regular.tint(Palette.accent).interactive(), in: .capsule)
             }
             if let ma = DangYeu.sapXep(maDang, goi: goi, tienDo: model.tienDo).first,
                DangYeu.diemUuTien(goi: goi, tienDo: model.tienDo, ma: ma) != nil {

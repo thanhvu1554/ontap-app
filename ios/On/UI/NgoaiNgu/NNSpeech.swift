@@ -162,6 +162,17 @@ enum NNMatch {
         return out
     }
 
+    /// Chấm chép chính tả: khớp chữ gốc hoặc cách đọc; tiếng Đức chấp nhận ae/oe/ue/ss thay ä/ö/ü/ß.
+    static func khopViet(_ typed: String, _ u: NNUnit) -> Bool {
+        func gap(_ s: String) -> String {
+            chuan(s).replacingOccurrences(of: "ä", with: "ae").replacingOccurrences(of: "ö", with: "oe")
+                .replacingOccurrences(of: "ü", with: "ue").replacingOccurrences(of: "ß", with: "ss")
+        }
+        let t = gap(typed)
+        guard !t.isEmpty else { return false }
+        return [u.chu, u.doc].compactMap { $0 }.contains { gap($0) == t }
+    }
+
     static func khop(_ heard: [String], _ target: String) -> Bool {
         let t = chuan(target)
         guard !t.isEmpty else { return false }

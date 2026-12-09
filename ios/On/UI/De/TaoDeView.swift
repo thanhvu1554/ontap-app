@@ -332,7 +332,6 @@ struct TaoDeView: View {
                 .disabled(dangSinh)
                 .padding(.horizontal, Space.l)
                 .padding(.vertical, Space.s)
-                .background(Palette.paper.opacity(0.94).ignoresSafeArea(edges: .bottom))
             }
         }
     }
