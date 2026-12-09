@@ -41,3 +41,10 @@
 - [ ] Còn lại từ Polish: màn chào 3 (hạ chữ "Ôn" 0,07·cạnh theo ước lượng font metric, cần xem ảnh thật để chỉnh); nút "Hỏi bot" ở thanh trên `DangScreen.swift` vẫn chỉ hiện icon (Label trong toolbar: thêm `.labelStyle(.titleAndIcon)`).
 - Rà soát UX (nhánh `ux-review`): chữ theo Dynamic Type (`TypeScale` dùng text style), `Haptics.enabled` theo Cài đặt, `waitsForConnectivity = false`, vùng chạm 44pt, banner ngoại tuyến ở chat, VoiceOver cho ngăn kéo.
 - [ ] Thử app thật trên iPhone với server thật.
+
+## Thiết kế lại + đa môn (nhánh `ux-review`, 9/12/2026, chưa biên dịch)
+- Màu nhấn theo môn: `SacMon` (Toán đất nung, Lí xanh trời, Hóa lục ngọc, Anh đỏ mận, Ngoại ngữ tím) trong `Design/MonTheme.swift`; `Palette.accent` đọc `ThemeState.shared` nên cả app đổi màu khi đổi môn. Sao 80/20 dùng `Palette.vang` cố định. Thẻ dùng `.surface()`.
+- Gốc app là `HomeView` (Bàn học): thanh chọn môn (vuốt thẻ môn cũng đổi), thẻ môn đếm ngược + vòng thạo, "Hôm nay nên ôn" (`DangYeu.chon`), 4 lối vào, Ngoại ngữ, nút "Hỏi bot" Liquid Glass. Chat là `Route.chat`.
+- Môn trống (`co_du_lieu: false`/404): `MonChoDuLieuView`; các màn học của môn trống cũng thay bằng màn này (`Route.canDuLieuMon`).
+- Dữ liệu theo môn: `AppModel.goiMon`, `tienDoMon` (file `tien-do.json` cho Toán, `tien-do-<mon>.json`), `LuyenStore` khóa `mon/ma`, `DeKit.doiMon()`; Attempt/JobRequest/BoiCanh/TurnRequest/warm gửi `mon`.
+- Chụp ảnh: `-mockScreen home [-mockMon ly]`.
