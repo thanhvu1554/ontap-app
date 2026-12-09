@@ -39,6 +39,8 @@ struct MucLucView: View {
                     }
                 } else if let loi = kit.muclucLoi {
                     ErrorLine(text: loi)
+                    Button("Thử lại") { Task { await kit.loadMucLuc(model: model) } }
+                        .buttonStyle(QuietButtonStyle(compact: true))
                 } else {
                     ProgressView().frame(maxWidth: .infinity).padding(.top, Space.xxl)
                 }
@@ -57,7 +59,7 @@ struct MucLucView: View {
     private func stat(_ n: String, _ label: String, accent: Bool = false) -> some View {
         VStack(spacing: 2) {
             Text(n)
-                .font(.system(size: 24, weight: .semibold, design: .serif).monospacedDigit())
+                .font(Font.system(.title, design: .serif, weight: .semibold).monospacedDigit())
                 .foregroundStyle(accent ? Palette.accent : Palette.ink)
             Text(label).font(TypeScale.caption).foregroundStyle(Ink.secondary)
         }
@@ -76,9 +78,9 @@ struct MucLucView: View {
                 }
                 HStack(spacing: Space.s) {
                     Text(c.phamVi)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(TypeScale.micro)
                         .foregroundStyle(c.phamVi.hasPrefix("Trọng") ? Palette.accent : Ink.secondary)
-                    if !c.sgk.isEmpty { Text("SGK bài \(c.sgk)").font(.system(size: 11)).foregroundStyle(Ink.tertiary) }
+                    if !c.sgk.isEmpty { Text("SGK bài \(c.sgk)").font(.caption2).foregroundStyle(Ink.tertiary) }
                 }
             }
             .padding(.horizontal, Space.xs)
@@ -93,18 +95,18 @@ struct MucLucView: View {
                             HStack(spacing: 3) {
                                 if d.vang { VangStar(size: 10) } else { Color.clear.frame(width: 10, height: 1) }
                                 Text(d.ma)
-                                    .font(.system(size: 12, weight: d.vang ? .bold : .semibold, design: .monospaced))
+                                    .font(TypeScale.mono.weight(d.vang ? .bold : .semibold))
                                     .foregroundStyle(d.vang ? Palette.accent : Ink.secondary)
                             }
-                            .frame(width: 70, alignment: .leading)
+                            .frame(width: 76, alignment: .leading)
                             .padding(.top, 2)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(d.ten)
-                                    .font(.system(size: 15, weight: d.vang ? .medium : .regular))
+                                    .font(TypeScale.callout.weight(d.vang ? .medium : .regular))
                                     .foregroundStyle(Palette.ink)
                                     .multilineTextAlignment(.leading)
                                 if let r = d.phamViRieng {
-                                    Text(r).font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.secondary)
+                                    Text(r).font(TypeScale.micro).foregroundStyle(Ink.secondary)
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -115,6 +117,7 @@ struct MucLucView: View {
                         }
                         .padding(.horizontal, Space.m)
                         .padding(.vertical, Space.s + 1)
+                        .frame(minHeight: Size.tap)
                         .background(d.vang ? Palette.accent.opacity(0.07) : Color.clear)
                         .contentShape(Rectangle())
                     }

@@ -8,8 +8,9 @@ struct MaTranView: View {
     @State private var expanded: Set<String> = []
     @State private var chiTrongTam = false
     @State private var applied = false
-
-    private static let cellW: CGFloat = 40
+    @State private var thatBai = false
+    /// Bề rộng ô số: co giãn theo cỡ chữ để số không bị cắt.
+    @ScaledMetric(relativeTo: .subheadline) private var cellW: CGFloat = 40
 
     private var matran: MaTran? { kit.matran }
     private var vang: Set<String> { kit.vang(model.goi) }
@@ -36,7 +37,16 @@ struct MaTranView: View {
                 .pickerStyle(.segmented)
 
                 if matran == nil {
-                    ProgressView().frame(maxWidth: .infinity).padding(.top, Space.xxl)
+                    if thatBai {
+                        VStack(spacing: Space.m) {
+                            ErrorLine(text: "Không tải được ma trận. Kiểm tra kết nối tới máy chủ.")
+                            Button("Thử lại") { Task { await tai() } }
+                                .buttonStyle(QuietButtonStyle(compact: true))
+                        }
+                        .padding(.top, Space.l)
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity).padding(.top, Space.xxl)
+                    }
                 } else {
                     grid
                     legend
@@ -51,13 +61,19 @@ struct MaTranView: View {
         .navigationTitle("Ma trận đề")
         .deScreen()
         .task {
-            await kit.loadMaTran(model: model)
-            await kit.loadMucLuc(model: model)
+            await tai()
             if !applied {
                 applied = true
                 if model.options.mock, model.options.screen == .matran { expanded = ["C5"] }
             }
         }
+    }
+
+    private func tai() async {
+        thatBai = false
+        await kit.loadMaTran(model: model)
+        await kit.loadMucLuc(model: model)
+        thatBai = kit.matran == nil
     }
 
     // MARK: Phần tử
@@ -87,7 +103,7 @@ struct MaTranView: View {
                     Text(l == "DS" ? "Đ/S" : l)
                         .font(TypeScale.micro)
                         .foregroundStyle(Ink.secondary)
-                        .frame(width: Self.cellW)
+                        .frame(width: cellW)
                 }
                 Color.clear.frame(width: 16)
             }
@@ -123,13 +139,14 @@ struct MaTranView: View {
                         Text(h.cd).font(TypeScale.headline).foregroundStyle(Palette.ink)
                         let n = h.dang.filter { vang.contains($0.ma) }.count
                         if n > 0 {
-                            HStack(spacing: 2) { VangStar(size: 9); Text("\(n)").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.accent) }
+                            HStack(spacing: 2) { VangStar(size: 9); Text("\(n)").font(TypeScale.micro).foregroundStyle(Palette.accent) }
                         }
                     }
                     Text(h.ten)
-                        .font(.system(size: 11))
+                        .font(.caption2)
                         .foregroundStyle(Ink.secondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 ForEach(cot, id: \.self) { l in heat(h.dem(l), height: 34, max: maxCell * 4) }
@@ -144,6 +161,7 @@ struct MaTranView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(h.cd) \(h.ten), \(PhamViTen.ten(h.phamVi))")
+        .accessibilityValue(cot.map { "\($0 == "DS" ? "Đ/S" : $0) \(h.dem($0)) câu" }.joined(separator: ", "))
         .accessibilityHint(open ? "Thu gọn" : "Xem từng dạng")
     }
 
@@ -158,15 +176,15 @@ struct MaTranView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 5) {
                                 Text(d.ma)
-                                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                                    .font(TypeScale.mono)
                                     .foregroundStyle(Palette.accent)
                                 if vang.contains(d.ma) { VangStar() }
                                 if let pv = d.phamVi, pv != h.phamVi { PhamViChip(phamVi: pv) }
                             }
                             Text(d.ten)
-                                .font(.system(size: 13))
+                                .font(TypeScale.caption)
                                 .foregroundStyle(Palette.ink)
-                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .multilineTextAlignment(.leading)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -178,9 +196,12 @@ struct MaTranView: View {
                             .frame(width: 16)
                     }
                     .padding(.vertical, 5)
+                    .frame(minHeight: Size.tap)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScaleStyle(scale: 0.99))
+                .accessibilityLabel("\(d.ma) \(d.ten)")
+                .accessibilityHint("Mở dạng này")
             }
         }
         .padding(.bottom, Space.s)
@@ -200,7 +221,7 @@ struct MaTranView: View {
                     .foregroundStyle(Palette.ink)
                     .contentTransition(.numericText(value: Double(n)))
                     .animation(Motion.smooth, value: n)
-                    .frame(width: Self.cellW)
+                    .frame(width: cellW)
             }
             Color.clear.frame(width: 16)
         }
@@ -219,9 +240,12 @@ struct MaTranView: View {
                 .font(TypeScale.number)
                 .foregroundStyle(n == 0 ? Ink.tertiary : (alpha > 0.55 ? Palette.onAccent : Palette.ink))
                 .contentTransition(.numericText(value: Double(n)))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
-        .frame(width: Self.cellW, height: height)
+        .frame(width: cellW, height: height)
         .animation(Motion.smooth, value: n)
+        .accessibilityHidden(true)
     }
 
     private func scopeDot(_ pv: String) -> some View {
@@ -255,7 +279,7 @@ struct MaTranView: View {
     }
 
     private func legendText(_ s: String) -> some View {
-        Text(s).font(.system(size: 12)).foregroundStyle(Ink.secondary)
+        Text(s).font(TypeScale.caption).foregroundStyle(Ink.secondary)
     }
 
     private var bottomBar: some View {

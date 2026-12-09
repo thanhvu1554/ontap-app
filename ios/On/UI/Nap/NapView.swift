@@ -24,6 +24,8 @@ struct NapView: View {
     @State private var daTai = 0
     @State private var loi: String?
     @State private var khoiTao = false
+    /// Ảnh đã tải lên (theo id ảnh): gửi lại sau lỗi mạng thì không tải lại từ đầu.
+    @State private var daUp: [UUID: String] = [:]
 
     private static let toiDa = 10
 
@@ -83,9 +85,10 @@ struct NapView: View {
                 SectionLabel(text: "Ảnh · \(anh.count)/\(Self.toiDa)")
                 Spacer()
                 if !anh.isEmpty {
-                    Button("Xóa hết") { withAnimation(Motion.smooth) { anh = [] } }
+                    Button("Xóa hết") { withAnimation(Motion.smooth) { anh = []; daUp = [:] } }
                         .font(TypeScale.caption.weight(.semibold))
                         .foregroundStyle(Ink.secondary)
+                        .frame(minHeight: Size.tap)
                 }
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: Space.s)], spacing: Space.s) {
@@ -107,6 +110,7 @@ struct NapView: View {
                                     .foregroundStyle(Palette.paper, Palette.ink.opacity(0.75))
                             }
                             .padding(4)
+                            .contentShape(Rectangle().inset(by: -10))
                             .accessibilityLabel("Bỏ ảnh")
                         }
                         .transition(.scale.combined(with: .opacity))
@@ -125,7 +129,7 @@ struct NapView: View {
             Button { showPhotos = true } label: { Label("Chọn từ thư viện", systemImage: "photo.on.rectangle") }
         } label: {
             VStack(spacing: 6) {
-                Image(systemName: "plus").font(.system(size: 22, weight: .regular))
+                Image(systemName: "plus").font(.system(size: 22, weight: .regular)).accessibilityHidden(true)
                 Text(anh.isEmpty ? "Thêm ảnh" : "Thêm").font(TypeScale.caption)
             }
             .foregroundStyle(Palette.accent)
@@ -263,13 +267,20 @@ struct NapView: View {
         do {
             var ids: [String] = []
             for a in anh {
-                ids.append(try await model.transport.upload(jpeg: a.jpeg))
+                if let id = daUp[a.id] {
+                    ids.append(id)
+                } else {
+                    let id = try await model.transport.upload(jpeg: a.jpeg)
+                    daUp[a.id] = id
+                    ids.append(id)
+                }
                 withAnimation(Motion.snappy) { daTai += 1 }
             }
             let ten = (kieu == "vo" ? "Nạp vở" : "Nạp đề") + " · \(ids.count) ảnh"
             let run = try await kit.start(.nap(model: model.napModelID, anh: ids, ghiChu: ghiChu, kieu: kieu), ten: ten, model: model)
-            if model.settings.haptics { Haptics.tap() }
+            Haptics.tap()
             anh = []
+            daUp = [:]
             ghiChu = ""
             model.open(.job(run.id))
         } catch {
