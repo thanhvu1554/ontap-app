@@ -5,11 +5,13 @@ import SwiftUI
 struct ChuongScreen: View {
     @Bindable var model: AppModel
     let cd: String
+    /// Xếp dạng theo thứ tự ưu tiên ôn (hạng 80/20 × phạm vi thi × độ yếu) thay vì thứ tự SGK.
+    @AppStorage("chuongXepUuTien") private var xepUuTien = false
 
     var body: some View {
         ScrollView {
             if let goi = model.goi, let taxo = goi.taxonomy[cd] {
-                let dangs = model.luyen.onlyGold ? taxo.dang.filter { goi.laVang($0.ma) } : taxo.dang
+                let dangs = sapXep(goi, model.luyen.onlyGold ? taxo.dang.filter { goi.laVang($0.ma) } : taxo.dang)
                 LazyVStack(spacing: Space.m) {
                     header(goi, taxo)
                     ForEach(dangs) { d in
@@ -23,6 +25,9 @@ struct ChuongScreen: View {
                 .padding(.horizontal, Space.l)
                 .padding(.bottom, Space.xxl)
                 .animation(Motion.smooth, value: model.luyen.onlyGold)
+                .animation(Motion.smooth, value: xepUuTien)
+            } else {
+                ProgressView().padding(.top, 80)
             }
         }
         .background(Palette.paper.ignoresSafeArea())
@@ -69,13 +74,58 @@ struct ChuongScreen: View {
                 }
                 .buttonStyle(PressScaleStyle())
             }
-            HStack {
-                GoldFilterChip(store: model.luyen)
-                Spacer()
+            if let ma = DangYeu.sapXep(maDang, goi: goi, tienDo: model.tienDo).first,
+               DangYeu.diemUuTien(goi: goi, tienDo: model.tienDo, ma: ma) != nil {
+                onTiep(goi, ma)
             }
+            ScrollView(.horizontal) {
+                HStack(spacing: Space.s) {
+                    GoldFilterChip(store: model.luyen)
+                    FilterChip(title: "Ưu tiên ôn", symbol: "arrow.up.arrow.down", isOn: $xepUuTien)
+                        .accessibilityHint("Xếp dạng theo hạng 80/20, phạm vi thi và độ yếu")
+                }
+            }
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
         }
         .padding(.top, Space.s)
         .padding(.bottom, Space.xs)
+    }
+}
+
+extension ChuongScreen {
+    fileprivate func sapXep(_ goi: GoiDuLieu, _ ds: [DangTaxo]) -> [DangTaxo] {
+        guard xepUuTien else { return ds }
+        let thuTu = DangYeu.sapXep(ds.map { $0.ma }, goi: goi, tienDo: model.tienDo)
+        let theoMa = Dictionary(ds.map { ($0.ma, $0) }, uniquingKeysWith: { a, _ in a })
+        return thuTu.compactMap { theoMa[$0] }
+    }
+
+    /// Gợi ý một dạng nên ôn tiếp trong chương (điểm ưu tiên cao nhất).
+    fileprivate func onTiep(_ goi: GoiDuLieu, _ ma: String) -> some View {
+        Button {
+            Haptics.tap()
+            model.open(.dang(ma))
+        } label: {
+            HStack(spacing: Space.m) {
+                Image(systemName: "scope").font(.title3).foregroundStyle(Palette.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Nên ôn tiếp · \(ma)").font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                    Text(goi.tenDang(ma) ?? ma).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+                HangBadge(hang: goi.hang(ma), compact: true)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.tertiary)
+            }
+            .padding(Space.m + 2)
+            .background(Palette.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.accent.opacity(0.25), lineWidth: Stroke.hairline))
+            .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        }
+        .buttonStyle(PressScaleStyle(scale: 0.985))
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Dạng có điểm ưu tiên cao nhất: hạng 80/20, phạm vi thi, chưa thành thạo")
     }
 }
 

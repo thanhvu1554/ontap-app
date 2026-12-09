@@ -21,9 +21,12 @@ struct TomTatScreen: View {
                 .padding(.top, Space.s)
                 .padding(.bottom, Space.xxxl)
                 .animation(Motion.smooth, value: model.luyen.onlyGold)
+            } else if model.goi == nil {
+                ProgressView("Đang tải…").padding(.top, 80)
             } else {
-                Text("Chưa có tóm tắt 80/20 cho chương này.")
-                    .font(TypeScale.callout).foregroundStyle(Ink.secondary).padding(.top, 80)
+                ContentUnavailableView("Chưa có tóm tắt 80/20", systemImage: "star.slash",
+                                       description: Text("Chương này chưa có tóm tắt. Xem kiến thức từng dạng ở màn chương."))
+                    .padding(.top, 60)
             }
         }
         .background(Palette.paper.ignoresSafeArea())
@@ -77,7 +80,7 @@ struct TomTatScreen: View {
         LuyenCard {
             VStack(alignment: .leading, spacing: Space.m) {
                 SectionLabel(text: "Công thức vàng", symbol: "function")
-                MathView(items.map(Self.hienCongThuc).joined(separator: "\n"), style: MathStyle(size: "body", breaks: true))
+                MathView(items.map(Self.hienCongThuc).joined(separator: "\n"), style: .formulaCards)
             }
         }
     }
@@ -137,7 +140,7 @@ struct TomTatScreen: View {
                             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.tertiary)
                         }
                         Text(goi.tenDang(d.ma) ?? d.ma)
-                            .font(.system(size: 19, weight: .semibold, design: .serif))
+                            .font(.system(.title3, design: .serif).weight(.semibold))
                             .foregroundStyle(Palette.ink)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
