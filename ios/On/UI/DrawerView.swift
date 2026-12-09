@@ -14,6 +14,7 @@ struct DrawerView: View {
                     DrawerRow(symbol: "square.grid.3x3", title: "Ma trận đề") { model.open(.matran) }
                     DrawerRow(symbol: "doc.text", title: "Đề của tôi") { model.open(.de) }
                     DrawerRow(symbol: "camera.viewfinder", title: "Nạp kiến thức") { model.open(.nap) }
+                    DrawerRow(symbol: "globe.asia.australia", title: "Ngoại ngữ") { model.open(.ngoaiNgu) }
 
                     Text("Gần đây")
                         .font(TypeScale.micro)

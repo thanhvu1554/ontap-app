@@ -1,0 +1,186 @@
+import SwiftUI
+
+/// Màn Ngoại ngữ: hero theo ngôn ngữ (gradient + chữ lớn mờ), bộ chọn ngôn ngữ Liquid Glass, "Ôn hôm nay", danh sách bài.
+struct NNHomeView: View {
+    @Bindable var model: AppModel
+    @Namespace private var glassNS
+
+    private var nn: NgoaiNguStore { model.nn }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Space.m) {
+                if let L = nn.current {
+                    hero(L)
+                    onHomNay
+                    danhSach(L)
+                } else if let loi = nn.loi {
+                    PlaceholderScreen(title: "Chưa tải được", symbol: "wifi.exclamationmark", detail: loi)
+                        .padding(.top, Space.xxl)
+                } else {
+                    ProgressView().padding(.top, 80)
+                }
+            }
+            .padding(.horizontal, Space.l)
+            .padding(.top, Space.s)
+            .padding(.bottom, Space.xxl)
+            .animation(Motion.smooth, value: nn.lang)
+        }
+        .background(Palette.paper.ignoresSafeArea())
+        .navigationTitle("Ngoại ngữ")
+        .navigationBarTitleDisplayMode(.inline)
+        .refreshable { await nn.load(base: model.settings.baseURL) }
+        .task { if nn.data.isEmpty { await nn.load(base: model.settings.baseURL) } }
+    }
+
+    // MARK: Hero
+
+    private func hero(_ L: NNLang) -> some View {
+        let st = NNLangStyle.of(nn.lang)
+        let (thuoc, tong) = nn.soThuoc(nn.lang)
+        return ZStack(alignment: .bottomLeading) {
+            LinearGradient(colors: st.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            Text(st.glyph)
+                .font(.system(size: 190, weight: .bold, design: .serif))
+                .foregroundStyle(.white.opacity(0.13))
+                .offset(x: 170, y: 40)
+                .contentTransition(.opacity)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.m) {
+                langPicker
+                Spacer(minLength: Space.xl)
+                Text(L.ten)
+                    .font(TypeScale.largeTitle)
+                    .foregroundStyle(.white)
+                    .contentTransition(.opacity)
+                HStack(spacing: Space.s) {
+                    statChip("\(L.bai.count) bài", symbol: "book.closed")
+                    statChip("thuộc \(thuoc)/\(tong)", symbol: "checkmark.seal")
+                }
+            }
+            .padding(Space.l)
+        }
+        .frame(height: 230)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.panel, style: .continuous))
+    }
+
+    /// Các viên chọn ngôn ngữ: kính trong, viên đang chọn được tô màu, chuyển kiểu "giọt nước".
+    private var langPicker: some View {
+        GlassEffectContainer(spacing: Space.s) {
+            HStack(spacing: Space.s) {
+                ForEach(nn.langs, id: \.self) { code in
+                    let on = code == nn.lang
+                    Button {
+                        Haptics.select()
+                        withAnimation(Motion.smooth) { nn.lang = code }
+                    } label: {
+                        Text(nn.data[code]?.ten ?? code)
+                            .font(TypeScale.calloutStrong)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, Space.l)
+                            .padding(.vertical, Space.s + 2)
+                    }
+                    .buttonStyle(.plain)
+                    .glassEffect(on ? .regular.tint(.white.opacity(0.28)).interactive() : .regular.interactive(), in: .capsule)
+                    .glassEffectID(code, in: glassNS)
+                }
+            }
+        }
+    }
+
+    private func statChip(_ text: String, symbol: String) -> some View {
+        Label(text, systemImage: symbol)
+            .font(TypeScale.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, Space.m)
+            .padding(.vertical, 6)
+            .glassEffect(.regular, in: .capsule)
+    }
+
+    // MARK: Ôn hôm nay
+
+    private var onHomNay: some View {
+        let den = nn.denHan(nn.lang).count
+        return LuyenCard {
+            HStack(spacing: Space.m) {
+                ZStack {
+                    Circle().fill(Palette.accent.opacity(0.12))
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(Palette.accent)
+                }
+                .frame(width: 46, height: 46)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ôn hôm nay").font(TypeScale.headline)
+                    Text(den == 0 ? "Chưa có mục đến hạn — học bài mới nhé" : "\(den) mục đến hạn ôn")
+                        .font(TypeScale.callout).foregroundStyle(Ink.secondary)
+                        .contentTransition(.numericText())
+                }
+                Spacer(minLength: 0)
+                Button("Ôn") {
+                    Haptics.tap()
+                    model.open(.nnLuyen(nn.lang, nil))
+                }
+                .buttonStyle(.glassProminent)
+                .tint(Palette.accent)
+                .disabled(den == 0)
+            }
+        }
+    }
+
+    // MARK: Danh sách bài
+
+    private func danhSach(_ L: NNLang) -> some View {
+        let groups = Dictionary(grouping: L.bai, by: { "\($0.cap) · \($0.nhom)" })
+        let order = L.bai.map { "\($0.cap) · \($0.nhom)" }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        return VStack(alignment: .leading, spacing: Space.s) {
+            ForEach(order, id: \.self) { g in
+                SectionLabel(text: g)
+                    .padding(.top, Space.m)
+                    .padding(.leading, Space.xs)
+                ForEach(groups[g] ?? []) { b in
+                    NNBaiRow(model: model, bai: b)
+                }
+            }
+        }
+    }
+}
+
+/// Một hàng bài: số thứ tự serif, tên, số mục, vòng tiến độ.
+struct NNBaiRow: View {
+    let model: AppModel
+    let bai: NNBai
+
+    var body: some View {
+        let p = model.nn.tienDo(bai)
+        Button {
+            Haptics.tap()
+            model.open(.nnBai(bai.ngonNgu, bai.id))
+        } label: {
+            HStack(spacing: Space.m) {
+                Text(String(bai.id.suffix(2)))
+                    .font(.system(size: 22, weight: .semibold, design: .serif).monospacedDigit())
+                    .foregroundStyle(Palette.accent)
+                    .frame(width: 34)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(bai.ten)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                    Text("\(bai.muc.count) mục")
+                        .font(TypeScale.caption).foregroundStyle(Ink.secondary)
+                }
+                Spacer(minLength: Space.s)
+                ProgressRing(progress: p, size: 40)
+            }
+            .padding(.horizontal, Space.l)
+            .padding(.vertical, Space.m)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
+            .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        }
+        .buttonStyle(PressScaleStyle(scale: 0.985))
+        .accessibilityElement(children: .combine)
+    }
+}

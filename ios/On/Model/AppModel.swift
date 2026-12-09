@@ -12,6 +12,9 @@ enum Route: Hashable {
     case dang(String)
     case cau(String)
     case lamBai(String)
+    case ngoaiNgu
+    case nnBai(String, String)
+    case nnLuyen(String, String?)
 }
 
 enum Connection { case unknown, online, offline }
@@ -35,6 +38,8 @@ final class AppModel {
     /// Tiến độ theo dạng (độ thành thạo, dạng yếu nhất).
     var tienDo = TienDo()
     let luyen = LuyenStore()
+    /// Ngoại ngữ (Nhật, Đức, Anh): bài, audio, tiến độ ôn lặp lại.
+    let nn = NgoaiNguStore()
 
     @ObservationIgnored private let store = BundleStore()
     @ObservationIgnored private let queue: AttemptQueue

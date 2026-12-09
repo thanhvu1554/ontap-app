@@ -32,6 +32,12 @@ struct RouteView: View {
             PlaceholderScreen(title: "Câu \(id)", symbol: "questionmark.circle", detail: nil)
         case .lamBai(let id):
             LamBaiView(model: model, deID: id)
+        case .ngoaiNgu:
+            NNHomeView(model: model)
+        case .nnBai(let lang, let id):
+            NNBaiView(model: model, lang: lang, id: id)
+        case .nnLuyen(let lang, let id):
+            NNLuyenView(model: model, lang: lang, baiID: id)
         case .caidat:
             SettingsView(model: model)
         }
