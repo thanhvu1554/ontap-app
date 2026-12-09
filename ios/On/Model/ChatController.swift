@@ -161,11 +161,12 @@ final class ChatController {
     func warmUp() {
         guard phase == .idle, let model else { return }
         let modelID = model.chatModelID
-        let key = "\(chatID ?? "new")|\(modelID ?? "")"
+        let mon = model.mon.rawValue
+        let key = "\(chatID ?? "new")|\(modelID ?? "")|\(mon)"
         if let w = lastWarm, w.key == key, Date().timeIntervalSince(w.at) < 60 { return }
         lastWarm = (key, Date())
         let transport = model.transport, id = chatID
-        Task.detached(priority: .utility) { await transport.warm(chatID: id, modelID: modelID) }
+        Task.detached(priority: .utility) { await transport.warm(chatID: id, modelID: modelID, mon: mon) }
     }
 
     func send(_ raw: String? = nil, boiCanh: BoiCanh? = nil) {
@@ -197,10 +198,11 @@ final class ChatController {
         // Luôn ghi môn đang học để server lấy đúng ngữ cảnh kiến thức.
         var boiCanh = boiCanh ?? BoiCanh()
         if boiCanh.mon == nil { boiCanh.mon = model.mon.rawValue }
+        let mon = boiCanh.mon
         let jpegs = sending.map { $0.prepared.jpeg }
         streamTask = Task { [weak self] in
             await self?.run(transport: transport, chatID: currentChat, text: text, images: jpegs,
-                            modelID: modelID, boiCanh: boiCanh)
+                            modelID: modelID, boiCanh: boiCanh, mon: mon)
         }
     }
 
@@ -221,12 +223,12 @@ final class ChatController {
     }
 
     private func run(transport: any OnTransport, chatID: String?, text: String, images: [Data],
-                     modelID: String?, boiCanh: BoiCanh?) async {
+                     modelID: String?, boiCanh: BoiCanh?, mon: String?) async {
         do {
             var ids: [String] = []
             for jpeg in images { ids.append(try await transport.upload(jpeg: jpeg)) }
             page.call("chat.think(\"\")")
-            let req = TurnRequest(text: text, model: modelID, anh: ids.isEmpty ? nil : ids, boiCanh: boiCanh)
+            let req = TurnRequest(text: text, model: modelID, anh: ids.isEmpty ? nil : ids, boiCanh: boiCanh, mon: mon)
             for try await ev in transport.sendTurn(chatID: chatID, req) {
                 if Task.isCancelled { return }
                 handle(ev)

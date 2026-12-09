@@ -95,8 +95,8 @@ final class HTTPTransport: OnTransport {
         _ = try? await send(make("/stream/\(turnID)/cancel", method: "POST", timeout: 8))
     }
 
-    func warm(chatID: String?, modelID: String?) async {
-        var body: [String: String] = [:]
+    func warm(chatID: String?, modelID: String?, mon: String) async {
+        var body: [String: String] = ["mon": mon]
         if let modelID { body["model"] = modelID }
         let data = try? JSONSerialization.data(withJSONObject: body)
         _ = try? await send(make("/chats/\(chatID ?? "new")/warm", method: "POST", body: data,

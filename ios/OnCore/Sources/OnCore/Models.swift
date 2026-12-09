@@ -275,6 +275,10 @@ public struct GoiDuLieu: Codable, Sendable {
     public var cauThat: [CauThat]
     public var de: [DeTomTat]
     public var luyen: [String: LuyenInfo]
+    /// Server đa môn: false khi môn chưa có dạng nào (gói rỗng hợp lệ). Server cũ không gửi.
+    public var coDuLieu: Bool?
+    /// Ghi chú khi môn chưa có cấu trúc đề riêng (dùng cấu trúc chung CV 7991).
+    public var cauTrucGhiChu: String?
 
     /// Mã chương theo thứ tự số: C1, C2, … C12.
     public var chuongSapXep: [String] {
@@ -336,9 +340,17 @@ public struct Health: Codable, Sendable, Hashable {
     public var claude: ClaudeState?
     public var memMb: Mem?
     public var kyThi: String?
+    /// Các môn máy chủ đang có dữ liệu.
+    public var mon: [String]?
+    /// ETag gói theo môn.
+    public var bundleEtags: [String: String]?
+    /// Các môn máy chủ hỗ trợ (kể cả chưa có dữ liệu).
+    public var monHoTro: [String]?
 
-    public init(ok: Bool, ver: String, bundleEtag: String? = nil, claude: ClaudeState? = nil, memMb: Mem? = nil, kyThi: String? = nil) {
+    public init(ok: Bool, ver: String, bundleEtag: String? = nil, claude: ClaudeState? = nil, memMb: Mem? = nil, kyThi: String? = nil,
+                mon: [String]? = nil, bundleEtags: [String: String]? = nil, monHoTro: [String]? = nil) {
         self.ok = ok; self.ver = ver; self.bundleEtag = bundleEtag; self.claude = claude; self.memMb = memMb; self.kyThi = kyThi
+        self.mon = mon; self.bundleEtags = bundleEtags; self.monHoTro = monHoTro
     }
 }
 
@@ -384,9 +396,11 @@ public struct ChatSummary: Codable, Sendable, Hashable, Identifiable {
     public var capNhat: Int64
     public var model: String?
     public var boiCanh: BoiCanh?
+    /// Môn của hội thoại (cố định khi tạo).
+    public var mon: String?
 
-    public init(id: String, tieuDe: String, capNhat: Int64, model: String? = nil, boiCanh: BoiCanh? = nil) {
-        self.id = id; self.tieuDe = tieuDe; self.capNhat = capNhat; self.model = model; self.boiCanh = boiCanh
+    public init(id: String, tieuDe: String, capNhat: Int64, model: String? = nil, boiCanh: BoiCanh? = nil, mon: String? = nil) {
+        self.id = id; self.tieuDe = tieuDe; self.capNhat = capNhat; self.model = model; self.boiCanh = boiCanh; self.mon = mon
     }
 }
 
@@ -416,8 +430,10 @@ public struct TurnRequest: Codable, Sendable, Hashable {
     public var model: String?
     public var anh: [String]?
     public var boiCanh: BoiCanh?
+    /// Môn: tạo chat mới theo môn này; chat cũ giữ môn lúc tạo.
+    public var mon: String?
 
-    public init(text: String, model: String? = nil, anh: [String]? = nil, boiCanh: BoiCanh? = nil) {
-        self.text = text; self.model = model; self.anh = anh; self.boiCanh = boiCanh
+    public init(text: String, model: String? = nil, anh: [String]? = nil, boiCanh: BoiCanh? = nil, mon: String? = nil) {
+        self.text = text; self.model = model; self.anh = anh; self.boiCanh = boiCanh; self.mon = mon
     }
 }

@@ -36,7 +36,7 @@ protocol OnTransport: Sendable {
     func sendTurn(chatID: String?, _ request: TurnRequest) -> AsyncThrowingStream<StreamEvent, Error>
     func cancel(turnID: String) async
     /// Làm ấm Claude trên server trước lượt chat (không chờ kết quả, lỗi bỏ qua). chatID nil = chat mới.
-    func warm(chatID: String?, modelID: String?) async
+    func warm(chatID: String?, modelID: String?, mon: String) async
     /// Job dài (ra_de, luyen, nap): POST /jobs rồi theo dõi SSE (start, queue, progress, done, error); tự nối lại.
     func startJob(_ request: JobRequest) -> AsyncThrowingStream<StreamEvent, Error>
     func upload(jpeg: Data) async throws -> String
