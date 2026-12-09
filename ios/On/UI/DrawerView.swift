@@ -24,6 +24,7 @@ struct DrawerView: View {
                         .padding(.horizontal, Space.l)
                         .padding(.top, Space.xl)
                         .padding(.bottom, Space.xs)
+                        .accessibilityAddTraits(.isHeader)
 
                     if model.chats.isEmpty {
                         Text("Chưa có hội thoại nào.")
@@ -37,6 +38,7 @@ struct DrawerView: View {
                             .contextMenu {
                                 Button(role: .destructive) { model.deleteChat(c) } label: { Label("Xóa", systemImage: "trash") }
                             }
+                            .accessibilityAction(named: "Xóa") { model.deleteChat(c) }
                     }
                 }
                 .padding(.horizontal, Space.s)
@@ -56,7 +58,7 @@ struct DrawerView: View {
         HStack(spacing: Space.m) {
             ParabolaMark(lineWidth: 3)
                 .frame(width: 30, height: 24)
-            Text("Ôn").font(TypeScale.largeTitle)
+            Text("Ôn").font(TypeScale.largeTitle).accessibilityAddTraits(.isHeader)
             Spacer()
             if let d = model.ngayConLai {
                 Text(d == 0 ? "Hôm nay thi" : "\(d) ngày nữa thi")
@@ -66,6 +68,7 @@ struct DrawerView: View {
                     .padding(.horizontal, Space.m)
                     .padding(.vertical, 5)
                     .background(Palette.accent.opacity(0.12), in: Capsule())
+                    .fixedSize()
             }
         }
         .padding(.horizontal, Space.l)
@@ -89,13 +92,14 @@ struct DrawerRow: View {
                     .font(.system(size: 17, weight: .regular))
                     .foregroundStyle(Ink.secondary)
                     .frame(width: 26)
+                    .accessibilityHidden(true)
                 Text(title)
                     .font(TypeScale.body)
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, Space.m)
-            .frame(height: Size.tap)
+            .frame(minHeight: Size.tap)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPressStyle())
@@ -123,11 +127,12 @@ struct ChatRow: View {
                     .foregroundStyle(Ink.tertiary)
             }
             .padding(.horizontal, Space.m)
-            .frame(height: 42)
+            .frame(minHeight: Size.tap)
             .background(current ? Ink.wash : .clear, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPressStyle())
+        .accessibilityAddTraits(current ? .isSelected : [])
     }
 
     private static let formatter: RelativeDateTimeFormatter = {
@@ -147,6 +152,7 @@ struct ChatRow: View {
 struct RowPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .contentShape(Rectangle())
             .background(configuration.isPressed ? Ink.wash : .clear, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
             .animation(Motion.snappy, value: configuration.isPressed)
     }

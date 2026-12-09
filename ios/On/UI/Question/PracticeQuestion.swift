@@ -49,7 +49,7 @@ struct PracticeQuestion: View {
                         .font(TypeScale.headline)
                         .foregroundStyle(Palette.onAccent)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 50)
+                        .frame(minHeight: Size.button)
                         .background(Palette.accent, in: Capsule())
                 }
                 .buttonStyle(PressScaleStyle())
@@ -83,7 +83,7 @@ struct PracticeQuestion: View {
                 .font(TypeScale.headline)
                 .foregroundStyle(enabled ? Palette.onAccent : Ink.tertiary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 50)
+                .frame(minHeight: Size.button)
                 .background(enabled ? Palette.accent : Ink.wash, in: Capsule())
         }
         .buttonStyle(PressScaleStyle())
@@ -112,7 +112,7 @@ struct PracticeQuestion: View {
                 .font(TypeScale.calloutStrong)
                 .foregroundStyle(ok ? Palette.dung : Palette.sai)
                 .frame(maxWidth: .infinity)
-                .frame(height: 46)
+                .frame(minHeight: Size.tap)
                 .background((ok ? Palette.dung : Palette.sai).opacity(0.12), in: Capsule())
                 .overlay(Capsule().stroke(ok ? Palette.dung : Palette.sai, lineWidth: Stroke.thin))
         }
@@ -166,5 +166,6 @@ struct PracticeQuestion: View {
         }
         .padding(Space.m)
         .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }

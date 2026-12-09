@@ -200,7 +200,8 @@ struct VectorSplash: View {
                     .foregroundStyle(Palette.accent)
                     .opacity(hold)
                     .scaleEffect(0.94 + 0.06 * hold)
-                    .position(x: w / 2, y: cy)
+                    // Khung chữ cao hơn nét chữ (chừa chỗ dấu, chân chữ) nên tâm khung nằm trên tâm nét: hạ xuống cho khớp mũi tên.
+                    .position(x: w / 2, y: cy + side * 0.07)
                 Text("Ôn thi cuối kỳ I")
                     .font(TypeScale.title)
                     .foregroundStyle(Ink.secondary)

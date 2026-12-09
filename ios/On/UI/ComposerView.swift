@@ -66,6 +66,7 @@ struct ComposerView: View {
                                     .symbolRenderingMode(.palette)
                                     .foregroundStyle(Palette.paper, Palette.ink.opacity(0.75))
                             }
+                            .contentShape(Rectangle().inset(by: -12))
                             .offset(x: 6, y: -6)
                             .accessibilityLabel("Bỏ ảnh")
                         }
@@ -88,6 +89,7 @@ struct ComposerView: View {
                 .foregroundStyle(Palette.ink)
                 .frame(width: Size.send, height: Size.send)
                 .overlay(Circle().stroke(Palette.rule, lineWidth: Stroke.hairline))
+                .contentShape(Circle().inset(by: -4))
         }
         .accessibilityLabel("Đính kèm")
     }
@@ -111,8 +113,9 @@ struct ComposerView: View {
             }
             .foregroundStyle(Ink.secondary)
             .padding(.horizontal, Space.m)
-            .frame(height: Size.send)
+            .frame(minHeight: Size.send)
             .background(Ink.wash, in: Capsule())
+            .contentShape(Capsule().inset(by: -4))
         }
         .disabled(models.isEmpty)
         .accessibilityLabel("Chọn model")
@@ -130,6 +133,7 @@ struct ComposerView: View {
                     .contentTransition(.symbolEffect(.replace))
             }
             .frame(width: Size.send, height: Size.send)
+            .contentShape(Circle().inset(by: -4))
         }
         .buttonStyle(PressScaleStyle(scale: 0.92))
         .disabled(!chat.busy && !canSend)

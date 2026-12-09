@@ -31,10 +31,18 @@ struct SettingsView: View {
     @Bindable private var settings: AppSettings
     @State private var credits = PhotoCredit.load()
     @FocusState private var hostFocused: Bool
+    /// Địa chỉ đã áp dụng cho kết nối; khác `settings.host` nghĩa là còn chữ gõ dở chưa áp dụng.
+    @State private var appliedHost: String
 
     init(model: AppModel) {
         self.model = model
         self.settings = model.settings
+        _appliedHost = State(initialValue: model.settings.host)
+    }
+
+    private func applyHost() {
+        appliedHost = settings.host
+        model.hostChanged()
     }
 
     var body: some View {
@@ -49,18 +57,19 @@ struct SettingsView: View {
                         .keyboardType(.URL)
                         .focused($hostFocused)
                         .submitLabel(.done)
-                        .onSubmit { model.hostChanged() }
+                        .onSubmit { applyHost() }
                         .foregroundStyle(Ink.secondary)
                 }
                 HStack(spacing: Space.s) {
-                    Circle().fill(statusColor).frame(width: 8, height: 8)
+                    Circle().fill(statusColor).frame(width: 8, height: 8).accessibilityHidden(true)
                     Text(statusText)
                         .foregroundStyle(Ink.secondary)
                     Spacer()
                     Button("Kiểm tra") {
                         hostFocused = false
-                        model.hostChanged()
+                        applyHost()
                     }
+                    .frame(minHeight: Size.tap)
                     .font(TypeScale.calloutStrong)
                 }
                 if let mem = model.health?.memMb {
@@ -121,6 +130,8 @@ struct SettingsView: View {
         .navigationTitle("Cài đặt")
         .navigationBarTitleDisplayMode(.inline)
         .scrollDismissesKeyboard(.interactively)
+        // Gõ địa chỉ rồi bấm Quay lại mà chưa Xong: vẫn áp dụng, kẻo app dùng địa chỉ mới nhưng kết nối cũ.
+        .onDisappear { if settings.host != appliedHost { applyHost() } }
     }
 
     private func modelPicker(_ title: String, options: [ModelOption], selection: Binding<String>) -> some View {

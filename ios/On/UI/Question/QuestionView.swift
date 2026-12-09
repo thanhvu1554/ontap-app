@@ -288,7 +288,7 @@ struct QuestionView: View {
                 .font(TypeScale.calloutStrong)
                 .foregroundStyle(tint)
                 .frame(maxWidth: .infinity)
-                .frame(height: 38)
+                .frame(minHeight: Size.tap)
                 .background(fill, in: Capsule())
                 .overlay(Capsule().stroke(picked || isRightOption ? tint : Palette.rule, lineWidth: picked || isRightOption ? Stroke.thin : Stroke.hairline))
                 .contentShape(Capsule())

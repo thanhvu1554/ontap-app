@@ -25,6 +25,8 @@ struct RootView: View {
                     .offset(x: (p - 1) * 36)
                     .opacity(0.55 + 0.45 * p)
                     .allowsHitTesting(model.drawerOpen)
+                    .accessibilityHidden(!model.drawerOpen)   // đóng thì VoiceOver không đọc ngăn kéo nằm sau màn chính
+                    .accessibilityAction(.escape) { setDrawer(false) }
                 content
                     .clipShape(RoundedRectangle(cornerRadius: 30 * p, style: .continuous))
                     .shadow(color: .black.opacity(0.14 * p), radius: 18, x: -2, y: 0)
@@ -33,8 +35,10 @@ struct RootView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 30 * p, style: .continuous))
                             .allowsHitTesting(model.drawerOpen)
                             .onTapGesture { setDrawer(false) }
+                            .accessibilityHidden(true)
                     }
                     .offset(x: x)
+                    .accessibilityHidden(model.drawerOpen)   // mở ngăn kéo thì VoiceOver chỉ đọc ngăn kéo
             }
             .simultaneousGesture(dragGesture(width: width))
             .animation(Motion.smooth, value: model.drawerOpen)

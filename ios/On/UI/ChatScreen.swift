@@ -12,6 +12,7 @@ struct ChatScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             topBar
+            if model.connection == .offline { offlineBanner }
             ZStack {
                 if chat.isEmpty {
                     greeting
@@ -28,7 +29,8 @@ struct ChatScreen: View {
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
             if let err = chat.lastError, chat.isEmpty || !chat.busy {
-                Text(err)
+                Label(err, systemImage: "exclamationmark.circle")
+                    .labelStyle(.titleAndIcon)
                     .font(TypeScale.caption)
                     .foregroundStyle(Palette.sai)
                     .padding(.horizontal, Space.xl)
@@ -66,10 +68,11 @@ struct ChatScreen: View {
             .accessibilityLabel("Mở menu")
             Spacer()
             HStack(spacing: 7) {
-                Text("Ôn").font(TypeScale.title)
+                Text("Ôn").font(TypeScale.title).accessibilityAddTraits(.isHeader)
                 Circle()
                     .fill(statusColor)
                     .frame(width: 7, height: 7)
+                    .accessibilityElement()
                     .accessibilityLabel(statusText)
             }
             Spacer()
@@ -87,6 +90,27 @@ struct ChatScreen: View {
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, Space.xs)
         .frame(height: Size.topBar)
+    }
+
+    /// Mất kết nối tới máy chủ: nói rõ và cho thử lại ngay (không phải đợi lần thử tự động).
+    private var offlineBanner: some View {
+        HStack(spacing: Space.s) {
+            Image(systemName: "wifi.slash").accessibilityHidden(true)
+            Text("Chưa kết nối được máy chủ. Kiểm tra Tailscale.")
+                .lineLimit(2)
+            Spacer(minLength: Space.s)
+            Button("Thử lại") {
+                Haptics.tap()
+                Task { await model.refreshHealth() }
+            }
+            .font(TypeScale.calloutStrong)
+            .frame(minHeight: Size.tap)
+        }
+        .font(TypeScale.caption)
+        .foregroundStyle(Palette.sai)
+        .padding(.horizontal, Space.l)
+        .background(Palette.sai.opacity(0.08))
+        .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
     private var statusColor: Color {
@@ -171,7 +195,8 @@ struct SuggestionCard: View {
             }
         }
         .padding(Space.m)
-        .frame(width: 214, height: 98, alignment: .topLeading)
+        .frame(width: 214, alignment: .topLeading)
+        .frame(minHeight: 98, alignment: .topLeading)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
     }
