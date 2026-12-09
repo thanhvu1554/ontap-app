@@ -4,33 +4,80 @@ import SwiftUI
 /// Màn 2 · Luyện theo dạng: danh sách chương (header gradient nhỏ, vòng tiến độ, nhãn phạm vi, số dạng vàng).
 struct LuyenHomeView: View {
     @Bindable var model: AppModel
+    @State private var query = ""
 
     private var goi: GoiDuLieu? { model.goi }
 
     var body: some View {
         ScrollView {
             if let goi {
-                LazyVStack(spacing: Space.m) {
-                    overview(goi)
-                    ForEach(chuongList(goi), id: \.self) { cd in
-                        ChuongCardView(model: model, goi: goi, cd: cd, index: GoiDuLieu.soChuong(cd))
+                let q = query.trimmingCharacters(in: .whitespaces)
+                if q.isEmpty {
+                    LazyVStack(spacing: Space.m) {
+                        overview(goi)
+                        ForEach(chuongList(goi), id: \.self) { cd in
+                            ChuongCardView(model: model, goi: goi, cd: cd, index: GoiDuLieu.soChuong(cd))
+                        }
+                        if chuongList(goi).isEmpty {
+                            Text("Chưa có chương nào có dạng vàng.")
+                                .font(TypeScale.callout).foregroundStyle(Ink.secondary).padding(.top, Space.xl)
+                        }
                     }
-                    if chuongList(goi).isEmpty {
-                        Text("Chưa có chương nào có dạng vàng.")
-                            .font(TypeScale.callout).foregroundStyle(Ink.secondary).padding(.top, Space.xl)
-                    }
+                    .padding(.horizontal, Space.l)
+                    .padding(.top, Space.s)
+                    .padding(.bottom, Space.xxl)
+                    .animation(Motion.smooth, value: model.luyen.onlyGold)
+                } else {
+                    ketQua(goi, q)
                 }
-                .padding(.horizontal, Space.l)
-                .padding(.top, Space.s)
-                .padding(.bottom, Space.xxl)
-                .animation(Motion.smooth, value: model.luyen.onlyGold)
+            } else if model.connection == .offline {
+                ContentUnavailableView {
+                    Label("Chưa tải được dữ liệu", systemImage: "wifi.slash")
+                } description: {
+                    Text("Không kết nối được máy chủ. Kiểm tra Tailscale và địa chỉ máy chủ trong Cài đặt.")
+                } actions: {
+                    Button("Thử lại") {
+                        Haptics.tap()
+                        Task {
+                            await model.refreshHealth()
+                            await model.refreshBundle()
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Palette.accent)
+                }
+                .padding(.top, 60)
             } else {
-                ProgressView().padding(.top, 80)
+                ProgressView("Đang tải dữ liệu…").padding(.top, 80)
             }
         }
         .background(Palette.paper.ignoresSafeArea())
         .navigationTitle("Luyện theo dạng")
         .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Tìm dạng, mã, từ khoá")
+    }
+
+    // MARK: Tìm kiếm
+
+    @ViewBuilder
+    private func ketQua(_ goi: GoiDuLieu, _ q: String) -> some View {
+        let ds = goi.timDang(q)
+        if ds.isEmpty {
+            ContentUnavailableView.search(text: q).padding(.top, 40)
+        } else {
+            LazyVStack(alignment: .leading, spacing: Space.m) {
+                Text("\(ds.count) dạng khớp")
+                    .font(.footnote).foregroundStyle(Ink.secondary)
+                ForEach(ds, id: \.self) { ma in
+                    if let d = goi.taxonomy[GoiDuLieu.chuongCua(ma)]?.dang.first(where: { $0.ma == ma }) {
+                        DangCardView(model: model, goi: goi, dang: d)
+                    }
+                }
+            }
+            .padding(.horizontal, Space.l)
+            .padding(.top, Space.s)
+            .padding(.bottom, Space.xxl)
+        }
     }
 
     private func chuongList(_ goi: GoiDuLieu) -> [String] {

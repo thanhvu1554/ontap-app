@@ -15,16 +15,21 @@ enum DangTab: String, CaseIterable, Identifiable {
 }
 
 /// Màn một dạng: header + bốn tab (80/20 mặc định, Kiến thức, Luyện, Đề thật). "Hỏi bot" ở thanh trên mọi tab.
+/// Cuối mỗi tab có nút sang dạng trước/sau trong chương (đổi tại chỗ, không chồng thêm màn).
 struct DangScreen: View {
     @Bindable var model: AppModel
-    let ma: String
+    /// Dạng mở từ thẻ (giữ cho zoom transition khi quay lại).
+    private let goc: String
+    @State private var ma: String
     @State private var tab: DangTab
     @State private var session = PracticeSession()
     @Namespace private var tabNS
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: AppModel, ma: String) {
         self.model = model
-        self.ma = ma
+        self.goc = ma
+        _ma = State(initialValue: ma)
         let start = model.luyen.startTab.flatMap(DangTab.init(rawValue:)) ?? .tam
         _tab = State(initialValue: start)
     }
@@ -32,26 +37,44 @@ struct DangScreen: View {
     private var goi: GoiDuLieu? { model.goi }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            tabBar
-            Divider().overlay(Palette.rule)
-            ScrollView {
-                Group {
-                    switch tab {
-                    case .tam: Tab8020(model: model, ma: ma)
-                    case .kienThuc: KienThucTab(model: model, ma: ma)
-                    case .luyen: LuyenTab(model: model, ma: ma, session: session)
-                    case .deThat: DeThatTab(model: model, ma: ma)
+        ScrollViewReader { proxy in
+            VStack(spacing: 0) {
+                header
+                tabBar
+                Divider().overlay(Palette.rule)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Space.xl) {
+                        Color.clear.frame(height: 0).id("dang-top")
+                        Group {
+                            switch tab {
+                            case .tam: Tab8020(model: model, ma: ma)
+                            case .kienThuc:
+                                KienThucTab(model: model, ma: ma,
+                                            onJump: { id in
+                                                withAnimation(Motion.respecting(reduceMotion, Motion.smooth)) {
+                                                    proxy.scrollTo(id, anchor: .top)
+                                                }
+                                            },
+                                            onLuyen: { chonTab(.luyen) })
+                            case .luyen: LuyenTab(model: model, ma: ma, session: session)
+                            case .deThat: DeThatTab(model: model, ma: ma)
+                            }
+                        }
+                        .id("\(tab.rawValue)|\(ma)")
+                        .transition(.opacity)
+                        if let goi {
+                            DangKeBar(goi: goi, ma: ma, chiVang: model.luyen.onlyGold) { m in
+                                doiDang(m)
+                                proxy.scrollTo("dang-top", anchor: .top)
+                            }
+                            .padding(.top, Space.s)
+                        }
                     }
+                    .padding(.horizontal, Space.l)
+                    .padding(.bottom, Space.xxl)
                 }
-                .padding(.horizontal, Space.l)
-                .padding(.top, Space.l)
-                .padding(.bottom, Space.xxl)
-                .id(tab)
-                .transition(.opacity)
+                .scrollDismissesKeyboard(.interactively)
             }
-            .scrollDismissesKeyboard(.interactively)
         }
         .background(Palette.paper.ignoresSafeArea())
         .navigationTitle(ma)
@@ -63,13 +86,30 @@ struct DangScreen: View {
                     model.askBot(ma: ma, text: "Giải thích dạng \(ma) (\(goi?.tenDang(ma) ?? ma)) thật ngắn, rồi cho mình một câu luyện nhé.")
                 } label: {
                     Label("Hỏi bot", systemImage: "bubble.left")
+                        .labelStyle(.titleAndIcon)
                         .font(TypeScale.calloutStrong)
                 }
                 .tint(Palette.accent)
+                .accessibilityHint("Mở chat với bot, kèm bối cảnh dạng này")
             }
         }
-        .modifier(ZoomDestination(id: ma))
-        .task { await model.luyen.loadBank(ma) }
+        .modifier(ZoomDestination(id: goc))
+        .task(id: ma) { await model.luyen.loadBank(ma) }
+    }
+
+    private func chonTab(_ t: DangTab) {
+        guard t != tab else { return }
+        Haptics.select()
+        withAnimation(Motion.snappy) { tab = t }
+    }
+
+    /// Sang dạng khác ngay trên màn này: phiên luyện mới, giữ tab đang xem.
+    private func doiDang(_ m: String) {
+        guard m != ma else { return }
+        withAnimation(Motion.respecting(reduceMotion, Motion.smooth)) {
+            ma = m
+            session = PracticeSession()
+        }
     }
 
     // MARK: Đầu trang
@@ -86,11 +126,11 @@ struct DangScreen: View {
                     ScopeChip(muc: goi?.phamViDang(ma) ?? "trong_tam")
                 }
                 Text(goi?.tenDang(ma) ?? ma)
-                    .font(.system(size: 24, weight: .regular, design: .serif))
+                    .font(.system(.title2, design: .serif))
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(ra > 0 ? "Ra \(ra) lần trong đề thật · \(Self.loaiText(tl))" : "Chưa thấy trong đề thật")
-                    .font(TypeScale.caption).foregroundStyle(Ink.secondary)
+                    .font(.footnote).foregroundStyle(Ink.secondary)
             }
             Spacer(minLength: 0)
             ProgressRing(progress: st.thanhThao, size: 48)
@@ -114,14 +154,14 @@ struct DangScreen: View {
         HStack(spacing: 0) {
             ForEach(DangTab.allCases) { t in
                 Button {
-                    guard t != tab else { return }
-                    Haptics.select()
-                    withAnimation(Motion.snappy) { tab = t }
+                    chonTab(t)
                 } label: {
                     VStack(spacing: 8) {
                         Text(t.title)
-                            .font(.system(size: 15, weight: tab == t ? .semibold : .regular))
+                            .font(.subheadline.weight(tab == t ? .semibold : .regular))
                             .foregroundStyle(tab == t ? Palette.ink : Ink.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
                             .frame(maxWidth: .infinity)
                         ZStack {
                             Capsule().fill(Color.clear).frame(height: 2.5)
@@ -206,106 +246,6 @@ struct Tab8020: View {
         var s = (dt.chot ?? []).prefix(3).enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
         if let meo = dt.meo, !meo.isEmpty { s += "\n@tip " + meo }
         if let bay = dt.bay, !bay.isEmpty { s += "\n@trap " + bay }
-        return s
-    }
-}
-
-// MARK: - Tab Kiến thức
-
-struct KienThucTab: View {
-    let model: AppModel
-    let ma: String
-    @State private var chungOpen = false
-
-    var body: some View {
-        let cd = GoiDuLieu.chuongCua(ma)
-        let kt = model.goi?.kienthuc[cd]
-        let dang = kt?.dang.first(where: { $0.id == ma })
-        VStack(alignment: .leading, spacing: Space.l) {
-            if let dang {
-                if dang.nguon == "sgk" {
-                    Label("Phần này lấp từ SGK, chờ thay bằng vở thật.", systemImage: "book.closed")
-                        .font(TypeScale.caption).foregroundStyle(Ink.secondary)
-                }
-                LuyenCard {
-                    MathView(Self.markdown(dang), style: MathStyle(size: "small", steps: true, breaks: true))
-                }
-            } else {
-                LuyenCard {
-                    Text("Dạng này chưa có phần kiến thức. Hỏi bot hoặc luyện thẳng ở tab Luyện.")
-                        .font(TypeScale.callout).foregroundStyle(Ink.secondary)
-                }
-            }
-            if let kt, (kt.soDo?.isEmpty == false) || (kt.trongTam?.isEmpty == false) {
-                chungCard(kt)
-            }
-        }
-    }
-
-    private func chungCard(_ kt: KienThucChuong) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                Haptics.select()
-                withAnimation(Motion.smooth) { chungOpen.toggle() }
-            } label: {
-                HStack {
-                    Image(systemName: "square.grid.2x2").foregroundStyle(Palette.accent)
-                    Text("Kiến thức chung của chương").font(TypeScale.calloutStrong).foregroundStyle(Palette.ink)
-                    Spacer()
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Ink.tertiary)
-                        .rotationEffect(.degrees(chungOpen ? 180 : 0))
-                }
-                .padding(Space.l)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if chungOpen {
-                MathView(Self.chungMarkdown(kt), style: MathStyle(size: "small", steps: true, breaks: true))
-                    .padding(.horizontal, Space.l)
-                    .padding(.bottom, Space.l)
-                    .transition(.opacity)
-            }
-        }
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(Palette.rule, lineWidth: Stroke.hairline))
-    }
-
-    static func markdown(_ d: KienThucDang) -> String {
-        var s = ""
-        if let c = d.cachLam, !c.isEmpty {
-            s += "### Cách làm\n" + c.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n") + "\n"
-        }
-        if let v = d.viDu {
-            s += "### Ví dụ\n**Đề.** \(v.de)\n**Giải.** \(v.giai)\n"
-        }
-        if let l = d.loiHaySai, !l.isEmpty {
-            s += "### Lỗi hay sai\n" + l.map { "@trap " + $0 }.joined(separator: "\n") + "\n"
-        }
-        if let t = d.tuDuy, !t.isEmpty {
-            s += "### Tư duy\n" + t.map { "- " + boldLabel($0) }.joined(separator: "\n") + "\n"
-        }
-        return s
-    }
-
-    /// "Nhận dạng: …" → "**Nhận dạng:** …"
-    static func boldLabel(_ s: String) -> String {
-        for label in ["Nhận dạng", "Hướng nghĩ", "Bẫy", "Nâng cao"] where s.hasPrefix(label + ":") {
-            return "**\(label):**" + String(s.dropFirst(label.count + 1))
-        }
-        return s
-    }
-
-    static func chungMarkdown(_ kt: KienThucChuong) -> String {
-        var s = ""
-        for g in kt.soDo ?? [] {
-            s += "### \(g.nhom)\n"
-            s += (g.y ?? []).map { "- " + $0 }.joined(separator: "\n") + "\n"
-            if let cong = g.congThuc, !cong.isEmpty { s += "@key " + cong.joined(separator: "  ·  ") + "\n" }
-        }
-        if let t = kt.trongTam, !t.isEmpty { s += "### Trọng tâm\n" + t.map { "- " + $0 }.joined(separator: "\n") + "\n" }
-        if let t = kt.tuDuyChung, !t.isEmpty { s += "### Tư duy chung\n" + t.map { "- " + $0 }.joined(separator: "\n") + "\n" }
         return s
     }
 }
