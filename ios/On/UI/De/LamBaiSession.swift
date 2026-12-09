@@ -60,7 +60,7 @@ final class LamBaiSession {
         await chayMock()
     }
 
-    private static func layDe(_ id: String, model: AppModel) async throws -> De {
+    static func layDe(_ id: String, model: AppModel) async throws -> De {
         if model.options.mock { return try await model.transport.de(id: id) }
         let api = DeKit.shared.api(for: model)
         do {

@@ -6,6 +6,7 @@ struct DeListView: View {
     let model: AppModel
     private let kit = DeKit.shared
     @State private var tinhTrang: [String: Status] = [:]
+    @State private var pdf = DePDFXuat()
 
     enum Status {
         case dangLam(daLam: Int, conLai: Double)
@@ -76,6 +77,7 @@ struct DeListView: View {
             napTinhTrang()
         }
         .onChange(of: model.goi?.de.count) { _, _ in napTinhTrang() }
+        .dePDF(pdf)
     }
 
     private var emptyText: String {
@@ -142,42 +144,57 @@ struct DeListView: View {
     }
 
     private func deRow(_ d: DeTomTat) -> some View {
-        Button {
-            Haptics.tap()
-            model.open(.lamBai(d.id))
-        } label: {
-            HStack(spacing: Space.m) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: Radius.m, style: .continuous).fill(Palette.accent.opacity(0.12))
-                    Image(systemName: d.nguon == "tay" ? "doc.text" : "sparkles")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Palette.accent)
-                }
-                .frame(width: 40, height: 40)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(d.ten)
-                        .font(TypeScale.body.weight(.medium))
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(3)
-                    HStack(spacing: 6) {
-                        Text("\(d.soCau) câu · \(d.thoiGian) phút")
-                        if let ts = d.taoLuc, ts > 0 { Text("·"); Text(Self.ngay(ts)) } else { Text("·"); Text("Đề mẫu") }
+        HStack(spacing: 0) {
+            Button {
+                Haptics.tap()
+                model.open(.lamBai(d.id))
+            } label: {
+                HStack(spacing: Space.m) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: Radius.m, style: .continuous).fill(Palette.accent.opacity(0.12))
+                        Image(systemName: d.nguon == "tay" ? "doc.text" : "sparkles")
+                            .font(.system(size: 17, weight: .regular))
+                            .foregroundStyle(Palette.accent)
                     }
-                    .font(TypeScale.caption)
-                    .foregroundStyle(Ink.secondary)
-                    .monospacedDigit()
-                    if let st = tinhTrang[d.id] { statusLine(st) }
+                    .frame(width: 40, height: 40)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(d.ten)
+                            .font(TypeScale.body.weight(.medium))
+                            .foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(3)
+                        HStack(spacing: 6) {
+                            Text("\(d.soCau) câu · \(d.thoiGian) phút")
+                            if let ts = d.taoLuc, ts > 0 { Text("·"); Text(Self.ngay(ts)) } else { Text("·"); Text("Đề mẫu") }
+                        }
+                        .font(TypeScale.caption)
+                        .foregroundStyle(Ink.secondary)
+                        .monospacedDigit()
+                        if let st = tinhTrang[d.id] { statusLine(st) }
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Ink.tertiary)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Ink.tertiary)
+                .padding(.vertical, Space.m)
+                .padding(.leading, Space.m)
+                .padding(.trailing, Space.s)
+                .contentShape(Rectangle())
             }
-            .padding(Space.m)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            XuatPDFMenu(xuat: pdf, model: model, deID: d.id)
+                .foregroundStyle(Ink.secondary)
+                .frame(width: 44, height: 44)
+                .padding(.trailing, Space.xs)
         }
-        .buttonStyle(.plain)
+        .contextMenu {
+            ForEach(DePDFKieu.allCases) { k in
+                Button {
+                    Task { await pdf.xuat(k, deID: d.id, de: nil, model: model) }
+                } label: { Label("Xuất PDF: \(k.nhan)", systemImage: "square.and.arrow.up") }
+            }
+        }
     }
 
     @ViewBuilder

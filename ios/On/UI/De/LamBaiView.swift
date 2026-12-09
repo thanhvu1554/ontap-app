@@ -9,6 +9,7 @@ struct LamBaiView: View {
     @State private var xacNhanNop = false
     @State private var banDo = false
     @State private var baoHetGio = false
+    @State private var pdf = DePDFXuat()
 
     init(model: AppModel, deID: String) {
         self.model = model
@@ -45,7 +46,13 @@ struct LamBaiView: View {
                         .font(TypeScale.calloutStrong)
                 }
             }
+            if session.phase == .batDau || session.phase == .ketQua {
+                ToolbarItem(placement: .topBarTrailing) {
+                    XuatPDFMenu(xuat: pdf, model: model, deID: deID, de: session.de)
+                }
+            }
         }
+        .dePDF(pdf)
         // `.task` chạy lại mỗi lần màn hiện lại (vd. quay về từ màn dạng): đã có đề thì không tải lại, kẻo mất bài đang làm.
         .task { if session.de == nil { await session.tai() } }
         .onAppear { session.trolaiMan() }
