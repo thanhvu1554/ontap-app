@@ -110,10 +110,12 @@ struct ConfettiView: View {
         .accessibilityHidden(true)
         .onChange(of: trigger) {
             guard !reduceMotion else { return }
-            start = Date()
+            let mine = Date()
+            start = mine
             Task {
                 try? await Task.sleep(for: .seconds(Self.duration + 0.1))
-                start = nil
+                // Có đợt confetti mới hơn thì để nó chạy hết, đừng tắt sớm.
+                if start == mine { start = nil }
             }
         }
     }

@@ -15,7 +15,8 @@ struct NNHomeView: View {
                     onHomNay
                     danhSach(L)
                 } else if let loi = nn.loi {
-                    PlaceholderScreen(title: "Chưa tải được", symbol: "wifi.exclamationmark", detail: loi)
+                    PlaceholderScreen(title: "Chưa tải được", symbol: "wifi.exclamationmark", detail: loi, note: nil,
+                                      retry: { Task { await nn.load(base: model.settings.baseURL) } }, embedded: true)
                         .padding(.top, Space.xxl)
                 } else {
                     ProgressView().padding(.top, 80)

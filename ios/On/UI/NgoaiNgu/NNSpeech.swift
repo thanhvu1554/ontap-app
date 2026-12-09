@@ -16,6 +16,8 @@ final class NNSpeech {
     @ObservationIgnored private var task: SFSpeechRecognitionTask?
     @ObservationIgnored private var request: SFSpeechAudioBufferRecognitionRequest?
     @ObservationIgnored private var timeout: Task<Void, Never>?
+    @ObservationIgnored private var stopTask: Task<Void, Never>?
+    @ObservationIgnored private var starting = false
     @ObservationIgnored private var onFinal: (([String]) -> Void)?
 
     func toggle(locale: String, onFinal: @escaping ([String]) -> Void) {
@@ -24,6 +26,10 @@ final class NNSpeech {
     }
 
     private func start(locale: String, onFinal: @escaping ([String]) -> Void) async {
+        // Bấm liên tiếp trong lúc đang xin quyền: chỉ chạy một lần, tránh dựng hai engine.
+        guard !starting else { return }
+        starting = true
+        defer { starting = false }
         guard await Self.authorize() else { state = .denied; return }
         guard let rec = SFSpeechRecognizer(locale: Locale(identifier: locale)), rec.isAvailable else {
             state = .unavailable; return
@@ -38,7 +44,12 @@ final class NNSpeech {
             req.shouldReportPartialResults = true
             req.taskHint = .dictation
             let eng = AVAudioEngine()
-            Self.installTap(eng.inputNode, req)
+            // Không có micro hoặc phiên âm thanh bị chiếm: định dạng đầu vào rỗng làm installTap ném NSException (crash).
+            guard Self.installTap(eng.inputNode, req) else {
+                cleanup()
+                state = .unavailable
+                return
+            }
             eng.prepare()
             try eng.start()
             engine = eng
@@ -70,10 +81,20 @@ final class NNSpeech {
         guard state == .listening else { return }
         request?.endAudio()
         // chờ kết quả cuối một nhịp ngắn
-        Task { [weak self] in
+        stopTask?.cancel()
+        stopTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
             self?.finish()
         }
+    }
+
+    /// Rời màn: dừng nghe ngay, bỏ kết quả (không gọi callback).
+    func cancel() {
+        guard state == .listening else { return }
+        onFinal = nil
+        cleanup()
+        state = .idle
     }
 
     private func finish() {
@@ -87,6 +108,7 @@ final class NNSpeech {
 
     private func cleanup() {
         timeout?.cancel()
+        stopTask?.cancel()
         engine?.stop()
         engine?.inputNode.removeTap(onBus: 0)
         task?.cancel()
@@ -98,12 +120,14 @@ final class NNSpeech {
 
     private struct Box<T>: @unchecked Sendable { let v: T }
 
-    nonisolated private static func installTap(_ node: AVAudioInputNode, _ req: SFSpeechAudioBufferRecognitionRequest) {
+    nonisolated private static func installTap(_ node: AVAudioInputNode, _ req: SFSpeechAudioBufferRecognitionRequest) -> Bool {
         let box = Box(v: req)
         let fmt = node.outputFormat(forBus: 0)
+        guard fmt.sampleRate > 0, fmt.channelCount > 0 else { return false }
         node.installTap(onBus: 0, bufferSize: 1024, format: fmt) { buf, _ in
             box.v.append(buf)
         }
+        return true
     }
 
     nonisolated private static func recognize(_ rec: SFSpeechRecognizer, _ req: SFSpeechAudioBufferRecognitionRequest,

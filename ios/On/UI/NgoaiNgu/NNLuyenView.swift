@@ -86,7 +86,8 @@ struct NNLuyenView: View {
                     .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                             removal: .move(edge: .leading).combined(with: .opacity)))
             } else if !cau.isEmpty || baiID == nil {
-                PlaceholderScreen(title: "Không có gì để ôn", symbol: "checkmark.seal", detail: "Học bài mới rồi quay lại nhé.")
+                PlaceholderScreen(title: "Không có gì để ôn", symbol: "checkmark.seal", detail: "Học bài mới rồi quay lại nhé.",
+                                  note: nil, embedded: true)
             }
             ConfettiView(trigger: confettiN).allowsHitTesting(false)
         }
@@ -94,6 +95,7 @@ struct NNLuyenView: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { if !xong && i < cau.count { bottomBar(cau[i]) } }
         .onAppear { if cau.isEmpty { batDau() } }
+        .onDisappear { speech.cancel() }
     }
 
     private func batDau() {

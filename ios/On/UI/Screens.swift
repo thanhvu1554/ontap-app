@@ -49,6 +49,12 @@ struct PlaceholderScreen: View {
     let title: String
     let symbol: String
     let detail: String?
+    /// Dòng ghi chú nhỏ dưới cùng (mặc định: màn chưa làm). `nil` để ẩn.
+    var note: String? = "Màn này sẽ có ở giai đoạn 2."
+    /// Có thì hiện nút "Thử lại" (màn lỗi tải).
+    var retry: (() -> Void)?
+    /// Đặt trong màn khác (không đổi tiêu đề điều hướng, không phủ nền).
+    var embedded = false
 
     var body: some View {
         VStack(spacing: Space.l) {
@@ -57,6 +63,7 @@ struct PlaceholderScreen: View {
                 Image(systemName: symbol)
                     .font(.system(size: 30, weight: .regular))
                     .foregroundStyle(Palette.accent)
+                    .accessibilityHidden(true)
             }
             .frame(width: 76, height: 76)
             Text(title)
@@ -69,17 +76,23 @@ struct PlaceholderScreen: View {
                     .foregroundStyle(Ink.secondary)
                     .multilineTextAlignment(.center)
             }
-            Text("Màn này sẽ có ở giai đoạn 2.")
-                .font(TypeScale.caption)
-                .foregroundStyle(Ink.tertiary)
-                .padding(.horizontal, Space.m)
-                .padding(.vertical, 6)
-                .background(Ink.wash, in: Capsule())
+            if let note {
+                Text(note)
+                    .font(TypeScale.caption)
+                    .foregroundStyle(Ink.tertiary)
+                    .padding(.horizontal, Space.m)
+                    .padding(.vertical, 6)
+                    .background(Ink.wash, in: Capsule())
+            }
+            if let retry {
+                Button("Thử lại") { Haptics.tap(); retry() }
+                    .buttonStyle(QuietButtonStyle(compact: true))
+            }
         }
         .padding(.horizontal, Space.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Palette.paper.ignoresSafeArea())
-        .navigationTitle(title)
+        .frame(maxWidth: .infinity, maxHeight: embedded ? nil : .infinity)
+        .background { if !embedded { Palette.paper.ignoresSafeArea() } }
+        .navigationTitle(embedded ? "" : title)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
