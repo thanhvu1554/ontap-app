@@ -48,3 +48,9 @@
 - Môn trống (`co_du_lieu: false`/404): `MonChoDuLieuView`; các màn học của môn trống cũng thay bằng màn này (`Route.canDuLieuMon`).
 - Dữ liệu theo môn: `AppModel.goiMon`, `tienDoMon` (file `tien-do.json` cho Toán, `tien-do-<mon>.json`), `LuyenStore` khóa `mon/ma`, `DeKit.doiMon()`; Attempt/JobRequest/BoiCanh/TurnRequest/warm gửi `mon`.
 - Chụp ảnh: `-mockScreen home [-mockMon ly]`.
+
+## 9/12/2026 chiều: nhánh `ux-review` (chưa gộp main)
+- Opus: Kiến thức mới (KienThucView, MathView kho WebView, OnCore/KienThuc) + redesign "Bàn học" đa môn (MonTheme, UI/Home).
+- Sonnet: sửa crash/treo, polish NOTES, Xuất PDF đề (DePDF.swift, web/de_in.*), server đa môn (`?mon=`), mhchem.
+- Dữ liệu Lí (C1–C3), Hóa (C1–C5), Anh (Unit 1–5) dựng từ SGK KNTT/Global Success, phạm vi SUY ĐOÁN; đã đồng bộ lên box, server mới chạy (health báo 4 môn).
+- IPA: On-20261209-65ac764.ipa (CI run 48247001438). Chờ thử trên iPhone rồi gộp main.
