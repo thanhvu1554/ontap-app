@@ -76,6 +76,18 @@ struct NNBaiView: View {
 
                 Button {
                     Haptics.tap()
+                    model.open(.nnVe(lang, bai.id))
+                } label: {
+                    Image(systemName: "pencil.and.scribble")
+                        .font(.system(size: 18, weight: .semibold))
+                        .frame(width: 50, height: 50)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .circle)
+                .accessibilityLabel("Tập viết")
+
+                Button {
+                    Haptics.tap()
                     model.open(.nnLuyen(lang, bai.id))
                 } label: {
                     Label("Luyện bài này", systemImage: "play.fill")

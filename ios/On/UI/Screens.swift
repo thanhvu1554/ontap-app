@@ -51,6 +51,8 @@ struct RouteView: View {
             NNBaiView(model: model, lang: lang, id: id)
         case .nnLuyen(let lang, let id):
             NNLuyenView(model: model, lang: lang, baiID: id)
+        case .nnVe(let lang, let id):
+            NNVeView(model: model, lang: lang, baiID: id)
         case .caidat:
             SettingsView(model: model)
         }

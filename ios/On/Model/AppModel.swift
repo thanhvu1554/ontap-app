@@ -16,11 +16,12 @@ enum Route: Hashable {
     case ngoaiNgu
     case nnBai(String, String)
     case nnLuyen(String, String?)
+    case nnVe(String, String)
 
     /// Màn thuộc module Ngoại ngữ (đổi màu nhấn sang tím).
     var laNgoaiNgu: Bool {
         switch self {
-        case .ngoaiNgu, .nnBai, .nnLuyen: return true
+        case .ngoaiNgu, .nnBai, .nnLuyen, .nnVe: return true
         default: return false
         }
     }
