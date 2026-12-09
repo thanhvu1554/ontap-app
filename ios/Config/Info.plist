@@ -36,8 +36,6 @@
 	<string>Ôn kết nối tới máy chủ ôn tập của bạn.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
