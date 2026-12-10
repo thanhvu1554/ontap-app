@@ -53,11 +53,7 @@ struct SettingsView: View {
                 if ThemeState.shared.laVuon {
                     Toggle("Pet học cùng ở màn học", isOn: $settings.canhHoc)
                 }
-                Picker("Sáng, tối", selection: $settings.theme) {
-                    Text("Theo hệ thống").tag("system")
-                    Text("Sáng").tag("light")
-                    Text("Tối").tag("dark")
-                }
+                ChonMenu(nhan: "Sáng, tối", muc: [("system", "Theo hệ thống"), ("light", "Sáng"), ("dark", "Tối")], chon: $settings.theme)
             } header: { Text("Giao diện") }
             .listRowBackground(Palette.card)
 
@@ -173,9 +169,8 @@ struct SettingsView: View {
     private func modelPicker(_ title: String, options: [ModelOption], selection: Binding<String>) -> some View {
         let fallback = (options.first(where: { $0.macDinh == true }) ?? options.first)?.id ?? ""
         let current = options.contains(where: { $0.id == selection.wrappedValue }) ? selection.wrappedValue : fallback
-        return Picker(title, selection: Binding(get: { current }, set: { selection.wrappedValue = $0 })) {
-            ForEach(options) { Text($0.ten).tag($0.id) }
-        }
+        return ChonMenu(nhan: title, muc: options.map { ($0.id, $0.ten) },
+                        chon: Binding(get: { current }, set: { selection.wrappedValue = $0 }))
         .disabled(options.isEmpty)
     }
 

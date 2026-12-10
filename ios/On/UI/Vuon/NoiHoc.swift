@@ -34,7 +34,7 @@ enum NoiHoc: String, CaseIterable, Identifiable, Sendable {
         return SacMon(mon)
     }
 
-    var nhan: String { mon?.tenNgan ?? "Ngữ" }
+    var nhan: String { mon?.tenNgan ?? "Ngoại ngữ" }
 
     var ten: String {
         switch self {
@@ -210,13 +210,14 @@ final class PetHoc {
 /// Ảnh pixel trong gói và màu trời theo giờ thật.
 @MainActor
 enum VuonAnh {
-    static var dem: Bool {
+    /// Trời tối theo giờ thật, hoặc khi app ở chế độ tối.
+    static func dem(_ s: ColorScheme) -> Bool {
         let g = Calendar.current.component(.hour, from: Date())
-        return g >= 18 || g < 5
+        return s == .dark || g >= 18 || g < 5
     }
 
-    static var troi: Color { Color(hex: dem ? 0x2C3468 : 0xA9E0F2) }
-    static var chuTroi: Color { Color(hex: dem ? 0xFFFDF3 : 0x43302B) }
+    static func troi(_ s: ColorScheme) -> Color { Color(hex: dem(s) ? 0x2C3468 : 0xA9E0F2) }
+    static func chuTroi(_ s: ColorScheme) -> Color { Color(hex: dem(s) ? 0xFFFDF3 : 0x43302B) }
 
     /// `w`, `h` là cỡ ảnh gốc; mỗi điểm ảnh phóng thành 2pt, không làm mượt.
     static func anh(_ ten: String, _ w: CGFloat, _ h: CGFloat) -> some View {

@@ -68,25 +68,26 @@ struct ChonKieu: View {
 struct VuonChao: View {
     let data: SplashData
     let p: Double
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let len = Ease.back(Ease.seg(p, 0.05, 0.5))
         GeometryReader { g in
             ZStack(alignment: .bottom) {
                 VStack(spacing: 0) {
-                    VuonAnh.troi
-                    Color(hex: VuonAnh.dem ? 0x4F7F79 : 0x8FCF74).frame(height: g.size.height * 0.4)
+                    VuonAnh.troi(scheme)
+                    Color(hex: VuonAnh.dem(scheme) ? 0x4F7F79 : 0x8FCF74).frame(height: g.size.height * 0.4)
                 }
                 VStack(spacing: 0) {
-                    Text("Ôn").font(.on(size: 84, weight: .heavy)).foregroundStyle(VuonAnh.chuTroi)
+                    Text("Ôn").font(.on(size: 84, weight: .heavy)).foregroundStyle(VuonAnh.chuTroi(scheme))
                     if let n = data.ngayConLai, n > 0 {
-                        Text("Còn \(n) ngày nữa thi").font(.on(size: 22, weight: .bold)).foregroundStyle(VuonAnh.chuTroi)
+                        Text("Còn \(n) ngày nữa thi").font(.on(size: 22, weight: .bold)).foregroundStyle(VuonAnh.chuTroi(scheme))
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(.top, g.size.height * 0.14)
                 .opacity(Ease.seg(p, 0.2, 0.6))
-                VuonAnh.anh(VuonAnh.dem ? "lang_toi" : "lang_ngay", 220, 190)
+                VuonAnh.anh(VuonAnh.dem(scheme) ? "lang_toi" : "lang_ngay", 220, 190)
                     .frame(width: g.size.width, height: 380)
                     .clipped()
                     .padding(.bottom, g.size.height * 0.18)

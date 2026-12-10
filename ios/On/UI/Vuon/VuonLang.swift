@@ -8,6 +8,7 @@ struct VuonLang: View {
     let chon: (MonHoc) -> Void
     @State private var kho = PetKho.shared
     @State private var tu: NoiHoc?
+    @Environment(\.colorScheme) private var scheme
     @State private var moc: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -35,8 +36,13 @@ struct VuonLang: View {
             let l = model.luongHoa(n)
             return Cho(noi: n, thuc: n == den || model.homNay(n).lam > 0, no: l.no, mam: l.mam)
         }
+        let dem = VuonAnh.dem(scheme)
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 380)
+            .overlay {
         ZStack(alignment: .topLeading) {
-            VuonAnh.anh(VuonAnh.dem ? "lang_toi" : "lang_ngay", 220, 190)
+            VuonAnh.anh(dem ? "lang_toi" : "lang_ngay", 220, 190)
             TimelineView(.animation(minimumInterval: 1.0 / 12, paused: reduceMotion)) { tl in
                 let now = tl.date.timeIntervalSinceReferenceDate
                 let vt = Self.viTri(tu: tu, den: den, qua: reduceMotion ? 999 : now - moc)
@@ -59,8 +65,7 @@ struct VuonLang: View {
             }
         }
         .frame(width: 440, height: 380)
-        .frame(maxWidth: .infinity)
-        .frame(height: 380)
+            }
         .clipped()
     }
 
@@ -193,7 +198,7 @@ struct VuonLang: View {
         c.fill(khung, with: .color(.white))
         c.stroke(khung, with: .color(Color(hex: 0x8A6A55)), lineWidth: 2)
         c.fill(Path(CGRect(x: chan.x - 2, y: o.maxY + 2, width: 4, height: 4)), with: .color(.white))
-        let nhan = Text(chu).font(.system(size: 13, weight: .heavy, design: .monospaced)).foregroundStyle(PetVe.muc)
+        let nhan = Text(chu).font(.custom("Handjet-Bold", fixedSize: 18)).foregroundStyle(PetVe.muc)
         c.draw(nhan, at: CGPoint(x: o.midX, y: o.midY))
     }
 }

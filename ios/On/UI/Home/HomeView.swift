@@ -7,6 +7,7 @@ import SwiftUI
 struct HomeView: View {
     @Bindable var model: AppModel
     @Namespace private var monNS
+    @Environment(\.colorScheme) private var scheme
     @State private var huong: Edge = .trailing
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -22,7 +23,7 @@ struct HomeView: View {
                         header.padding(.horizontal, Space.l)
                         VuonLang(model: model) { chon($0) }
                     }
-                    .background(VuonAnh.troi)
+                    .background(VuonAnh.troi(scheme))
                     VStack(alignment: .leading, spacing: Space.xl) {
                         VuonHop(model: model)
                         capNhat
@@ -49,7 +50,7 @@ struct HomeView: View {
         .scrollIndicators(.hidden)
         .background {
             VStack(spacing: 0) {
-                if vuon { VuonAnh.troi }
+                if vuon { VuonAnh.troi(scheme) }
                 Palette.paper
             }
             .ignoresSafeArea()
@@ -145,7 +146,7 @@ struct HomeView: View {
                 }
                 statusDot
             }
-            .foregroundStyle(ThemeState.shared.laVuon ? VuonAnh.chuTroi : Palette.ink)
+            .foregroundStyle(ThemeState.shared.laVuon ? VuonAnh.chuTroi(scheme) : Palette.ink)
         }
         .padding(.top, Space.xs)
     }

@@ -164,7 +164,7 @@ struct TaoDeView: View {
                             .contentTransition(.numericText(value: Double(soCau[l] ?? 0)))
                             .animation(Motion.snappy, value: soCau[l])
                             .frame(width: 30, alignment: .trailing)
-                        Stepper(LoaiTen.ten(l), value: Binding(get: { soCau[l] ?? 0 }, set: { soCau[l] = $0 }), in: 0...20)
+                        BuocSo(nhan: LoaiTen.ten(l), so: Binding(get: { soCau[l] ?? 0 }, set: { soCau[l] = $0 }), khoang: 0...20)
                             .labelsHidden()
                     }
                 }

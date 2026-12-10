@@ -18,6 +18,7 @@ struct RootView: View {
             let base: CGFloat = model.drawerOpen ? width : 0
             let x = min(max(base + drag, 0), width)
             let p = x / width
+            let khung = KhungMan(bo: 30 * p, tren: geo.safeAreaInsets.top, duoi: geo.safeAreaInsets.bottom)
             ZStack(alignment: .leading) {
                 Palette.paper.ignoresSafeArea()
                 DrawerView(model: model)
@@ -29,11 +30,10 @@ struct RootView: View {
                     .accessibilityHidden(!model.drawerOpen)   // đóng thì VoiceOver không đọc ngăn kéo nằm sau màn chính
                     .accessibilityAction(.escape) { setDrawer(false) }
                 content
-                    .clipShape(RoundedRectangle(cornerRadius: 30 * p, style: .continuous))
+                    .clipShape(khung)
                     .shadow(color: .black.opacity(0.14 * p), radius: ThemeState.shared.laVuon ? 0 : 18, x: -2, y: 0)
                     .overlay {
-                        Color.black.opacity(0.10 * p)
-                            .clipShape(RoundedRectangle(cornerRadius: 30 * p, style: .continuous))
+                        khung.fill(Color.black.opacity(0.10 * p))
                             .allowsHitTesting(model.drawerOpen)
                             .onTapGesture { setDrawer(false) }
                             .accessibilityHidden(true)
@@ -200,5 +200,22 @@ struct RootView: View {
         try? await Task.sleep(for: .seconds(seconds))
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("shot-ready")
         try? Data("ok".utf8).write(to: url)
+    }
+}
+
+/// Khung cắt màn chính khi mở ngăn kéo, kéo dài ra cả vùng an toàn trên và dưới.
+private struct KhungMan: Shape {
+    var bo: CGFloat
+    let tren: CGFloat
+    let duoi: CGFloat
+
+    nonisolated var animatableData: CGFloat {
+        get { bo }
+        set { bo = newValue }
+    }
+
+    nonisolated func path(in r: CGRect) -> Path {
+        let to = CGRect(x: r.minX, y: r.minY - tren, width: r.width, height: r.height + tren + duoi)
+        return RoundedRectangle(cornerRadius: bo).path(in: to)
     }
 }

@@ -113,6 +113,19 @@ enum IcoPixel {
 
     static func o(_ ten: IcoTen) -> [CGPoint] {
         if let c = nho[ten] { return c }
+        if ten == .maTran {
+            // lưới 3×3 ô, ô đặc ô rỗng: vẽ tay vì quy lưới bị dính
+            var o: [CGPoint] = []
+            for y in 0..<16 {
+                for x in 0..<16 where x % 6 < 4 && y % 6 < 4 {
+                    let dac = [0, 4, 6].contains(y / 6 * 3 + x / 6)
+                    let vien = x % 6 == 0 || x % 6 == 3 || y % 6 == 0 || y % 6 == 3
+                    if dac || vien { o.append(CGPoint(x: x, y: y)) }
+                }
+            }
+            nho[ten] = o
+            return o
+        }
         let n = 16
         let g = ten.glyph
         var net = Path()
@@ -284,6 +297,74 @@ struct ChonDoan<T: Hashable>: View {
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Tăng giảm một số: kiểu Gọn gàng là Stepper, kiểu Vườn là hai nút pixel.
+struct BuocSo: View {
+    let nhan: String
+    @Binding var so: Int
+    let khoang: ClosedRange<Int>
+
+    var body: some View {
+        if ThemeState.shared.laVuon {
+            HStack(spacing: Space.s) {
+                nut(.minus, -1, "Bớt")
+                nut(.plus, 1, "Thêm")
+            }
+        } else {
+            Stepper(nhan, value: $so, in: khoang)
+        }
+    }
+
+    private func nut(_ ten: IcoTen, _ d: Int, _ doc: String) -> some View {
+        let tat = !khoang.contains(so + d)
+        return Button {
+            Haptics.select()
+            so += d
+        } label: {
+            Ico(ten, size: 16)
+                .foregroundStyle(Palette.ink.opacity(tat ? 0.3 : 1))
+                .frame(width: Size.tap, height: 38)
+                .background { NenPixel() }
+        }
+        .buttonStyle(PressScaleStyle(scale: 0.9))
+        .disabled(tat)
+        .accessibilityLabel("\(doc) \(nhan)")
+    }
+}
+
+/// Chọn một mục từ menu: kiểu Gọn gàng là Picker thường, kiểu Vườn là nhãn chữ pixel mở menu.
+struct ChonMenu: View {
+    let nhan: String
+    let muc: [(String, String)]
+    @Binding var chon: String
+
+    var body: some View {
+        if ThemeState.shared.laVuon {
+            HStack {
+                Text(nhan)
+                Spacer(minLength: Space.s)
+                Menu { picker } label: {
+                    HStack(spacing: 4) {
+                        Text(muc.first { $0.0 == chon }?.1 ?? "")
+                        Ico(.chevronDown, size: 14)
+                    }
+                    .font(.on(.body))
+                    .foregroundStyle(Palette.accent)
+                    .frame(minHeight: Size.tap)
+                }
+                .accessibilityLabel(nhan)
+            }
+        } else {
+            picker
+        }
+    }
+
+    private var picker: some View {
+        Picker(nhan, selection: $chon) {
+            ForEach(muc, id: \.0) { m in Text(m.1).tag(m.0) }
+        }
     }
 }
 

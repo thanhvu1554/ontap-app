@@ -27,6 +27,7 @@ struct CanhHoc: View {
     @State private var kho = PetKho.shared
     @State private var hoc = PetHoc.shared
     @State private var vuiTu: Double = -100
+    @Environment(\.colorScheme) private var scheme
     @State private var loi: String?
     @State private var hen: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -35,8 +36,12 @@ struct CanhHoc: View {
         let noi = noi
         let pet = kho.cauHinh
         let vuiTu = vuiTu
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 92)
+            .overlay {
         ZStack {
-            VuonAnh.anh("canh_\(noi.rawValue)_\(VuonAnh.dem ? "toi" : "ngay")", 220, 46)
+            VuonAnh.anh("canh_\(noi.rawValue)_\(VuonAnh.dem(scheme) ? "toi" : "ngay")", 220, 46)
             TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { tl in
                 let now = tl.date.timeIntervalSinceReferenceDate
                 let t: Double = reduceMotion ? 7 : now.truncatingRemainder(dividingBy: 10_000)
@@ -51,7 +56,7 @@ struct CanhHoc: View {
             .frame(width: 440, height: 92)
         }
         .frame(width: 440, height: 92)
-        .frame(maxWidth: .infinity)
+            }
         .clipped()
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.vienPixel).frame(height: 3) }
         .overlay(alignment: .top) {
