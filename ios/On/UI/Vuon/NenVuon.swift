@@ -11,8 +11,10 @@ struct NenVuon: View {
             Palette.paper
             if ThemeState.shared.laVuon {
                 GachCo()
-                if bo { ChanVuon() }
-                HatBay()
+                if bo {   // màn đọc, làm bài: nền đứng yên, không có gì bay sau chữ
+                    ChanVuon()
+                    HatBay()
+                }
             }
         }
         .ignoresSafeArea()

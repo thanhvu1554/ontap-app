@@ -136,7 +136,7 @@ struct DangScreen: View {
             ProgressRing(progress: st.thanhThao, size: 48)
         }
         .padding(.horizontal, Space.l)
-        .padding(.top, Space.xs)
+        .padding(.top, Space.m)
         .padding(.bottom, Space.m)
     }
 

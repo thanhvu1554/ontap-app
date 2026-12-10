@@ -158,7 +158,7 @@ struct LamBaiView: View {
             .animation(Motion.smooth, value: session.viTri)
         }
         .padding(.horizontal, Space.l)
-        .padding(.top, Space.xs)
+        .padding(.top, Space.m)
         .padding(.bottom, Space.xs)
     }
 

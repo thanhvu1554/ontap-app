@@ -12,6 +12,8 @@ struct BoCuc: Decodable, Sendable, Equatable {
         var ten: String
         /// kienthuc, luyen, de, taode, chat, matran, nap, tiendo, ngoaingu, maynhac, caidat
         var mo: String
+        /// Màu icon (hex), bỏ trống thì theo chức năng.
+        var mau: String?
     }
     struct Noi: Decodable, Sendable, Equatable {
         var ten: String

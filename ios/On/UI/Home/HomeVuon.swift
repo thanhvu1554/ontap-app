@@ -115,7 +115,7 @@ struct HomeVuon: View {
         let tat = goi.chuongSapXep.flatMap { goi.taxonomy[$0]?.dang.map(\.ma) ?? [] }
         let phu = "\(m.ten) · đã thạo \(model.tienDo.soThanhThao(tat))/\(tat.count) dạng"
         guard let u = DangYeu.chon(goi: goi, tienDo: model.tienDo, gioiHan: 1).first else { return ("Làm một đề tổng", phu, .taoDe) }
-        return ("Ôn ngay: \(goi.tenDang(u.ma) ?? u.ma)", phu, .dang(u.ma))
+        return (goi.tenDang(u.ma) ?? u.ma, "Ôn ngay \(u.ma) · thạo \(model.tienDo.soThanhThao(tat))/\(tat.count)", .dang(u.ma))
     }
 
     private var nutOn: some View {
@@ -124,7 +124,7 @@ struct HomeVuon: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(v.phu).font(MayNhacView.chu(16, dam: false)).opacity(0.9)
-                    Text(v.ten).font(MayNhacView.chu(21))
+                    Text(v.ten).font(MayNhacView.chu(21)).minimumScaleFactor(0.7)
                 }
                 .lineLimit(1)
                 Spacer(minLength: 0)
@@ -235,10 +235,22 @@ struct HomeVuon: View {
 
     private static func mau(_ s: String?) -> Color { s.flatMap { UInt32($0, radix: 16) }.map { Color(hex: $0) } ?? .white }
 
+    /// Mỗi chức năng một màu icon để liếc là thấy, khỏi đọc chữ.
+    private static let mauIcon: [String: UInt32] = [
+        "kienthuc": 0xFFD66B, "luyen": 0xFF93AC, "de": 0x8FC9FF, "taode": 0xFFB680, "chat": 0x98EBAF,
+        "matran": 0xCDB0FF, "nap": 0x7FE6E0, "tiendo": 0xC3EC6A, "ngoaingu": 0xF7A8FF, "maynhac": 0xFFE7A0,
+    ]
+
+    private func mauNut(_ n: BoCuc.Nut) -> Color {
+        if n.mau != nil { return Self.mau(n.mau) }
+        return Self.mauIcon[n.mo].map { Color(hex: $0) } ?? Self.mau(bo.chuNut)
+    }
+
     private func o(_ n: BoCuc.Nut) -> some View {
         Button { Haptics.tap(); mo(n.mo) } label: {
             VStack(spacing: 3) {
                 Ico(IcoTen(rawValue: n.icon) ?? .circle, size: CGFloat(bo.coIcon ?? 24))
+                    .foregroundStyle(mauNut(n))
                 Text(n.ten).font(MayNhacView.chu(CGFloat(bo.coChu ?? 16))).lineLimit(1).minimumScaleFactor(0.75)
             }
             .foregroundStyle(Self.mau(bo.chuNut))

@@ -226,7 +226,7 @@ struct VuonHop: View {
                 Button { xoa() } label: {
                     PetView(cauHinh: kho.cauHinh, hanhDong: hanhDong, tiLe: 0.95)
                         .frame(width: 56, height: 62)
-                        .background(Palette.paperDeep, in: KhungPixel(p: 3))
+                        .background(Color.adaptive(light: 0xBFE3A0, dark: 0x3E7355), in: KhungPixel(p: 3))
                 }
                 .accessibilityLabel("Xoa đầu \(kho.cauHinh.ten)")
                 VStack(alignment: .leading, spacing: 3) {
