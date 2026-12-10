@@ -19,13 +19,13 @@ struct PetSan: View {
     private var soCa: Int { kho.soCa(model.attemptTimes) }
 
     var body: some View {
-        PetView(cauHinh: kho.cauHinh, hanhDong: hanhDong, coCanh: true, tiLe: 0.56)
+        PetView(cauHinh: kho.cauHinh, hanhDong: hanhDong, coCanh: true, tiLe: 0.64)
             .frame(height: 320)
             .contentShape(Rectangle())
             .onTapGesture { xoa() }
             .overlay(alignment: .top) { bongBong }
             .overlay(alignment: .bottom) { thanhNut }
-            .clipShape(RoundedRectangle(cornerRadius: Radius.hero, style: .continuous))
+            .clipShape(KhungPixel(p: 5, bac: 3))
             .accessibilityElement(children: .contain)
             .accessibilityLabel("\(kho.cauHinh.ten), cấp \(kho.cap)")
             .accessibilityAction(named: "Xoa đầu") { xoa() }
@@ -44,12 +44,12 @@ struct PetSan: View {
         ZStack {
             if let loi {
                 Text(loi)
-                    .font(.system(.callout, design: .rounded, weight: .semibold))
+                    .font(.system(.callout, design: .monospaced, weight: .bold))
                     .foregroundStyle(PetVe.muc)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, Space.l)
                     .padding(.vertical, 10)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: Radius.l, style: .continuous))
+                    .background(Color.white, in: KhungPixel())
                     .overlay(alignment: .bottom) {
                         MuiNhon().fill(Color.white).frame(width: 18, height: 10).offset(y: 9)
                     }
@@ -81,23 +81,23 @@ struct PetSan: View {
         HStack(spacing: Space.s) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(kho.cauHinh.ten), cấp \(kho.cap)")
-                    .font(.system(.footnote, design: .rounded, weight: .bold))
+                    .font(.system(.footnote, design: .monospaced, weight: .bold))
                     .foregroundStyle(PetVe.muc)
                     .lineLimit(1)
-                Capsule().fill(PetVe.muc.opacity(0.15))
+                Rectangle().fill(PetVe.muc.opacity(0.15))
                     .frame(width: 84, height: 6)
                     .overlay(alignment: .leading) {
-                        Capsule().fill(Color(hex: 0xF0506E)).frame(width: max(6, 84 * CGFloat(kho.tienCap)))
+                        Rectangle().fill(Color(hex: 0xF0506E)).frame(width: max(6, 84 * CGFloat(kho.tienCap)))
                     }
             }
             .padding(.horizontal, Space.m)
             .frame(minHeight: Size.tap)
-            .background(Color.white.opacity(0.88), in: Capsule())
+            .background(Color.white.opacity(0.88), in: KhungPixel())
             .animation(Motion.pop, value: kho.xp)
             Spacer(minLength: 0)
             Button { choAn() } label: {
                 HStack(spacing: 6) {
-                    CaIcon().frame(width: 26, height: 18)
+                    PetVat(ten: "vat_ca", px: 1.5).frame(width: 24, height: 15)
                     Text("\(soCa)")
                         .font(TypeScale.calloutStrong.monospacedDigit())
                         .contentTransition(.numericText())
@@ -105,7 +105,7 @@ struct PetSan: View {
                 .foregroundStyle(PetVe.muc)
                 .padding(.horizontal, Space.m)
                 .frame(minHeight: Size.tap)
-                .background(Color.white.opacity(0.88), in: Capsule())
+                .background(Color.white.opacity(0.88), in: KhungPixel())
             }
             .buttonStyle(PressScaleStyle(scale: 0.9))
             .accessibilityLabel("Cho ăn, còn \(soCa) con cá")
@@ -116,7 +116,7 @@ struct PetSan: View {
                 Ico(.wand, size: 20, weight: .semibold)
                     .foregroundStyle(PetVe.muc)
                     .frame(width: Size.tap, height: Size.tap)
-                    .background(Color.white.opacity(0.88), in: Circle())
+                    .background(Color.white.opacity(0.88), in: KhungPixel())
             }
             .buttonStyle(PressScaleStyle(scale: 0.9))
             .accessibilityLabel("Trang trí")
@@ -162,29 +162,15 @@ struct PetSan: View {
     }
 }
 
-/// Mũi nhọn của bong bóng nói.
+/// Mũi của bong bóng nói: bậc thang nhỏ dần.
 private struct MuiNhon: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path()
-        p.move(to: CGPoint(x: r.minX, y: r.minY))
-        p.addLine(to: CGPoint(x: r.midX, y: r.maxY))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
-        p.closeSubpath()
-        return p
-    }
-}
-
-/// Con cá nhỏ trên nút cho ăn.
-private struct CaIcon: View {
-    var body: some View {
-        Canvas { ctx, size in
-            var c = ctx
-            let k = size.width / 54
-            c.translateBy(x: size.width * 0.46, y: size.height / 2)
-            c.scaleBy(x: k, y: k)
-            c.fill(PetHinh.ca, with: .color(Color(hex: 0x6FB7E9)))
-            c.stroke(PetHinh.ca, with: .color(PetVe.muc), style: PetVe.net(5))
+        let b = r.height / 3
+        for i in 0..<3 {
+            let nua = r.width / 2 * (1 - CGFloat(i) / 3)
+            p.addRect(CGRect(x: r.midX - nua, y: r.minY + CGFloat(i) * b, width: nua * 2, height: b + 0.2))
         }
-        .accessibilityHidden(true)
+        return p
     }
 }

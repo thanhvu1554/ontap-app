@@ -14,7 +14,7 @@ struct PetTuDo: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PetView(cauHinh: kho.cauHinh, hanhDong: hanhDong, coCanh: true, tiLe: 0.66)
+            PetView(cauHinh: kho.cauHinh, hanhDong: hanhDong, coCanh: true, tiLe: 0.7)
                 .frame(height: 290)
                 .overlay(alignment: .topTrailing) {
                     Button { dismiss() } label: {
@@ -23,7 +23,7 @@ struct PetTuDo: View {
                             .foregroundStyle(PetVe.muc)
                             .padding(.horizontal, Space.l)
                             .frame(minHeight: Size.tap)
-                            .background(Color.white.opacity(0.88), in: Capsule())
+                            .background(Color.white.opacity(0.88), in: KhungPixel())
                     }
                     .buttonStyle(PressScaleStyle())
                     .padding(Space.l)
@@ -66,7 +66,7 @@ struct PetTuDo: View {
                             .foregroundStyle(n == ngan ? Palette.paper : Palette.ink)
                             .padding(.horizontal, Space.l)
                             .frame(minHeight: Size.tap)
-                            .background(n == ngan ? Palette.ink : Ink.wash, in: Capsule())
+                            .background(n == ngan ? Palette.ink : Ink.wash, in: KhungPixel())
                     }
                     .buttonStyle(PressScaleStyle())
                     .accessibilityAddTraits(n == ngan ? .isSelected : [])
@@ -129,7 +129,7 @@ private struct OMon<M: PetMon>: View {
     let lay: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.l, style: .continuous)
+        let shape = KhungPixel()
         Button {
             if khoa {
                 Haptics.fail()
@@ -139,9 +139,9 @@ private struct OMon<M: PetMon>: View {
             }
         } label: {
             VStack(spacing: Space.xs) {
-                PetView(cauHinh: thu, coCanh: laCanh, dong: false, tiLe: laCanh ? 0.6 : 0.95)
+                PetView(cauHinh: thu, coCanh: laCanh, dong: false, tiLe: laCanh ? 0.88 : 0.95)
                     .frame(height: 92)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
+                    .clipShape(KhungPixel(p: 3))
                     .opacity(khoa ? 0.35 : 1)
                 Text(khoa ? "Cấp \(mon.cap)" : mon.ten)
                     .font(TypeScale.caption.weight(.semibold))
@@ -152,7 +152,7 @@ private struct OMon<M: PetMon>: View {
             .padding(Space.s)
             .frame(maxWidth: .infinity)
             .background(Palette.card, in: shape)
-            .overlay(shape.strokeBorder(chon ? Palette.ink : Palette.rule, lineWidth: chon ? Stroke.bold : Stroke.hairline))
+            .overlay(shape.stroke(chon ? Palette.ink : Palette.rule, lineWidth: chon ? Stroke.bold : Stroke.hairline))
         }
         .buttonStyle(PressScaleStyle(scale: 0.94))
         .accessibilityLabel(khoa ? "\(mon.ten), mở ở cấp \(mon.cap)" : mon.ten)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Cảnh nền sau lưng pet, vẽ phẳng bằng Canvas; trời đổi theo giờ thật. Cảnh vẽ trong bề cao chuẩn 320.
+/// Cảnh nền sau lưng pet, vẽ pixel bằng Canvas; trời đổi theo giờ thật. Cảnh vẽ trong bề cao chuẩn 320.
 struct PetCanh {
     private let c: GraphicsContext
     private let w: CGFloat
@@ -25,15 +25,38 @@ struct PetCanh {
         }
     }
 
-    // MARK: Nét cơ bản
+    // MARK: Nét cơ bản (mọi thứ bám lưới pixel cạnh P)
+
+    private static let P: CGFloat = 5
+    private func bam(_ v: CGFloat) -> CGFloat { (v / Self.P).rounded() * Self.P }
 
     private func o(_ x: CGFloat, _ y: CGFloat, _ ww: CGFloat, _ hh: CGFloat, _ m: UInt32, bo: CGFloat = 0) {
-        let r = CGRect(x: x, y: y, width: ww, height: hh)
-        c.fill(Path(roundedRect: r, cornerRadius: bo), with: .color(Color(hex: m)))
+        let x0 = bam(x), y0 = bam(y)
+        let r = CGRect(x: x0, y: y0, width: max(Self.P, bam(x + ww) - x0), height: max(Self.P, bam(y + hh) - y0))
+        c.fill(Path(r), with: .color(Color(hex: m)))
     }
 
     private func vong(_ x: CGFloat, _ y: CGFloat, _ rx: CGFloat, _ ry: CGFloat, _ m: UInt32, mo: Double = 1) {
-        c.fill(PetVe.tron(x, y, rx, ry), with: .color(Color(hex: m, opacity: mo)))
+        let mau = Color(hex: m, opacity: mo)
+        let q = Self.P
+        if rx < 3 {
+            let a: CGFloat = rx > 2 ? q : q * 0.6
+            c.fill(Path(CGRect(x: bam(x), y: bam(y), width: a, height: a)), with: .color(mau))
+            return
+        }
+        var p = Path()
+        var yy = bam(y - ry)
+        let cuoi = min(y + ry, h)
+        while yy < cuoi {
+            let d = (yy + q / 2 - y) / ry
+            if abs(d) < 1 {
+                let nua = rx * (1 - d * d).squareRoot()
+                let x0 = bam(x - nua), x1 = bam(x + nua)
+                if x1 > x0 { p.addRect(CGRect(x: x0, y: yy, width: x1 - x0, height: q + 0.2)) }
+            }
+            yy += q
+        }
+        c.fill(p, with: .color(mau))
     }
 
     private func may(_ x: CGFloat, _ y: CGFloat, _ s: CGFloat) {
@@ -90,9 +113,8 @@ struct PetCanh {
             let x = w * (0.04 + 0.115 * CGFloat(i))
             let y = dat - 6 + CGFloat((i * 13) % 18)
             let l = CGFloat(sin(t * 1.6 + Double(i))) * 2
-            o(x - 1 + l / 2, y, 2, 10, 0x3F8A44)
+            o(x, y, 5, 10, 0x3F8A44)
             vong(x + l, y, 4.5, 4.5, hoa[i % 3])
-            vong(x + l, y, 1.8, 1.8, 0xE79A2B)
         }
     }
 
@@ -106,13 +128,12 @@ struct PetCanh {
             let y = dat - 60 + CGFloat(i) * 17
             let nhip = 1.1 + Double(i) * 0.3
             var x: CGFloat = -20
-            p.move(to: CGPoint(x: x, y: y))
             while x < w + 20 {
-                let lech = sin(Double(x) * 0.05 + t * nhip) * 3
-                p.addLine(to: CGPoint(x: x, y: y + CGFloat(lech)))
-                x += 8
+                let lech = sin(Double(x) * 0.05 + t * nhip)
+                p.addRect(CGRect(x: x, y: bam(y) + (lech > 0 ? Self.P : 0), width: lech > 0.7 || lech < -0.7 ? 15 : 0, height: Self.P))
+                x += 15
             }
-            c.stroke(p, with: .color(Color.white.opacity(0.45)), style: PetVe.net(2.5))
+            c.fill(p, with: .color(Color.white.opacity(0.5)))
         }
         let song = CGFloat(sin(t * 0.9)) * 4
         vong(w * 0.5, dat + 46 + song, w * 0.85, 66, 0xFFFFFF, mo: 0.8)

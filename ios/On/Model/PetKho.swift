@@ -37,31 +37,6 @@ struct PetCauHinh: Codable, Equatable, Sendable {
             }
         }
         var cap: Int { 1 }
-        var mau: Color {
-            switch self {
-            case .cam: return Color(hex: 0xF6B26B)
-            case .kem: return Color(hex: 0xF7F3EE)
-            case .nau: return Color(hex: 0xB98A63)
-            case .khoi: return Color(hex: 0x5A5F73)
-            case .hong: return Color(hex: 0xF4B8C4)
-            case .tim: return Color(hex: 0x8E86C9)
-            case .xanh: return Color(hex: 0x79B79B)
-            case .troi: return Color(hex: 0x7FB2E5)
-            }
-        }
-        /// Màu bụng, mặt nạ.
-        var sang: Color {
-            switch self {
-            case .cam: return Color(hex: 0xFFF1DD)
-            case .kem: return Color(hex: 0xFFFFFF)
-            case .nau: return Color(hex: 0xF0DCC2)
-            case .khoi: return Color(hex: 0xE9EAF1)
-            case .hong: return Color(hex: 0xFFF1F3)
-            case .tim: return Color(hex: 0xEDEAFB)
-            case .xanh: return Color(hex: 0xF0FAF2)
-            case .troi: return Color(hex: 0xEDF5FD)
-            }
-        }
     }
 
     enum HoaVan: String, PetMon {
