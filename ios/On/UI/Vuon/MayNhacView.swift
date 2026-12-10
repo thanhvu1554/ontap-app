@@ -477,7 +477,7 @@ private struct NetNut: View {
 }
 
 /// Nền tối dần theo từng bậc, để chữ trắng đọc được trên mọi cảnh.
-private struct NenBac: View {
+struct NenBac: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(0..<6, id: \.self) { i in Color.black.opacity(Double(i + 1) * 0.1).frame(height: 8) }

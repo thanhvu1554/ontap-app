@@ -7,67 +7,39 @@ import SwiftUI
 struct HomeView: View {
     @Bindable var model: AppModel
     @Namespace private var monNS
-    @Environment(\.colorScheme) private var scheme
     @State private var huong: Edge = .trailing
-    @State private var cao: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var mon: MonHoc { model.mon }
     private var sac: SacMon { SacMon(model.mon) }
 
     var body: some View {
-        let vuon = ThemeState.shared.laVuon
+        Group {
+            if ThemeState.shared.laVuon { HomeVuon(model: model) { chon($0) } } else { banHoc }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .animation(Motion.swap, value: mon)
+    }
+
+    private var banHoc: some View {
         ScrollView {
-            if vuon {
-                VStack(spacing: 0) {
-                    VStack(spacing: 0) {
-                        header.padding(.horizontal, Space.l).zIndex(1)
-                        // trời cao thêm cho cảnh làng vừa kín một màn hình
-                        Color.clear.frame(height: max(0, min(250, cao - 680)))
-                        VuonLang(model: model) { chon($0) }
-                    }
-                    .background(VuonAnh.troi(scheme))
-                    BoAo { model.open(.mayNhac) }
-                    VStack(alignment: .leading, spacing: Space.xl) {
-                        VuonHop(model: model)
-                        capNhat
-                        noiDung
-                    }
-                    .padding(.horizontal, Space.l)
-                    .padding(.top, -40)   // hộp thoại nằm đè lên bãi cỏ tan dần của bờ ao
-                    .padding(.bottom, Space.xl)
-                    ChanVuon()
-                }
-                .background { GachCo() }
-            } else {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    header
-                    capNhat
-                    PetSan(model: model)
-                    MonSwitcher(model: model, ns: monNS) { chon($0) }
-                    noiDung
-                }
-                .padding(.horizontal, Space.l)
-                .padding(.bottom, 96)
+            VStack(alignment: .leading, spacing: Space.xl) {
+                header
+                capNhat
+                PetSan(model: model)
+                MonSwitcher(model: model, ns: monNS) { chon($0) }
+                noiDung
             }
+            .padding(.horizontal, Space.l)
+            .padding(.bottom, 96)
         }
         .scrollIndicators(.hidden)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.bottom } action: { cao = $0 }
-        .background {
-            VStack(spacing: 0) {
-                if vuon { VuonAnh.troi(scheme) }
-                Palette.paper
-            }
-            .ignoresSafeArea()
-        }
-        .overlay { if vuon { HatBay().ignoresSafeArea() } }
+        .background { Palette.paper.ignoresSafeArea() }
         .overlay(alignment: .bottomTrailing) { askButton }
-        .toolbar(.hidden, for: .navigationBar)
         .refreshable {
             await model.refreshHealth()
             await model.refreshBundle()
         }
-        .animation(Motion.swap, value: mon)
     }
 
     @ViewBuilder
@@ -152,7 +124,7 @@ struct HomeView: View {
                 }
                 statusDot
             }
-            .foregroundStyle(ThemeState.shared.laVuon ? VuonAnh.chuTroi(scheme) : Palette.ink)
+            .foregroundStyle(Palette.ink)
         }
         .padding(.top, Space.xs)
     }

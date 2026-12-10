@@ -209,6 +209,8 @@ struct VuonLang: View {
 /// Hộp thoại kiểu trò chơi: chân dung pet, lời nói về việc học hôm nay, cấp, cho ăn, tủ đồ.
 struct VuonHop: View {
     let model: AppModel
+    /// Bản một hàng, nổi trên phông nền trang chủ.
+    var gon = false
     @State private var kho = PetKho.shared
     @State private var hanhDong = PetHanhDong.thuong
     @State private var loiRieng: String?
@@ -217,7 +219,51 @@ struct VuonHop: View {
 
     private var soCa: Int { kho.soCa(model.attemptTimes) }
 
+    @ViewBuilder
+    private var noiDung: some View {
+        if gon {
+            HStack(spacing: Space.s) {
+                Button { xoa() } label: {
+                    PetView(cauHinh: kho.cauHinh, hanhDong: hanhDong, tiLe: 0.95)
+                        .frame(width: 56, height: 62)
+                        .background(Palette.paperDeep, in: KhungPixel(p: 3))
+                }
+                .accessibilityLabel("Xoa đầu \(kho.cauHinh.ten)")
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("\(kho.cauHinh.ten), cấp \(kho.cap)").font(MayNhacView.chu(18)).foregroundStyle(Palette.accent).lineLimit(1)
+                    Text(loiRieng ?? loi)
+                        .font(MayNhacView.chu(17, dam: false))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    thanhCap
+                }
+                nutCa
+                nutTu
+            }
+            .buttonStyle(PressScaleStyle(scale: 0.94))
+            .frame(minHeight: 68)
+        } else {
+            hopTo
+        }
+    }
+
     var body: some View {
+        noiDung
+        .padding(gon ? Space.s : Space.m)
+        .surface()
+        .onAppear {
+            if model.options.mock { kho.dungMau() }
+            if model.options.screen == .pet { moTu = true }
+        }
+        .onChange(of: model.mon) { loiRieng = nil }
+        .sheet(isPresented: $moTu) {
+            PetTuDo(kho: kho).presentationCornerRadius(0).kieuGiaoDien()
+        }
+    }
+
+    private var hopTo: some View {
         VStack(spacing: Space.m) {
             HStack(alignment: .center, spacing: Space.m) {
                 Button { xoa() } label: {
@@ -244,16 +290,6 @@ struct VuonHop: View {
                 nutTu
             }
             .buttonStyle(PressScaleStyle(scale: 0.92))
-        }
-        .padding(Space.m)
-        .surface()
-        .onAppear {
-            if model.options.mock { kho.dungMau() }
-            if model.options.screen == .pet { moTu = true }
-        }
-        .onChange(of: model.mon) { loiRieng = nil }
-        .sheet(isPresented: $moTu) {
-            PetTuDo(kho: kho).presentationCornerRadius(0).kieuGiaoDien()
         }
     }
 
