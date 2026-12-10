@@ -6,6 +6,10 @@ on:
       - "ios/**"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
+    inputs:
+      chi:
+        description: Chỉ chụp các màn này (cách nhau bằng dấu cách), bỏ trống là chụp hết
+        default: ""
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -89,6 +93,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD" | head -n 150
 
       - name: Screenshots (mock, sáng + tối)
+        env:
+          CHI: ${{ inputs.chi }}
         run: bash ios/scripts/screenshots.sh "$DERIVED/Build/Products/Debug-iphonesimulator/On.app" screenshots
 
       - uses: actions/upload-artifact@v4

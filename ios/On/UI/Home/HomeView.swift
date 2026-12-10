@@ -18,6 +18,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: Space.xl) {
                 header
                 if let ban = CapNhatCard.banMoi(model.health) { CapNhatCard(ban: ban) }
+                PetSan(model: model)
                 MonSwitcher(model: model, ns: monNS) { chon($0) }
                 hero
                 Group {
@@ -106,10 +107,6 @@ struct HomeView: View {
                 statusDot
             }
             .foregroundStyle(Palette.ink)
-            Text("Hôm nay ôn gì?")
-                .font(TypeScale.greeting)
-                .foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
         }
         .padding(.top, Space.xs)
     }
