@@ -24,17 +24,18 @@ struct HomeView: View {
                         VuonLang(model: model) { chon($0) }
                     }
                     .background(VuonAnh.troi(scheme))
+                    BoAo()
                     VStack(alignment: .leading, spacing: Space.xl) {
                         VuonHop(model: model)
                         capNhat
                         noiDung
                     }
                     .padding(.horizontal, Space.l)
-                    .padding(.top, Space.l)
+                    .padding(.top, -116)   // hộp thoại nằm đè lên bãi cỏ tan dần của bờ ao
                     .padding(.bottom, Space.xl)
-                    VuonVien().padding(.bottom, 64)
+                    ChanVuon()
                 }
-                .background(Palette.paper)
+                .background { GachCo() }
             } else {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     header
@@ -55,6 +56,7 @@ struct HomeView: View {
             }
             .ignoresSafeArea()
         }
+        .overlay { if vuon { HatBay().ignoresSafeArea() } }
         .overlay(alignment: .bottomTrailing) { askButton }
         .toolbar(.hidden, for: .navigationBar)
         .refreshable {

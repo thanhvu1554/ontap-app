@@ -201,15 +201,15 @@ struct PressScaleStyle: ButtonStyle {
     }
 }
 
-/// Rung nhẹ. `enabled` đồng bộ từ Cài đặt ("Rung nhẹ") nên mọi nơi gọi đều tôn trọng lựa chọn của người dùng.
+/// Rung nhẹ, kèm tiếng pixel ở kiểu Vườn (`AmThanh`). `enabled` đồng bộ từ Cài đặt ("Rung nhẹ") nên mọi nơi gọi đều tôn trọng lựa chọn của người dùng.
 @MainActor
 enum Haptics {
     static var enabled = true
 
-    static func tap() { if enabled { UIImpactFeedbackGenerator(style: .light).impactOccurred() } }
-    static func select() { if enabled { UISelectionFeedbackGenerator().selectionChanged() } }
-    static func ok() { if enabled { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
-    static func fail() { if enabled { UINotificationFeedbackGenerator().notificationOccurred(.error) } }
+    static func tap() { AmThanh.shared.choi(.cham); if enabled { UIImpactFeedbackGenerator(style: .light).impactOccurred() } }
+    static func select() { AmThanh.shared.choi(.chon); if enabled { UISelectionFeedbackGenerator().selectionChanged() } }
+    static func ok() { AmThanh.shared.choi(.dung); if enabled { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
+    static func fail() { AmThanh.shared.choi(.sai); if enabled { UINotificationFeedbackGenerator().notificationOccurred(.error) } }
 }
 
 /// Nét parabol + chấm tự vẽ: dấu hiệu riêng của app.

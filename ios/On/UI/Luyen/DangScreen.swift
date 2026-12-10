@@ -76,7 +76,7 @@ struct DangScreen: View {
                 .scrollDismissesKeyboard(.interactively)
             }
         }
-        .background(Palette.paper.ignoresSafeArea())
+        .background { NenVuon(bo: false) }
         .navigationTitle(ma)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

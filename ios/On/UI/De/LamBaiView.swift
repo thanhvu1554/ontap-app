@@ -359,7 +359,7 @@ private struct BanDoCauView: View {
                 }
                 .padding(Space.l)
             }
-            .background(Palette.paper.ignoresSafeArea())
+            .background { NenVuon(bo: false) }
             .navigationTitle("Bản đồ câu")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic) }

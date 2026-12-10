@@ -83,7 +83,7 @@ struct NNLuyenView: View {
 
     var body: some View {
         ZStack {
-            Palette.paper.ignoresSafeArea()
+            NenVuon(bo: false)
             if xong {
                 ketQua
             } else if i < cau.count {

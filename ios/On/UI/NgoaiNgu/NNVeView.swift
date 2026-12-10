@@ -22,7 +22,7 @@ struct NNVeView: View {
 
     var body: some View {
         ZStack {
-            Palette.paper.ignoresSafeArea()
+            NenVuon(bo: false)
             if i < muc.count {
                 noiDung(muc[i])
             } else if !muc.isEmpty {

@@ -42,7 +42,7 @@ struct ChatScreen: View {
                 .padding(.bottom, Space.s)
                 .padding(.top, Space.xs)
         }
-        .background(Palette.paper.ignoresSafeArea())
+        .background { NenVuon(bo: false) }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { titleView }

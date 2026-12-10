@@ -32,7 +32,7 @@ struct TomTatScreen: View {
                     .padding(.top, 60)
             }
         }
-        .background(Palette.paper.ignoresSafeArea())
+        .background { NenVuon(bo: false) }
         .navigationTitle("Tóm tắt \(cd)")
         .navigationBarTitleDisplayMode(.inline)
     }

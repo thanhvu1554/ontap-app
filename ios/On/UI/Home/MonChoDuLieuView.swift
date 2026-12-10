@@ -86,7 +86,7 @@ struct MonChoDuLieuView: View {
                     .padding(.horizontal, Space.l)
                     .padding(.top, Space.l)
             }
-            .background(Palette.paper.ignoresSafeArea())
+            .background { NenVuon() }
             .navigationBarTitleDisplayMode(.inline)
         }
     }

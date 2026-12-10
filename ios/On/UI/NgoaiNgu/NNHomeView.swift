@@ -6,6 +6,7 @@ struct NNHomeView: View {
     @Namespace private var glassNS
 
     private var nn: NgoaiNguStore { model.nn }
+    private var vuon: Bool { ThemeState.shared.laVuon }
 
     var body: some View {
         ScrollView {
@@ -27,7 +28,7 @@ struct NNHomeView: View {
             .padding(.bottom, Space.xxl)
             .animation(Motion.smooth, value: nn.lang)
         }
-        .background(Palette.paper.ignoresSafeArea())
+        .background { NenVuon() }
         .navigationTitle("Ngoại ngữ")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await nn.load(base: model.settings.baseURL) }
@@ -80,12 +81,16 @@ struct NNHomeView: View {
                     } label: {
                         Text(nn.data[code]?.ten ?? code)
                             .font(TypeScale.calloutStrong)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, Space.l)
+                            // kiểu Vườn: viên là khung giấy ngà nên chữ phải là mực, trắng thì mất hút
+                            .foregroundStyle(vuon && !on ? Palette.ink : .white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .padding(.horizontal, vuon ? Space.m : Space.l)
                             .frame(minHeight: Size.tap)
                     }
                     .buttonStyle(.plain)
-                    .kinh(on ? .regular.tint(.white.opacity(0.28)).interactive() : .regular.interactive(), in: .capsule)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .kinh(on ? .regular.tint(vuon ? NNLangStyle.of(code).colors[1] : Color.white.opacity(0.28)).interactive() : .regular.interactive(), in: .capsule)
                     .glassEffectID(code, in: glassNS)
                 }
             }
@@ -95,7 +100,7 @@ struct NNHomeView: View {
     private func statChip(_ text: String, symbol: String) -> some View {
         Label { Text(text) } icon: { Ico(sf: symbol) }
             .font(TypeScale.caption.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(vuon ? Palette.ink : .white)
             .padding(.horizontal, Space.m)
             .padding(.vertical, 6)
             .kinh(.regular, in: .capsule)

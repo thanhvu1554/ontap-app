@@ -14,7 +14,7 @@ extension View {
     /// Nền giấy cho màn con. `large`: tiêu đề lớn của thanh điều hướng (màn danh sách, tạo, nạp).
     func deScreen(large: Bool = false) -> some View {
         self
-            .background(Palette.paper.ignoresSafeArea())
+            .background { NenVuon() }
             .navigationBarTitleDisplayMode(large ? .large : .inline)
     }
 }

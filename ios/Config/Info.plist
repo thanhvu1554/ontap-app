@@ -28,6 +28,8 @@
 	<true/>
 	<key>OnDefaultHost</key>
 	<string>$(ON_DEFAULT_HOST)</string>
+	<key>OnKhoa</key>
+	<string></string>
 	<key>NSCameraUsageDescription</key>
 	<string>Ôn dùng camera để chụp đề hoặc vở rồi hỏi bot.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -48,7 +48,7 @@ struct PetTuDo: View {
                     .padding(.bottom, Space.xl)
             }
         }
-        .background(Palette.paper.ignoresSafeArea())
+        .background { NenVuon() }
         .onAppear { tenMoi = kho.cauHinh.ten }
         .onDisappear { luuTen() }
     }

@@ -114,6 +114,7 @@ final class NNSpeech {
         task?.cancel()
         engine = nil; task = nil; request = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        AmThanh.shared.traPhien()
     }
 
     // MARK: Phần chạy ngoài MainActor

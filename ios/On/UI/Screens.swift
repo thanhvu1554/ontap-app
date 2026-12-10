@@ -115,7 +115,7 @@ struct PlaceholderScreen: View {
         }
         .padding(.horizontal, Space.xl)
         .frame(maxWidth: .infinity, maxHeight: embedded ? nil : .infinity)
-        .background { if !embedded { Palette.paper.ignoresSafeArea() } }
+        .background { if !embedded { NenVuon() } }
         .navigationTitle(embedded ? "" : title)
         .navigationBarTitleDisplayMode(.inline)
     }

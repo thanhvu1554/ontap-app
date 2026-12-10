@@ -71,7 +71,7 @@ struct DrawerView: View {
                 .padding(.vertical, Space.s)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.paper.ignoresSafeArea())
+        .background { NenVuon() }
         .confirmationDialog(
             "Xóa hội thoại này?",
             isPresented: Binding(get: { xoaChat != nil }, set: { if !$0 { xoaChat = nil } }),

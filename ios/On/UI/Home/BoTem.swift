@@ -61,7 +61,7 @@ struct BoTemCard: View {
                     }
                     .padding(Space.l)
                 }
-                .background(Palette.paper.ignoresSafeArea())
+                .background { NenVuon() }
                 .navigationTitle("Bộ tem \(model.mon.tenNgan)")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { caBo = false } }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic) }

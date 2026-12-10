@@ -51,7 +51,7 @@ struct LuyenHomeView: View {
                 ProgressView("Đang tải dữ liệu…").padding(.top, 80)
             }
         }
-        .background(Palette.paper.ignoresSafeArea())
+        .background { NenVuon() }
         .navigationTitle("Luyện theo dạng")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Tìm dạng, mã, từ khoá")

@@ -52,9 +52,13 @@ struct SettingsView: View {
                     .listRowInsets(EdgeInsets(top: Space.m, leading: Space.m, bottom: Space.m, trailing: Space.m))
                 if ThemeState.shared.laVuon {
                     Toggle("Pet học cùng ở màn học", isOn: $settings.canhHoc)
+                    Toggle("Tiếng động", isOn: $settings.tieng)
+                    Toggle("Nhạc nền làng", isOn: $settings.nhacNen)
                 }
                 ChonMenu(nhan: "Sáng, tối", muc: [("system", "Theo hệ thống"), ("light", "Sáng"), ("dark", "Tối")], chon: $settings.theme)
-            } header: { Text("Giao diện") }
+            } header: { Text("Giao diện") } footer: {
+                if ThemeState.shared.laVuon { Text("Đang nghe nhạc thì nhạc nền tự tắt, tiếng động nhỏ lại.") }
+            }
             .listRowBackground(Palette.card)
 
             Section {
@@ -158,7 +162,7 @@ struct SettingsView: View {
             if ThemeState.shared.laVuon { List { cacMuc } } else { Form { cacMuc } }
         }
         .scrollContentBackground(.hidden)
-        .background(Palette.paper.ignoresSafeArea())
+        .background { NenVuon() }
         .navigationTitle("Cài đặt")
         .navigationBarTitleDisplayMode(.inline)
         .scrollDismissesKeyboard(.interactively)

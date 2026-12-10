@@ -16,6 +16,7 @@ final class HTTPTransport: OnTransport {
         cfg.timeoutIntervalForRequest = 35
         cfg.timeoutIntervalForResource = 24 * 3600
         cfg.requestCachePolicy = .reloadIgnoringLocalCacheData
+        cfg.httpAdditionalHeaders = CuaMayChu.header(base)
         session = URLSession(configuration: cfg)
     }
 
@@ -39,7 +40,7 @@ final class HTTPTransport: OnTransport {
 
     private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let (data, resp) = try await session.data(for: request)
-        guard let http = resp as? HTTPURLResponse else { throw TransportError.badResponse }
+        guard let http = resp as? HTTPURLResponse, CuaMayChu.dung(http) else { throw TransportError.badResponse }
         guard (200..<300).contains(http.statusCode) || http.statusCode == 304 else {
             let loi = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.loi
             throw TransportError.http(status: http.statusCode, loi: loi)

@@ -30,7 +30,7 @@ struct ChuongScreen: View {
                 ProgressView().padding(.top, 80)
             }
         }
-        .background(Palette.paper.ignoresSafeArea())
+        .background { NenVuon() }
         .navigationTitle(cd)
         .navigationBarTitleDisplayMode(.inline)
     }

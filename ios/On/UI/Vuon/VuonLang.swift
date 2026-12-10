@@ -107,6 +107,7 @@ struct VuonLang: View {
         }
         tu = den
         moc = Date().timeIntervalSinceReferenceDate
+        AmThanh.shared.choi(.di)
         chon(m)
     }
 
@@ -305,6 +306,7 @@ struct VuonHop: View {
 
     private func xoa() {
         Haptics.tap()
+        AmThanh.shared.choi(.xoa)
         dien(.vui(moc: Date().timeIntervalSinceReferenceDate), nil)
     }
 
@@ -315,10 +317,11 @@ struct VuonHop: View {
             return
         }
         Haptics.select()
+        AmThanh.shared.choi(.an)
         let len = withAnimation(Motion.pop) { kho.choAn() }
         let cau = len ? "Lên cấp \(kho.cap)! Xem đồ mới đi." : "Măm măm. Còn \(kho.conLenCap) con nữa lên cấp."
         dien(.an(moc: Date().timeIntervalSinceReferenceDate), cau)
-        if len { Haptics.ok() }
+        if len { AmThanh.shared.choi(.lencap) }
     }
 
     private func dien(_ h: PetHanhDong, _ s: String?) {

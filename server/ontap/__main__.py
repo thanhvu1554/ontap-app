@@ -2,6 +2,7 @@
 import argparse
 import os
 import sys
+import threading
 
 from .app import App
 from .http import make_server
@@ -12,6 +13,8 @@ def main():
     ap.add_argument("--root", default=os.path.expanduser("~/Ontap"), help="thư mục Ontap (có hethong/)")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--cong-khai", type=int, default=0, help="cổng localhost cho Cloudflare Tunnel (0: tắt)")
+    ap.add_argument("--khoa", default=os.path.expanduser("~/.on-khoa"), help="file chứa khóa của cửa công khai")
     a = ap.parse_args()
     if not os.path.isdir(os.path.join(a.root, "hethong")):
         sys.exit(f"Không thấy {a.root}/hethong: sai --root?")
@@ -19,6 +22,17 @@ def main():
     app.start()
     srv = make_server(app, a.host, a.port)
     print(f"Ôn: http://{a.host}:{a.port}/  root={app.root}", flush=True)
+    if a.cong_khai:
+        khoa = ""
+        if os.path.isfile(a.khoa):
+            with open(a.khoa, encoding="utf-8") as f:
+                khoa = f.read().strip()
+        if len(khoa) < 32:
+            print("Cửa công khai TẮT: thiếu khóa (≥ 32 ký tự) ở", a.khoa, flush=True)
+        else:
+            ck = make_server(app, "127.0.0.1", a.cong_khai, khoa)
+            threading.Thread(target=ck.serve_forever, daemon=True).start()
+            print(f"Cửa công khai: 127.0.0.1:{a.cong_khai}", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

@@ -395,7 +395,7 @@ private struct XemLaiSheet: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .background(Palette.paper.ignoresSafeArea())
+            .background { NenVuon(bo: false) }
             .navigationTitle("\(trang + 1)/\(de.cau.count)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic) }

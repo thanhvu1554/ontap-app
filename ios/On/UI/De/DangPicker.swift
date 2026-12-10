@@ -108,7 +108,7 @@ struct DangChonMotSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Palette.paper.ignoresSafeArea())
+            .background { NenVuon() }
             .navigationTitle("Đổi dạng · \(LoaiTen.ten(loai))")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $tim, placement: .navigationBarDrawer(displayMode: .always), prompt: "Tìm mã hoặc tên dạng")
@@ -170,7 +170,7 @@ struct DangChonNhieuSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Palette.paper.ignoresSafeArea())
+            .background { NenVuon() }
             .navigationTitle("Chọn dạng · \(chon.count)")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $tim, placement: .navigationBarDrawer(displayMode: .always), prompt: "Tìm mã hoặc tên dạng")

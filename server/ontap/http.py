@@ -1,6 +1,7 @@
 """HTTP/1.1 keep-alive: API /api/v1, SSE, và /web + /api/tiendo cũ (tương thích server.py)."""
 import gzip
 import hashlib
+import hmac
 import json
 import mimetypes
 import os
@@ -30,7 +31,9 @@ class Server(ThreadingHTTPServer):
     request_queue_size = 32
 
 
-def tao_handler(app):
+def tao_handler(app, khoa=None):
+    """`khoa`: cửa công khai (sau Cloudflare Tunnel). Không kèm đúng khóa thì mọi đường dẫn, mọi phương thức
+    chỉ nhận HELLO WORLD!, không lộ gì về máy chủ."""
     class H(SimpleHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         app = None  # gán ngay sau khi định nghĩa lớp
@@ -50,8 +53,33 @@ def tao_handler(app):
             if os.environ.get("ONTAP_LOG") or (args and str(args[1])[:1] == "5"):
                 sys.stderr.write("%s %s\n" % (time.strftime("%H:%M:%S"), fmt % args))
 
+        def _co_khoa(self):
+            co = (getattr(self, "headers", None) or {}).get("X-Ontap-Key") or ""
+            return hmac.compare_digest(co.encode("utf-8", "replace"), khoa.encode())
+
+        def _hello(self):
+            b = b"HELLO WORLD!"
+            self.close_connection = True  # không đọc body của khách lạ
+            if not hasattr(self, "request_version") or not self.request_version:
+                self.request_version = "HTTP/1.1"
+            self.send_response_only(200)
+            for k, v in (("Content-Type", "text/plain; charset=utf-8"), ("Content-Length", str(len(b))),
+                         ("Cache-Control", "no-store"), ("Cloudflare-CDN-Cache-Control", "no-store"),
+                         ("X-Robots-Tag", "noindex"), ("Connection", "close")):
+                self.send_header(k, v)
+            SimpleHTTPRequestHandler.end_headers(self)
+            if getattr(self, "command", None) != "HEAD":
+                self.wfile.write(b)
+
+        def send_error(self, code, message=None, explain=None):
+            if khoa is not None and not self._co_khoa():
+                return self._hello()
+            super().send_error(code, message, explain)
+
         def end_headers(self):
             self.send_header("X-Ontap-Api", "1")
+            if khoa is not None:  # Cloudflare không được giữ bản sao nội dung riêng ở biên
+                self.send_header("Cloudflare-CDN-Cache-Control", "no-store")
             if not self.path.startswith("/api/v1") and (
                     self.path.startswith(("/web/data/", "/api/")) or self.path.split("?")[0].endswith(".html")):
                 self.send_header("Cache-Control", "no-cache")
@@ -105,7 +133,7 @@ def tao_handler(app):
             return o
 
         def _etag304(self, tag, data, ctype, gz_ok=True, extra=None):
-            if tag and tag in [x.strip() for x in (self.headers.get("If-None-Match") or "").split(",")]:
+            if tag and tag in [x.strip().removeprefix("W/") for x in (self.headers.get("If-None-Match") or "").split(",")]:
                 self.send_response(304)
                 self.send_header("ETag", tag)
                 self.send_header("Content-Length", "0")
@@ -173,6 +201,8 @@ def tao_handler(app):
 
         def _chay(self, method):
             try:
+                if khoa is not None and not self._co_khoa():
+                    return self._hello()
                 self._route(method)
             except ApiError as e:
                 self._loi(e.code, e.loi, e.ma)
@@ -191,6 +221,7 @@ def tao_handler(app):
         def do_PUT(self): self._chay("PUT")
         def do_DELETE(self): self._chay("DELETE")
         def do_PATCH(self): self._chay("PATCH")
+        def do_OPTIONS(self): self._chay("OPTIONS")
 
     H.app = app
     return H
@@ -215,7 +246,7 @@ def r_models(h, m, q):
 def r_bundle(h, m, q):
     mon = mon_of(h, q)
     tag, gz = h.app.hoc.bundle(mon)
-    if tag in [x.strip() for x in (h.headers.get("If-None-Match") or "").split(",")]:
+    if tag in [x.strip().removeprefix("W/") for x in (h.headers.get("If-None-Match") or "").split(",")]:
         h.send_response(304)
         h.send_header("ETag", tag)
         h.send_header("Content-Length", "0")
@@ -399,5 +430,5 @@ ROUTES = [(m, re.compile(rx), fn) for m, rx, fn in [
 ]]
 
 
-def make_server(app, host="127.0.0.1", port=8080):
-    return Server((host, port), tao_handler(app))
+def make_server(app, host="127.0.0.1", port=8080, khoa=None):
+    return Server((host, port), tao_handler(app, khoa))

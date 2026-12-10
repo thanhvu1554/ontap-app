@@ -60,7 +60,10 @@ final class AppModel {
     var chats: [ChatSummary] = []
     var connection: Connection = .unknown
     var path: [Route] = [] {
-        didSet { capNhatSac() }
+        didSet {
+            capNhatSac()
+            AmThanh.shared.im = path.contains(where: \.laNgoaiNgu)
+        }
     }
     var drawerOpen = false
     private(set) var attemptTimes: [Int64]
@@ -148,6 +151,7 @@ final class AppModel {
     // MARK: Khởi động
 
     func start() async {
+        AmThanh.shared.hien(true)
         if !options.mock {
             // Môn đang chọn trước để màn chính có nội dung ngay; các môn khác sau.
             let thuTu = [mon] + MonHoc.allCases.filter { $0 != mon }
@@ -175,6 +179,7 @@ final class AppModel {
     }
 
     func sceneChanged(_ phase: ScenePhase) {
+        AmThanh.shared.hien(phase == .active)
         switch phase {
         case .active:
             // Không cần chờ có gói dữ liệu: lần đầu mở khi mất mạng thì goi nil, nhưng kênh sự kiện vẫn phải tự nối lại được.

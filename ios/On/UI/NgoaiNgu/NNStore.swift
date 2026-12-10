@@ -147,15 +147,16 @@ final class NgoaiNguStore {
             var req = URLRequest(url: url)
             req.cachePolicy = .reloadIgnoringLocalCacheData
             req.timeoutInterval = 15
+            for (k, v) in CuaMayChu.header(base) { req.setValue(v, forHTTPHeaderField: k) }
             let (raw, resp) = try await URLSession.shared.data(for: req)
-            guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+            guard let http = resp as? HTTPURLResponse, http.statusCode == 200, CuaMayChu.dung(http) else { throw URLError(.badServerResponse) }
             let d = try Self.decode(raw)
             data = d
             loi = nil
             try? raw.write(to: file, options: .atomic)
             if data[lang] == nil, let first = langs.first { lang = first }
         } catch {
-            if data.isEmpty { loi = "Không tải được bài học. Kiểm tra Tailscale và máy chủ trong Cài đặt." }
+            if data.isEmpty { loi = "Không tải được bài học. Kiểm tra mạng và máy chủ trong Cài đặt." }
         }
     }
 
@@ -172,18 +173,20 @@ final class NgoaiNguStore {
         if FileManager.default.fileExists(atPath: f.path) { return f }
         guard let base else { return nil }
         let url = base.appendingPathComponent("web/audio/\(lang)/\(name).mp3")
-        guard let res = try? await URLSession.shared.data(from: url),
-              (res.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        var req = URLRequest(url: url)
+        for (k, v) in CuaMayChu.header(base) { req.setValue(v, forHTTPHeaderField: k) }
+        guard let res = try? await URLSession.shared.data(for: req),
+              let http = res.1 as? HTTPURLResponse, http.statusCode == 200, CuaMayChu.dung(http) else { return nil }
         try? res.0.write(to: f, options: .atomic)
         return f
     }
 
-    /// Phát một mp3; nghe được cả khi gạt nút im lặng (phiên .playback).
+    /// Phát một mp3; nghe được cả khi gạt nút im lặng (phiên .playback), không dừng nhạc người dùng đang nghe.
     func play(_ lang: String, _ name: String?) {
         guard let name else { return }
         Task {
             guard let f = await fetchAudio(lang, name) else { Haptics.fail(); return }
-            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try? AVAudioSession.sharedInstance().setActive(true)
             player?.stop()
             guard let p = try? AVAudioPlayer(contentsOf: f) else { return }
@@ -198,6 +201,7 @@ final class NgoaiNguStore {
                 try? await Task.sleep(for: .seconds(dur + 0.1))
                 guard !Task.isCancelled else { return }
                 self?.playing = nil
+                AmThanh.shared.traPhien()
             }
         }
     }
