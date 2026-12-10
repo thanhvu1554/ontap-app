@@ -1,6 +1,7 @@
 """python3 -m ontap --root ~/Ontap --port 8080 [--host 0.0.0.0]"""
 import argparse
 import os
+import signal
 import sys
 import threading
 
@@ -33,6 +34,13 @@ def main():
             ck = make_server(app, "127.0.0.1", a.cong_khai, khoa)
             threading.Thread(target=ck.serve_forever, daemon=True).start()
             print(f"Cửa công khai: 127.0.0.1:{a.cong_khai}", flush=True)
+
+    def dung(*_):  # tắt bằng tmux kill-session (SIGHUP) hay kill: vẫn phải đóng Claude con, không để mồ côi ăn RAM
+        raise KeyboardInterrupt
+
+    for ten in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, ten):
+            signal.signal(getattr(signal, ten), dung)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

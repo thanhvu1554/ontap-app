@@ -3,6 +3,7 @@ import OnCore
 
 /// Màn mock cho CI chụp ảnh: `-mock 1 -mockScreen <tên> [-mockMon ly]`, `-mockSplash 1..6 [-mockSplashP 0..1]`.
 enum MockScreen: String, CaseIterable, Sendable {
+    case onlai
     case home, chat, chathist, chatstream, chatdone, drawer
     case dang, luyen, matran, taode, de, lambai, nap, caidat
     case chuong, chuongds, dang8020, dangthat, luyentln, luyends, luyentl, luyenxong, luyenjob, tomtat

@@ -19,17 +19,18 @@ struct HomeVuon: View {
             if let ban = CapNhatCard.banMoi(model.health) { CapNhatCard(ban: ban).padding(.horizontal, 14) }
             Spacer(minLength: 0)
             VStack(spacing: CGFloat(bo.khoangCach ?? 10)) {
-                ForEach(bo.thuTu ?? ["pet", "on", "bang"], id: \.self) { k in
+                ForEach(bo.thuTu ?? ["pet", "tuan", "on", "bang"], id: \.self) { k in
                     switch k {
                     case "pet": VuonHop(model: model, gon: true)
-                    case "on": nutOn
+                    case "tuan": tuan
+                    case "on": hangOn
                     case "bang": bang
                     default: EmptyView()
                     }
                 }
             }
             .padding(.horizontal, 14)
-            .padding(.top, 30)
+            .padding(.top, 12)
             .padding(.bottom, 4)
             .background { NenBac(dam: max(0, min(1, bo.nenToi ?? 0.66))).padding(.top, 44).ignoresSafeArea(edges: .bottom) }
         }
@@ -50,11 +51,11 @@ struct HomeVuon: View {
             VStack(spacing: 0) {
                 Color.clear.frame(height: CGFloat(max(0, min(400, bo.langTop ?? 92))))
                 VuonLang(model: model, chon: chon)
-                BoAo { model.open(.mayNhac) }
+                BoAo(moMay: { model.open(.mayNhac) }, dung: !model.path.isEmpty)
             }
         }
         .clipped()
-        .overlay { if bo.hatBay ?? true { HatBay() } }
+        .overlay { if bo.hatBay ?? true { HatBay(dung: !model.path.isEmpty) } }
         .ignoresSafeArea()
     }
 
@@ -140,6 +141,61 @@ struct HomeVuon: View {
         }
         .buttonStyle(PressScaleStyle(scale: 0.98))
         .accessibilityElement(children: .combine)
+    }
+
+    /// Nút ôn ngay, kèm nút ôn lại câu sai khi có câu tới hạn.
+    private var hangOn: some View {
+        let so = model.trangThai(model.mon) == .coDuLieu ? model.canOnLai.count : 0
+        return HStack(spacing: 8) {
+            nutOn
+            if so > 0 {
+                Button { Haptics.tap(); model.open(.onLai) } label: {
+                    VStack(spacing: 0) {
+                        Text("Ôn lại").font(MayNhacView.chu(16, dam: false))
+                        Text("\(so) câu sai").font(MayNhacView.chu(19))
+                    }
+                    .lineLimit(1)
+                    .foregroundStyle(Self.nau)
+                    .padding(.horizontal, 12)
+                    .frame(height: 58)
+                    .background { KhungPixel(p: 4, bac: 2).fill(Color(hex: 0xFFC94D)) }
+                    .overlay { KhungPixel(p: 4, bac: 2).stroke(Self.nau, lineWidth: 3) }
+                    .fixedSize(horizontal: true, vertical: false)
+                }
+                .buttonStyle(PressScaleStyle(scale: 0.96))
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    // MARK: Luống đề tuần này
+
+    /// Mỗi đề nộp trong tuần nở một bông, mục tiêu mười đề.
+    @ViewBuilder
+    private var tuan: some View {
+        if model.trangThai(model.mon) == .coDuLieu {
+            let so = model.deTuanNay, tong = model.mucTieuTuan
+            Button { Haptics.tap(); model.open(.de) } label: {
+                HStack(spacing: 0) {
+                    Text("Đề \(model.mon.tenNgan) tuần này").font(MayNhacView.chu(17, dam: false)).fixedSize()
+                    Spacer(minLength: 8)
+                    ForEach(0..<min(tong, 10), id: \.self) { i in
+                        HoaDem(no: i < so, loai: i, px: 2).frame(width: 16)
+                    }
+                    Spacer(minLength: 8)
+                    Text("\(so)/\(tong)").font(MayNhacView.chu(19)).fixedSize()
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .frame(height: 36)
+                .background { nen }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressScaleStyle(scale: 0.98))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Đề \(model.mon.ten) tuần này: \(so) trên \(tong)")
+            .accessibilityAddTraits(.isButton)
+        }
     }
 
     // MARK: Bảng nút

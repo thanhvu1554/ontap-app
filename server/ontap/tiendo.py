@@ -9,8 +9,15 @@ from .util import ghi_json, jload, now_ms
 
 def _khoa(x):
     # kiểu cũ: ts|deId (giữ nguyên để không nhân đôi dữ liệu cũ); kiểu v1 thêm cauId (nhiều câu cùng ts)
-    k = f"{x['ts']}|{x.get('deId')}"
-    return k + f"|{x['cauId']}" if x.get("cauId") is not None else k
+    # app iOS gửi snake_case (de_id, cau_id), web cũ camelCase: nhận cả hai, không thì cả đề gộp còn một câu
+    de, cau = x.get("deId", x.get("de_id")), x.get("cauId", x.get("cau_id"))
+    k = f"{x['ts']}|{de}"
+    return k + f"|{cau}" if cau is not None else k
+
+
+def _kieu_v1(x):
+    """Bản ghi phẳng của app (web cũ ghi cả đề trong `items`, app không giải mã được)."""
+    return bool(x.get("ma")) and x.get("cauId", x.get("cau_id")) is not None
 
 
 def gop(a, b):
@@ -55,7 +62,7 @@ class Tiendo:
 
     def moi_hon(self, since):
         with self.lock:
-            return {"attempts": [a for a in self.doc()["attempts"] if a["ts"] > since], "now": now_ms()}
+            return {"attempts": [a for a in self.doc()["attempts"] if a["ts"] > since and _kieu_v1(a)], "now": now_ms()}
 
     def lay(self):
         with self.lock:

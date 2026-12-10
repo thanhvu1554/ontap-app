@@ -143,7 +143,8 @@ def tao_handler(app, khoa=None):
 
         # ---------- SSE ----------
         def _sse(self, stream):
-            last = 0
+            # luồng toàn cục: nối mới thì chỉ nhận sự kiện từ giờ, không phát lại cả vòng đệm
+            last = stream.cuoi() if stream.rolling else 0
             h = self.headers.get("Last-Event-ID")
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             for v in (h, (q.get("last") or [None])[0]):

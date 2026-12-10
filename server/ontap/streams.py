@@ -17,6 +17,10 @@ class Stream:
         self.t_close = 0.0
         self.cond = threading.Condition()
 
+    def cuoi(self):
+        with self.cond:
+            return self.seq
+
     def emit(self, typ, data):
         line = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         now = time.time()

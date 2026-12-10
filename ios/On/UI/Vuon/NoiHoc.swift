@@ -164,7 +164,7 @@ enum NoiHoc: String, CaseIterable, Identifiable, Sendable {
     /// Đang ở màn này thì pet học ở đâu; nil là màn không phải để học.
     static func cua(_ r: Route, mon: MonHoc) -> NoiHoc? {
         switch r {
-        case .dang, .lamBai, .tomTat, .chuong: return NoiHoc(mon)
+        case .dang, .onLai, .lamBai, .tomTat, .chuong: return NoiHoc(mon)
         case .nnBai, .nnLuyen, .nnVe: return .nn
         default: return nil
         }

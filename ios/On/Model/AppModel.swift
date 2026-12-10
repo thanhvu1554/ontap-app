@@ -7,7 +7,7 @@ import SwiftUI
 enum Route: Hashable {
     case chat
     case job(String), mucLuc
-    case luyen, matran, de, nap, caidat, taoDe
+    case luyen, onLai, matran, de, nap, caidat, taoDe
     case chuong(String)
     case tomTat(String)
     case dang(String)

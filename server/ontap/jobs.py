@@ -13,6 +13,7 @@ from .util import ApiError, ghi_json, jload, now_ms
 
 BUOC = {"Bash": "Đang kiểm đáp số bằng Python", "Write": "Đang ghi file", "Edit": "Đang ghi file",
         "Read": "Đang đọc tài liệu", "Grep": "Đang tìm dữ liệu", "Glob": "Đang tìm dữ liệu"}
+TOI_DA_JOB = 4  # job chờ + chạy cùng lúc: bấm lặp hay mất mạng gửi lại cũng không đốt hết quota
 MUC = ("NB", "TH", "VD", "VDC")
 
 
@@ -67,7 +68,7 @@ class Jobs:
         self.app = app
         self.lock = threading.Lock()
         self.ds = []
-        self.giu = set()  # id đề đã giữ chỗ cho job đang chạy
+        self.giu = app.hoc.an  # id đề đang ra dở: giữ chỗ và ẩn khỏi app tới khi kiểm xong
 
     def list(self):
         with self.lock:
@@ -82,12 +83,16 @@ class Jobs:
         model = body.get("model") or app.mac_dinh(loai)
         if model not in {m["id"] for m in app.models()[loai]}:
             raise ApiError(400, f"Model không hợp lệ: {model}", "model")
+        with self.lock:
+            if sum(j.trang_thai in ("cho", "chay") for j in self.ds) >= TOI_DA_JOB:
+                raise ApiError(429, "Đang có nhiều việc chờ rồi, đợi xong bớt đã nhé", "qua_nhieu")
         mon = body.get("mon") or "toan"
         if not app.hoc.co_mon(mon):
             raise ApiError(404, "Không có môn này", "mon")
         chuan = getattr(self, "_" + loai)(body, mon)  # -> (prompt, params, kiem_tra)
         prompt, params, kiem = chuan
         jid, stream = app.hub.new("j")
+        params["mon"] = mon
         job = Job(jid, stream, loai, model, params)
         app.hub.objs[jid] = job
         with self.lock:
@@ -136,7 +141,13 @@ class Jobs:
                     e.append(f"câu {c.get('id')}: loại {c.get('loai')} khác ô ({ob['loai']})")
             if e:
                 return "Đề chưa hợp lệ: " + "; ".join(e[:5])
-            self.giu.discard(de_id)
+            # trường đầu đề mà app bắt buộc: Claude quên thì lấy từ khung, khỏi bỏ cả đề
+            du = {"mon": mon, "ten": kh.get("ten") or f"Đề {de_id}", "thoi_gian": kh.get("thoi_gian") or 90,
+                  "diem": kh.get("diem") or {}, "cau_truc": kh.get("cau_truc") or "bgd_ck"}
+            kieu = {"thoi_gian": int, "diem": dict}
+            sua = {k: v for k, v in du.items() if not d.get(k) or not isinstance(d[k], kieu.get(k, str))}
+            if sua:
+                ghi_json(path, {**d, **sua}, indent=1)
             return {"de_id": de_id}
 
         return job_ra_de(de_id, kh.get("cau_truc", "bgd_ck"), mon), {"de_id": de_id}, kiem
@@ -207,10 +218,14 @@ class Jobs:
                                      "phan_tram": min(90, 5 + 5 * job.n_tool)})
 
     def _xong(self, job, res, kiem):
-        r = kiem(res)
+        try:
+            r = kiem(res)
+        except Exception as e:  # đầu ra méo kiểu gì cũng phải báo lỗi, không để job treo
+            r = f"Không kiểm được đầu ra: {e}"
         if isinstance(r, str):
             return self._loi(job, r, "dau_ra_hong")
         job.ket_qua = r
+        self._hien(job)
         job.trang_thai = "xong"
         job.stream.emit("progress", {"buoc": "Xong", "phan_tram": 100})
         job.stream.emit("done", {"ket_qua": r, "giay": round(time.time() - job.t0, 1)})
@@ -223,12 +238,31 @@ class Jobs:
         if job.trang_thai in ("xong", "loi"):
             return
         job.trang_thai, job.loi = "loi", loi
+        self._cat_de_hong(job)
         job.stream.emit("error", {"loi": loi, "ma": ma})
         job.stream.close()
         self.app.events.emit("job", {"job_id": job.id, "trang_thai": "loi"})
+
+    def _hien(self, job):
+        """Thôi giữ chỗ/ẩn đề của job (kiểm đạt, hoặc file hỏng đã cất đi)."""
         if job.loai == "ra_de":
             with self.lock:
                 self.giu.discard(job.params.get("de_id"))
+            self.app.hoc.invalidate()
+
+    def _cat_de_hong(self, job):
+        """Đề không đạt: cất vào de/.hong/ (không xóa) để không lọt vào danh sách đề."""
+        if job.loai != "ra_de":
+            return
+        f = os.path.join(self.app.hoc.ht, job.params["mon"], "de", f"{job.params['de_id']}.json")
+        if os.path.exists(f):
+            d = os.path.join(os.path.dirname(f), ".hong")
+            try:
+                os.makedirs(d, exist_ok=True)
+                os.replace(f, os.path.join(d, f"{job.params['de_id']}.{int(time.time())}.json"))
+            except OSError:
+                return  # không cất được thì cứ để ẩn
+        self._hien(job)
 
     def huy(self, job):
         self.app.runner.cancel(job.task)

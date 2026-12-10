@@ -45,7 +45,7 @@ def mon_cua_lan_lam(a):
     """Môn của một lần làm: trường mon, không có thì đoán theo tiền tố deId (ly-d01), cuối cùng là toán (dữ liệu cũ)."""
     if a.get("mon") in MONS:
         return a["mon"]
-    pre = str(a.get("deId") or "").split("-", 1)[0]
+    pre = str(a.get("deId") or a.get("de_id") or "").split("-", 1)[0]
     return pre if pre in MONS else "toan"
 
 
@@ -72,6 +72,25 @@ def _o(i, p, L, muc, ma, x, s, sai, mau):
             "diem": p["diem_cau"], "dang": ma, "ten_dang": x["ten"], "cd": x["cd"], "bai_sgk": x.get("bai"),
             "pham_vi": s["pham_vi"], "ti_le_sai": round(sai.get(ma, 0), 2),
             "mau": (mau[(ma, L)] or mau[(ma, "*")])[:3]}
+
+
+def _don_phan(phan, st, dm, chuong):
+    """Phần mà không chương nào trong phạm vi thi có loại câu đó (vd Đ/S, TLN của Anh) thì bỏ, dồn điểm sang TN.
+
+    Trả (phần còn lại, ghi chú|None)."""
+    co = set()
+    for m, s in st.items():
+        if s["pham_vi"] != "ngoai":
+            loai = chuong.get(dm[m]["cd"], {"loai": LOAI})["loai"]
+            co.update(x for x in loai if s["pham_vi"] != "cu" or x in ("TN", "DS"))
+    bo = [p for p in phan if p["loai"] not in co]
+    tn = next((p for p in phan if p["loai"] == "TN" and "TN" in co), None)
+    if not bo or not tn:
+        return phan, None
+    them = round(sum(p["so_cau"] * p["diem_cau"] for p in bo) / tn["diem_cau"])
+    con = [dict(p, so_cau=p["so_cau"] + them) if p is tn else p for p in phan if p not in bo]
+    return con, (f"Môn này không có dạng cho câu {', '.join(p['loai'] for p in bo)}: "
+                 f"thay bằng {them} câu trắc nghiệm (cấu trúc tạm, chờ đề thật).")
 
 
 def lap(hoc, root, mon="toan", che_do="tong", ma=None, so_cau=None, seed=None, id=None, cau_truc="bgd_ck"):
@@ -105,7 +124,10 @@ def lap(hoc, root, mon="toan", che_do="tong", ma=None, so_cau=None, seed=None, i
         ds = [m for m in (ma or []) if m in dm]
         if not ds:
             raise ApiError(400, "Chưa chọn dạng nào hợp lệ", "thieu_dang")
-        sc = dict(SO_CAU_MAC_DINH, **{k: int(v) for k, v in (so_cau or {}).items() if k in LOAI})
+        try:
+            sc = dict(SO_CAU_MAC_DINH, **{k: int(v) for k, v in (so_cau or {}).items() if k in LOAI})
+        except (TypeError, ValueError, AttributeError):
+            raise ApiError(400, "so_cau không hợp lệ", "so_cau")
         if not so_cau:
             sc["TN"] = max(len(ds), SO_CAU_MAC_DINH["TN"])
         if sum(sc.values()) <= 0 or sum(sc.values()) > 60:
@@ -121,16 +143,20 @@ def lap(hoc, root, mon="toan", che_do="tong", ma=None, so_cau=None, seed=None, i
                 o.append(_o(i, p, L, mucs[i], m, dm[m], st[m], sai, mau))
     else:
         dung, cu_dem = set(), collections.Counter()
-        for p in ct["phan"]:
+        phan, ghi_don = _don_phan(ct["phan"], st, dm, chuong)
+        ghi_chu = " ".join(x for x in (ghi_chu, ghi_don) if x) or None
+        for p in phan:
             L = p["loai"]
             mucs = mucs_cua(p, p["so_cau"]) if p.get("muc") else []
             cd_dem = collections.Counter()
-            for i in range(p["so_cau"]):
+            trong_phan = set()
+
+            def ung_vien(i, da):
                 cand = []
                 for m, s in st.items():
                     x = dm[m]
                     c = chuong.get(x["cd"], {"muc": "trong_tam", "loai": list(LOAI)})
-                    if s["pham_vi"] == "ngoai" or m in dung or L not in c["loai"]:
+                    if s["pham_vi"] == "ngoai" or m in da or L not in c["loai"]:
                         continue
                     if s["pham_vi"] == "cu" and (L in ("TLN", "TL") or (L == "TN" and cu_dem[L] >= 4)
                                                  or (L == "DS" and cu_dem[L] >= 1)):
@@ -142,10 +168,16 @@ def lap(hoc, root, mon="toan", che_do="tong", ma=None, so_cau=None, seed=None, i
                     w *= 1 + 1.5 * sai.get(m, 0)
                     w *= 0.5 ** cd_dem[x["cd"]]
                     cand.append((m, w))
+                return cand
+
+            for i in range(p["so_cau"]):
+                # hết dạng mới thì cho lặp dạng của phần khác, rồi lặp trong cùng phần: thà lặp còn hơn không ra được đề
+                cand = ung_vien(i, dung) or ung_vien(i, trong_phan) or ung_vien(i, ())
                 if not cand:
                     raise ApiError(409, f"Hết dạng hợp lệ cho ô {L} {i + 1}: nới pham_vi.json", "het_dang")
                 m = rnd.choices([c[0] for c in cand], [c[1] for c in cand])[0]
                 dung.add(m)
+                trong_phan.add(m)
                 cd_dem[dm[m]["cd"]] += 1
                 if st[m]["pham_vi"] == "cu":
                     cu_dem[L] += 1

@@ -164,6 +164,7 @@ struct RootView: View {
         case .luyentl: await mockDang(tab: "luyen", ma: "C5.3", preset: "tl", wait: 2.0)
         case .luyenxong: await mockDang(tab: "luyen", ma: "C5.3", preset: "xong", wait: 0.7)
         case .luyenjob: await mockDang(tab: "luyen", ma: "C5.3", preset: "job", wait: 2.0)
+        case .onlai: model.path = [.onLai]; await signalReady(after: 2.2)
         case .matran: model.path = [.matran]; await signalReady(after: 2.2)
         case .taode: model.path = [.taoDe]; await signalReady(after: 2.2)
         case .khung: model.path = [.taoDe]; await signalReady(after: 2.6)

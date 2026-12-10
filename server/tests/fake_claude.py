@@ -51,6 +51,12 @@ def lam_job(text):
         cau = [cau_mau(i + 1, o["loai"], o["dang"], o["muc"]) for i, o in enumerate(kh["o"])]
         d = {"id": kh["id"], "mon": mon, "ten": "Đề giả", "thoi_gian": kh["thoi_gian"], "diem": kh["diem"],
              "cau_truc": kh["cau_truc"], "cau": cau}
+        hong = os.environ.get("FAKE_DE")  # giả lập Claude làm sót
+        if hong == "thieu_cau":
+            d["cau"].pop()
+        elif hong == "thieu_truong":
+            for k in ("ten", "thoi_gian", "diem", "mon"):
+                d.pop(k)
         json.dump(d, open(f"hethong/{mon}/de/{kh['id']}.json", "w", encoding="utf-8"), ensure_ascii=False)
         return
     m = re.search(r"ra (\d+) câu luyện cho dạng (\S+) ", text)

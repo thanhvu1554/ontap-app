@@ -63,6 +63,8 @@ struct HomeView: View {
                         }
                     }
                     .buttonStyle(QuietButtonStyle(compact: true))
+                    let so = model.canOnLai.count
+                    if so > 0 { OnLaiCard(model: model, so: so) }
                     HomNayCard(model: model, goi: goi)
                     BoTemCard(model: model, goi: goi)
                     LoiVaoGrid(model: model, goi: goi)
@@ -254,9 +256,7 @@ struct MonHeroCard: View {
                 if co {
                     TienDoDong(nhan: "Dạng đã thạo", so: td.soThanhThao(all), tong: all.count, mau: Palette.accent)
                     TienDoDong(nhan: "Dạng vàng 80/20", so: td.soThanhThao(vang), tong: vang.count, mau: Palette.vang)
-                    Text("\(goi?.cauThat.count ?? 0) câu đề thật để luyện")
-                        .font(TypeScale.caption)
-                        .foregroundStyle(Ink.secondary)
+                    TienDoDong(nhan: "Đề tuần này", so: min(model.deTuanNay, model.mucTieuTuan), tong: model.mucTieuTuan, mau: Palette.dung)
                 } else {
                     Label { Text(model.trangThai(mon) == .loi ? "Chưa tải được dữ liệu" : "Chưa có đề, vở \(mon.tenNgan)") } icon: { Ico(sf: model.trangThai(mon) == .loi ? "wifi.slash" : "tray.and.arrow.down") }
                         .font(TypeScale.callout)

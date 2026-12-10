@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OnCore
+import UIKit
 
 /// Một phiên làm bài: tải đề, đồng hồ đếm ngược, lưu nháp, nộp và chấm, ghi `Attempt` (che_do "de").
 @MainActor @Observable
@@ -148,6 +149,7 @@ final class LamBaiSession {
         ticker?.cancel()
         lastTick = Date()
         guard model?.options.mock != true else { return }
+        UIApplication.shared.isIdleTimerDisabled = true   // đang làm bài thì màn không tự tắt
         ticker = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(500))
@@ -174,6 +176,7 @@ final class LamBaiSession {
     func roiMan() {
         ticker?.cancel()
         ticker = nil
+        UIApplication.shared.isIdleTimerDisabled = false
         luu(force: true)
     }
 
@@ -235,6 +238,7 @@ final class LamBaiSession {
         guard let de, var s = state, !s.daNop else { return }
         ticker?.cancel()
         ticker = nil
+        UIApplication.shared.isIdleTimerDisabled = false
         s.nopLuc = Date().timeIntervalSince1970
         let kq = DeScoring.cham(de, s)
         s.diem = kq.tong

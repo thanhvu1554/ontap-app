@@ -66,6 +66,7 @@ class Hoc:
         self.lock = threading.RLock()
         self._sig = {}  # mon -> (t, etag)
         self._cache = {}  # mon -> {etag, gz, derived}
+        self.an = set()  # id đề đang ra dở: chưa kiểm xong thì chưa cho thấy
         self._de = {}  # path -> (mtime, size, tom_tat)
 
     # ---------- đường dẫn / nguồn ----------
@@ -120,6 +121,8 @@ class Hoc:
                 st = os.stat(f)
             except OSError:
                 continue
+            if os.path.basename(f)[:-5] in self.an:
+                continue
             h.update(f"{os.path.relpath(f, self.root)}|{st.st_mtime_ns}|{st.st_size}\n".encode())
         tag = '"b-%s"' % h.hexdigest()[:8]
         with self.lock:
@@ -134,6 +137,8 @@ class Hoc:
     def ds_de(self, mon):
         out = []
         for f in sorted(glob.glob(self._p(mon, "de", "*.json"))):
+            if os.path.basename(f)[:-5] in self.an:
+                continue
             try:
                 st = os.stat(f)
             except OSError:
@@ -152,7 +157,7 @@ class Hoc:
         return out
 
     def duong_de(self, mon, de_id):
-        if not MA_RE.match(de_id):
+        if not MA_RE.match(de_id) or de_id in self.an:
             return None
         for f in glob.glob(self._p(mon, "de", "*.json")):
             if os.path.basename(f)[:-5] == de_id or (jload(f, {}) or {}).get("id") == de_id:

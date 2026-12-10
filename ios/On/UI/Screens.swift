@@ -23,6 +23,8 @@ struct RouteView: View {
             ChatScreen(model: model)
         case .luyen:
             LuyenHomeView(model: model)
+        case .onLai:
+            OnLaiView(model: model)
         case .chuong(let cd):
             ChuongScreen(model: model, cd: cd)
         case .tomTat(let cd):
@@ -77,7 +79,7 @@ extension Route {
     /// Màn chỉ có nghĩa khi môn đã có gói dữ liệu (môn trống thì thay bằng màn chờ đề/vở).
     var canDuLieuMon: Bool {
         switch self {
-        case .luyen, .chuong, .tomTat, .dang, .matran, .mucLuc, .taoDe: return true
+        case .luyen, .onLai, .chuong, .tomTat, .dang, .matran, .mucLuc, .taoDe: return true
         default: return false
         }
     }

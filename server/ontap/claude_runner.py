@@ -12,7 +12,9 @@ from pathlib import Path
 
 # id model của app -> (model, effort) của claude CLI
 MODELS = {"sonnet-medium": ("sonnet", "medium"), "haiku-high": ("haiku", "high"), "haiku-xhigh": ("haiku", "xhigh")}
-TOOLS_CHAT = "Read,Grep,Glob,Bash(python3:*)"
+# Chat: chỉ đọc trong thư mục Ontap (cwd) và chỉ chạy máy tính tinh.py, không có python3 tùy ý.
+TINH = "python3 " + str(Path(__file__).resolve().with_name("tinh.py"))
+TOOLS_CHAT = f"Read(./**),Grep(./**),Glob(./**),Bash({TINH}:*)"  # Grep/Glob trần thì đọc được cả ~/.claude
 TOOLS_JOB = "Read,Grep,Glob,Write,Edit,Bash(python3:*),Bash(cp:*),Bash(mv:*),Bash(mkdir:*),Bash(ls:*)"
 IDLE_S = float(os.environ.get("ONTAP_IDLE", "300"))  # rảnh 5 phút thì đóng
 PRIO = {"chat": 0, "job": 1}

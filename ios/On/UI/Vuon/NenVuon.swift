@@ -68,6 +68,8 @@ struct ChanVuon: View {
 
 /// Ngày: cánh hoa rơi và hai con bướm. Đêm: đom đóm. Vị trí tính thẳng từ giờ nên không giữ trạng thái gì.
 struct HatBay: View {
+    /// Màn khác đang che: đứng yên cho đỡ tốn pin.
+    var dung = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -75,7 +77,7 @@ struct HatBay: View {
         if !reduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled {
             let dem = VuonAnh.dem(scheme)
             let sac = ThemeState.shared.sac.mau
-            TimelineView(.animation(minimumInterval: 1.0 / 12)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / 12, paused: dung)) { tl in
                 let t = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 100_000)
                 Canvas { ctx, co in
                     if dem { Self.domDom(ctx, co, t) } else { Self.ngay(ctx, co, t, sac) }
@@ -160,6 +162,7 @@ struct HatBay: View {
 struct BoAo: View {
     /// Chạm cái máy nhạc trên thảm dã ngoại.
     var moMay: () -> Void = {}
+    var dung = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var caTu: Double = -100
@@ -177,7 +180,7 @@ struct BoAo: View {
             .overlay {
                 ZStack(alignment: .topLeading) {
                     VuonAnh.anh(dem ? "ao_toi" : "ao_ngay", 220, 150)
-                    TimelineView(.animation(minimumInterval: 1.0 / 12, paused: reduceMotion)) { tl in
+                    TimelineView(.animation(minimumInterval: 1.0 / 12, paused: reduceMotion || dung)) { tl in
                         let now = tl.date.timeIntervalSinceReferenceDate
                         Canvas { c, _ in
                             let t = now.truncatingRemainder(dividingBy: 10_000)

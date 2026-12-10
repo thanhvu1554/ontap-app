@@ -44,7 +44,7 @@ struct VuonLang: View {
         ZStack(alignment: .topLeading) {
             VuonAnh.anh(dem ? "nha_toi" : "nha_ngay", 220, 380).offset(y: -380)   // nửa trên là trời, tràn lên sau thanh đầu trang
                 .frame(width: 440, height: 380, alignment: .topLeading)
-            TimelineView(.animation(minimumInterval: 1.0 / 12, paused: reduceMotion)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / 12, paused: reduceMotion || !model.path.isEmpty)) { tl in
                 let now = tl.date.timeIntervalSinceReferenceDate
                 let vt = Self.viTri(tu: tu, den: den, qua: reduceMotion ? 999 : now - moc)
                 Canvas { ctx, _ in
