@@ -188,14 +188,14 @@ struct BoAo: View {
                     .allowsHitTesting(false)
                     vung(CGRect(x: 0, y: 30, width: 206, height: 106)) { p in
                         // chạm nửa trên ao thì vịt kêu, nửa dưới thì cá nhảy
-                        if p.y < 50 { vitTu = Self.gio; AmThanh.shared.choi(.vit) } else { caTu = Self.gio; AmThanh.shared.choi(.nuoc) }
+                        if p.y < 50 { self.vitTu = Self.gio; AmThanh.shared.choi(.vit) } else { self.caTu = Self.gio; AmThanh.shared.choi(.nuoc) }
                     }
                     vung(CGRect(x: 272, y: 48, width: 56, height: 48)) { _ in
                         lua = !chay
                         AmThanh.shared.choi(.la)
                     }
                     vung(CGRect(x: 378, y: 0, width: 62, height: 74)) { _ in
-                        hoaTu = Self.gio
+                        self.hoaTu = Self.gio
                         AmThanh.shared.choi(.la)
                     }
                 }

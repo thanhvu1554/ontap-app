@@ -202,7 +202,7 @@ struct QuestionView: View {
         }
         .buttonStyle(PressScaleStyle(scale: 0.985))
         .animation(Motion.snappy, value: chosen)
-        .accessibilityLabel("Phương án \(letter)")
+        .accessibilityLabel("Phương án \(letter): \(LoiDoc.doc(text))")
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
@@ -294,7 +294,7 @@ struct QuestionView: View {
         }
         .buttonStyle(PressScaleStyle(scale: 0.97))
         .animation(Motion.snappy, value: picked)
-        .accessibilityLabel(title)
+        .accessibilityLabel("Ý \(i + 1): \(title)")
         .accessibilityAddTraits(picked ? .isSelected : [])
     }
 

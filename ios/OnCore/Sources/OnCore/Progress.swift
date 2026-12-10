@@ -56,11 +56,38 @@ public struct DangStat: Sendable, Equatable {
 
 public struct TienDo: Codable, Sendable, Equatable {
     public private(set) var ghi: [LanLam]
+    /// Thống kê sẵn từng dạng: màn chính hỏi hàng trăm lần mỗi lượt vẽ, không quét lại cả lịch sử.
+    private var chiMuc: [String: DangStat] = [:]
+
+    private enum CodingKeys: String, CodingKey { case ghi }
 
     public static let toiDa = 4000
     public static let cuaSo = 10
 
-    public init(ghi: [LanLam] = []) { self.ghi = ghi }
+    public init(ghi: [LanLam] = []) {
+        self.ghi = ghi
+        lapChiMuc()
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(ghi: try c.decode([LanLam].self, forKey: .ghi))
+    }
+
+    private mutating func lapChiMuc() {
+        var m: [String: DangStat] = [:]
+        for l in ghi.reversed() {
+            guard let d = l.dung else { continue }
+            var s = m[l.ma] ?? DangStat(lan: 0, dung: 0, tong: 0)
+            s.tong += 1
+            if s.lan < Self.cuaSo {
+                s.lan += 1
+                if d { s.dung += 1 }
+            }
+            m[l.ma] = s
+        }
+        chiMuc = m
+    }
 
     public var isEmpty: Bool { ghi.isEmpty }
 
@@ -71,6 +98,7 @@ public struct TienDo: Codable, Sendable, Equatable {
     public mutating func them(_ l: LanLam) {
         ghi.append(l)
         if ghi.count > Self.toiDa { ghi.removeFirst(ghi.count - Self.toiDa) }
+        lapChiMuc()
     }
 
     /// Gộp lần làm từ máy chủ, bỏ trùng theo (ts, cauId).
@@ -87,17 +115,11 @@ public struct TienDo: Codable, Sendable, Equatable {
         guard moi else { return }
         ghi.sort { $0.ts < $1.ts }
         if ghi.count > Self.toiDa { ghi.removeFirst(ghi.count - Self.toiDa) }
+        lapChiMuc()
     }
 
     public func thongKe(_ ma: String) -> DangStat {
-        var cuaSo: [Bool] = []
-        var tong = 0
-        for l in ghi.reversed() where l.ma == ma {
-            guard let d = l.dung else { continue }
-            tong += 1
-            if cuaSo.count < Self.cuaSo { cuaSo.append(d) }
-        }
-        return DangStat(lan: cuaSo.count, dung: cuaSo.filter { $0 }.count, tong: tong)
+        chiMuc[ma] ?? DangStat(lan: 0, dung: 0, tong: 0)
     }
 
     public func thanhThao(_ ma: String) -> Double { thongKe(ma).thanhThao }

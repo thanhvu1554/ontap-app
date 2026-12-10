@@ -137,23 +137,9 @@ struct LamBaiView: View {
     }
 
     private func header(_ de: De) -> some View {
-        let con = session.conLai
-        let gap = con < 300
-        return VStack(spacing: Space.s) {
+        VStack(spacing: Space.s) {
             HStack {
-                HStack(spacing: 6) {
-                    Ico(.timer, size: 17.5, weight: .semibold)
-                    Text(SoVN.dongHo(con))
-                        .font(TypeScale.headline.monospacedDigit())
-                        .contentTransition(.numericText(countsDown: true))
-                }
-                .foregroundStyle(gap ? Palette.sai : Palette.ink)
-                .padding(.horizontal, Space.m)
-                .frame(minHeight: 32)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Thời gian còn lại")
-                .accessibilityValue("\(Int(con / 60)) phút")
-                .background((gap ? Palette.sai.opacity(0.12) : Ink.wash), in: Capsule())
+                DongHoLam(session: session)
                 Spacer()
                 Text("Đã làm \(session.soDaLam)/\(de.cau.count)")
                     .font(TypeScale.caption.weight(.semibold).monospacedDigit())
@@ -397,5 +383,28 @@ private struct BanDoCauView: View {
             RoundedRectangle(cornerRadius: 3).fill(fill).frame(width: 12, height: 12)
             Text(text).font(TypeScale.caption).foregroundStyle(Ink.secondary)
         }
+    }
+}
+
+/// Đồng hồ đếm ngược: view duy nhất đọc `conLai`, để mỗi nhịp không vẽ lại cả bài.
+private struct DongHoLam: View {
+    let session: LamBaiSession
+
+    var body: some View {
+        let con = session.conLai
+        let gap = con < 300
+        HStack(spacing: 6) {
+            Ico(.timer, size: 17.5, weight: .semibold)
+            Text(SoVN.dongHo(con))
+                .font(TypeScale.headline.monospacedDigit())
+                .contentTransition(.numericText(countsDown: true))
+        }
+        .foregroundStyle(gap ? Palette.sai : Palette.ink)
+        .padding(.horizontal, Space.m)
+        .frame(minHeight: 32)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Thời gian còn lại")
+        .accessibilityValue("\(Int(con / 60)) phút")
+        .background((gap ? Palette.sai.opacity(0.12) : Ink.wash), in: Capsule())
     }
 }

@@ -86,6 +86,7 @@ final class LamBaiSession {
         }
         hetGio = false
         ketQua = nil
+        don = 0
         phase = .lam
         startTicker()
         luu(force: true)
@@ -109,10 +110,23 @@ final class LamBaiSession {
         batDau(tiepTuc: false)
     }
 
-    var conLai: Double { state?.conLai ?? 0 }
+    /// Giây đã trôi chưa gộp vào `state` (gộp mỗi 5 giây): `state` đổi là cả màn vẽ lại, nên không đổi theo từng nhịp.
+    private var don: Double = 0
+    var conLai: Double { (state?.conLai ?? 0) - don }
+
+    private func gopGio() {
+        guard don > 0, var s = state else { don = 0; return }
+        s.conLai -= don
+        if let c = cauHienTai { s.giay[c.khoa, default: 0] += don }
+        don = 0
+        state = s
+    }
     var viTri: Int {
         get { min(max(state?.viTri ?? 0, 0), max((de?.cau.count ?? 1) - 1, 0)) }
-        set { state?.viTri = newValue }
+        set {
+            gopGio()   // giờ đã trôi tính cho câu đang rời đi
+            state?.viTri = newValue
+        }
     }
 
     var cauHienTai: Cau? {
@@ -147,11 +161,8 @@ final class LamBaiSession {
         let now = Date()
         let dt = min(now.timeIntervalSince(lastTick), 5)
         lastTick = now
-        guard var s = state else { return }
-        s.conLai -= dt
-        if let c = cauHienTai { s.giay[c.khoa, default: 0] += dt }
-        state = s
-        if s.conLai <= 0 {
+        don += dt
+        if conLai <= 0 {
             hetGio = true
             nop()
         } else if now.timeIntervalSince(lastSave) > 5 {
@@ -171,6 +182,7 @@ final class LamBaiSession {
     }
 
     private func luu(force: Bool) {
+        gopGio()
         guard persist, let state else { return }
         lastSave = Date()
         LamBaiStore.save(state)
@@ -219,6 +231,7 @@ final class LamBaiSession {
     // MARK: Nộp và chấm
 
     func nop() {
+        gopGio()
         guard let de, var s = state, !s.daNop else { return }
         ticker?.cancel()
         ticker = nil

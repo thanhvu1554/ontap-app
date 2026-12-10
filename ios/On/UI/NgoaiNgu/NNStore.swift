@@ -127,6 +127,18 @@ final class NgoaiNguStore {
         return d
     }
 
+    /// Dữ liệu mẫu cho ảnh chụp.
+    func dungMau() {
+        for (ma, ten) in [("ja", "Tiếng Nhật"), ("de", "Tiếng Đức"), ("en", "Tiếng Anh")] {
+            let bai = (1...4).map { i in
+                NNBai(id: "\(ma)-0\(i)", ngonNgu: ma, cap: "Cấp 1", nhom: "Mở đầu", dang: "tu", ten: "Bài mẫu \(i)", gioiThieu: nil,
+                      muc: [NNMuc(id: "m\(i)", chu: "あ", doc: "a", ghiChu: nil, au: nil, viDu: nil, capDoi: nil)])
+            }
+            data[ma] = NNLang(ten: ten, bai: bai)
+        }
+        lang = "ja"
+    }
+
     private static func decode(_ raw: Data) throws -> [String: NNLang] {
         let dec = JSONDecoder()
         dec.keyDecodingStrategy = .convertFromSnakeCase

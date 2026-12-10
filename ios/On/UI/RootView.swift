@@ -172,6 +172,7 @@ struct RootView: View {
         case .lambai: model.path = [.lamBai("toan-d01")]; await signalReady(after: 2.4)
         case .ketqua: model.path = [.lamBai("toan-d01")]; await signalReady(after: 3.4)
         case .phieu: model.path = [.lamBai("toan-d01")]; await signalReady(after: 2.4)
+        case .ngoaingu: model.nn.dungMau(); model.path = [.ngoaiNgu]; await signalReady(after: 1.8)
         case .pet: await signalReady(after: 3.0)
         case .botem: await signalReady(after: 3.0)
         case .nap: model.path = [.nap]; await signalReady(after: 2.2)

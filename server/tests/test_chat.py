@@ -179,6 +179,17 @@ class TestChat(Base):
         e = self.turn(cid, "tiếp")
         self.assertEqual(e[-1][1], "done")
 
+    def test_xoa_chat_khi_dang_tra_loi(self):
+        """Xóa hội thoại giữa lượt: lượt đó thôi, nhưng luồng chạy Claude không được chết."""
+        _, _, d = self.s.req("POST", "/api/v1/chats/new/turn", {"text": "SLOW"})
+        self.s.req("DELETE", f"/api/v1/chats/{d['chat_id']}")
+        _, _, d2 = self.s.req("POST", "/api/v1/chats/new/turn", {"text": "xin chào"})
+        s, _ = self.s.app.hub.get(d2["turn_id"])
+        het = time.time() + 30
+        while not s.closed and time.time() < het:
+            time.sleep(0.1)
+        self.assertEqual([e[1] for e in s.ev][-1], "done")
+
     def test_hang_doi(self):
         _, _, a = self.s.req("POST", "/api/v1/chats/new/turn", {"text": "SLOW một"})
         _, _, b = self.s.req("POST", "/api/v1/chats/new/turn", {"text": "hai"})

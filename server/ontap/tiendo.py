@@ -33,7 +33,11 @@ class Tiendo:
 
     def doc(self):
         d = jload(self.path, None)
-        return d if isinstance(d, dict) and isinstance(d.get("attempts"), list) else {"attempts": []}
+        if isinstance(d, dict) and isinstance(d.get("attempts"), list):
+            return d
+        if os.path.exists(self.path):  # file hỏng: cất riêng, không để lần ghi sau đè mất
+            os.replace(self.path, f"{self.path}.hong-{int(time.time())}")
+        return {"attempts": []}
 
     def _ghi(self, o):
         if os.path.exists(self.path):  # sao lưu mỗi ngày 1 bản

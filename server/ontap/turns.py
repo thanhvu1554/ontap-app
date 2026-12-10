@@ -133,6 +133,13 @@ class Turn:
             ch.luu(c)
             return tin
 
+    def _luu_neu_con(self, text, extra=None):
+        """Hội thoại có thể bị xóa khi bot đang trả lời: khi đó không còn gì để lưu."""
+        try:
+            return self._luu_bot(text, extra)
+        except ApiError:
+            return None
+
     def _chot(self, typ, data):
         self.xong = True
         self.stream.emit(typ, data)
@@ -156,7 +163,7 @@ class Turn:
         if not res["co_delta"] and res["text"]:
             self.em.delta(res["text"])
         self.em.end()
-        tin = self._luu_bot(self.em.van_ban(), res)
+        tin = self._luu_neu_con(self.em.van_ban(), res)
         self._chot("done", {"tin_id": tin["id"] if tin else None, "usage": res["usage"],
                             "giay": round(time.time() - self.t0, 1)})
 
@@ -164,7 +171,7 @@ class Turn:
         if self.xong:
             return
         self.em.end()
-        self._luu_bot(self.em.van_ban())  # giữ phần chữ đã nhận (vd bị hủy giữa chừng)
+        self._luu_neu_con(self.em.van_ban())  # giữ phần chữ đã nhận (vd bị hủy giữa chừng)
         self._chot("error", {"loi": loi, "ma": ma})
 
     def huy(self):

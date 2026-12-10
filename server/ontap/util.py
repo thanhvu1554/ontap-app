@@ -45,6 +45,8 @@ def ghi_json(path, obj, indent=None):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(jdump(obj, indent))
+        f.flush()
+        os.fsync(f.fileno())  # mất điện giữa chừng không để lại file rỗng
     os.replace(tmp, path)
 
 

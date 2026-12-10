@@ -36,6 +36,8 @@ class Stream:
             self.cond.notify_all()
 
     def _after(self, last):
+        if last > self.seq:  # client giữ số của lần chạy trước: server đã khởi động lại, đếm lại từ đầu
+            last = 0
         first = self.seq - len(self.ev) + 1
         return self.ev[max(0, last - first + 1):]
 

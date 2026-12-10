@@ -3,7 +3,9 @@ import json
 import os
 import shlex
 import shutil
+import signal
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -56,7 +58,7 @@ class Proc:
     def __init__(self, cmd, cwd, key):
         self.key = key
         self.p = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  stderr=subprocess.PIPE)
+                                  stderr=subprocess.PIPE, start_new_session=True)
         self.err = []
         threading.Thread(target=self._drain, daemon=True).start()
 
@@ -86,7 +88,8 @@ class Proc:
             try:
                 self.p.wait(3)
             except subprocess.TimeoutExpired:
-                self.p.kill()
+                pass
+        self.kill()  # dọn cả tiến trình con (python3 do Bash của Claude mở)
         for s in (self.p.stdout, self.p.stderr):
             try:
                 s.close()
@@ -94,8 +97,16 @@ class Proc:
                 pass
 
     def kill(self):
+        """Giết cả nhóm tiến trình: chỉ giết claude thì python3 nó mở sẽ mồ côi và ăn hết RAM."""
         try:
-            self.p.kill()
+            if hasattr(os, "killpg"):
+                os.killpg(self.p.pid, signal.SIGKILL)  # start_new_session: pid cũng là id nhóm
+            else:
+                self.p.kill()
+        except Exception:
+            pass
+        try:
+            self.p.wait(2)
         except Exception:
             pass
 
@@ -217,7 +228,10 @@ class Runner:
             try:
                 self._chay(t)
             except Exception as e:  # lỗi không lường trước: báo, không để luồng chết
-                t.on_error(f"Lỗi nội bộ: {e}", "noi_bo")
+                try:
+                    t.on_error(f"Lỗi nội bộ: {e}", "noi_bo")
+                except Exception as e2:  # kể cả báo lỗi cũng hỏng: luồng này chết là mọi chat và job treo
+                    sys.stderr.write(f"Không báo được lỗi của việc {t.key}: {e2!r}\n")
             finally:
                 with self.cv:
                     self.cur = None

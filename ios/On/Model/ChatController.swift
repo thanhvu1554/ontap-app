@@ -285,6 +285,9 @@ final class ChatController {
         }
     }
 
+    @ObservationIgnored private var choVe = false
+    @ObservationIgnored private var veLuc: CFTimeInterval = 0
+
     private func startClock() {
         guard !clock.running else { return }
         clock.start { [weak self] dt in self?.tick(dt) }
@@ -292,7 +295,12 @@ final class ChatController {
 
     private func tick(_ dt: Double) {
         let chunk = pacer.tick(dt: dt)
-        if !chunk.isEmpty {
+        choVe = choVe || !chunk.isEmpty
+        let now = CACurrentMediaTime()
+        // Mỗi lần vẽ là dựng lại cả đoạn trong WebView: 15 lần mỗi giây là đủ mượt; `finalize` vẽ bản cuối.
+        if choVe, now - veLuc >= 1.0 / 15 {
+            veLuc = now
+            choVe = false
             page.call("chat.bot(\(WebPage.literal(botID)),\(WebPage.literal(pacer.revealed)),true)")
         }
         if streamDone && pacer.isDrained { finalize(stopped: false) }

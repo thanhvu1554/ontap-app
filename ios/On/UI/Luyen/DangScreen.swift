@@ -259,7 +259,7 @@ struct DeThatTab: View {
     var body: some View {
         let goi = model.goi
         let cau = goi?.cauThatCuaDang(ma) ?? []
-        VStack(alignment: .leading, spacing: Space.m) {
+        LazyVStack(alignment: .leading, spacing: Space.m) {
             Text("Câu trong đề thật cùng dạng. Chỉ để xem; bản chép có thể sai chính tả, đáp án không kèm theo.")
                 .font(TypeScale.caption).foregroundStyle(Ink.secondary)
             if cau.isEmpty {
