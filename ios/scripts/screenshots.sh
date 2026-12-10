@@ -8,6 +8,8 @@ SCREENS="${SCREENS:-home chat chathist chatstream chatdone drawer chuong chuongd
 SCREENS="${CHI:-$SCREENS}"
 SPLASHES="${SPLASHES:-1 2 3 4 5 6}"
 mkdir -p "$OUT"
+# Giới hạn giờ cho từng lệnh: simctl mà treo thì bỏ qua, không kéo cả job hết giờ.
+han() { local s="$1"; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
 
 UDID=$(xcrun simctl list devices available -j | jq -r '
   [.devices | to_entries[] | select(.key | test("iOS")) | .value[]
@@ -26,11 +28,11 @@ xcrun simctl install "$UDID" "$APP"
 
 shot() { # <tên file> <đối số app...>
   local name="$1"; shift
-  xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+  han 20 xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
   local container
-  container=$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data)
+  container=$(han 20 xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data) || { echo "!! $name: simctl treo khi tìm thư mục app"; return 0; }
   rm -f "$container/tmp/shot-ready"
-  xcrun simctl launch "$UDID" "$BUNDLE_ID" -mock 1 -mockKieu "${KIEU:-gon}" "$@" >/dev/null
+  han 60 xcrun simctl launch "$UDID" "$BUNDLE_ID" -mock 1 -mockKieu "${KIEU:-gon}" "$@" >/dev/null || echo "!! $name: simctl launch treo/lỗi"
   # App tạo tmp/shot-ready khi màn đã vẽ xong; hết giờ thì chụp luôn và ghi lại để biết.
   local ok=0
   for _ in $(seq 1 "${READY_TRIES:-40}"); do
@@ -41,14 +43,13 @@ shot() { # <tên file> <đối số app...>
     echo "!! $name: hết giờ chờ shot-ready"
     ls -la "$container/tmp" 2>&1 | head -5 || true
     ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5 || true
-    xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "thanhvu" || echo "(app không còn chạy)"
+    han 20 xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "thanhvu" || echo "(app không còn chạy)"
     local ips
     ips=$(ls -t ~/Library/Logs/DiagnosticReports/On-*.ips 2>/dev/null | head -1 || true)
     if [ -n "$ips" ]; then grep -E '"(exception|termination|asi|faultingThread)"|crashed|\.swift' "$ips" | head -25 || true; fi
   fi
   sleep "${SHOT_DELAY:-0.6}"
-  xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null
-  echo "chụp $name"
+  if han 40 xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null; then echo "chụp $name"; else echo "!! $name: chụp treo/lỗi"; fi
 }
 
 for MODE in ${MODES:-light dark}; do

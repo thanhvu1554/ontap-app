@@ -96,6 +96,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD" | head -n 150
 
       - name: Screenshots (mock, sáng + tối)
+        timeout-minutes: 35
         env:
           CHI: ${{ inputs.chi }}
           KIEU: ${{ inputs.kieu }}
