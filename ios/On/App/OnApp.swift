@@ -12,7 +12,8 @@ struct OnApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: model)
-                .preferredColorScheme(model.settings.colorScheme)
+                // cảnh đêm ở Máy nhạc thì giờ và pin phải màu trắng
+                .preferredColorScheme(model.path.last == .mayNhac && MayNhac.shared.dem == true ? .dark : model.settings.colorScheme)
                 .tint(Palette.accent)
                 .task { await model.start() }
                 .onChange(of: scenePhase) { _, phase in model.sceneChanged(phase) }

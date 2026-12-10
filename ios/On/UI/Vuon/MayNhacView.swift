@@ -40,21 +40,28 @@ struct MayNhacView: View {
                 .offset(y: g.safeAreaInsets.bottom - nang)
                 .gesture(vuot)
 
-                Color.black.opacity(trang == .loi ? 0.6 : 0)
+                Color.black.opacity(trang == .loi ? 0.76 : 0)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
 
                 VStack(spacing: 0) {
                     dau
                     if trang == .loi {
-                        LoiChay(may: may).frame(maxHeight: .infinity)
+                        LoiChay(may: may)
+                            .frame(maxHeight: .infinity)
+                            .mask {
+                                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.16),
+                                                       .init(color: .black, location: 0.84), .init(color: .clear, location: 1)],
+                                               startPoint: .top, endPoint: .bottom)
+                            }
+                            .padding(.top, 8)
                     } else {
                         if !coNgan { LoiNoi(may: may).padding(.top, 14) }
                         Spacer(minLength: 0)
                     }
                     if !coNgan { dieuKhien.transition(.move(edge: .bottom).combined(with: .opacity)) }
                 }
-                .frame(maxHeight: .infinity)
+                .frame(height: cao)   // ZStack cao bằng cả cảnh nên phải chốt, không thì thanh trên văng khỏi màn
 
                 if let t = trang, t != .loi {
                     nganKeo(t)
@@ -428,8 +435,8 @@ enum TrangMay: CaseIterable {
 private enum HinhNut: String {
     case phat = "##......|####....|######..|########|########|######..|####....|##......"
     case dung = "###..###|###..###|###..###|###..###|###..###|###..###|###..###|###..###"
-    case sau = "##....##|####..##|########|########|########|########|####..##|##....##"
-    case truoc = "##....##|##..####|########|########|########|########|##..####|##....##"
+    case sau = "##.....##|####...##|######.##|#########|#########|######.##|####...##|##.....##"
+    case truoc = "##.....##|##...####|##.######|#########|#########|##.######|##...####|##.....##"
     case lui = "....##..|...##...|..##....|.##.....|.##.....|..##....|...##...|....##.."
     case trai = "...##|..##.|.##..|##...|.##..|..##.|...##"
     case phai = "##...|.##..|..##.|...##|..##.|.##..|##..."
@@ -714,7 +721,7 @@ private struct SanKhau: View {
                 let x = 40 + Double(j) * 70
                 v.addLines([CGPoint(x: x - 3, y: 0), CGPoint(x: x + 3, y: 0), CGPoint(x: x + goc + 34, y: 330), CGPoint(x: x + goc - 34, y: 330)])
                 v.closeSubpath()
-                c.fill(v, with: .color(Color(hex: m, opacity: 0.10 + 0.08 * (1 - p))))
+                c.fill(v, with: .color(Color(hex: m, opacity: 0.05 + 0.05 * (1 - p))))
             }
         }
         thoiTiet(c, now)
