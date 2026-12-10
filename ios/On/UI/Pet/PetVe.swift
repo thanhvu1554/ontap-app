@@ -52,7 +52,7 @@ enum PetVe {
     }
 
     /// `khung`: vùng dành cho pet; pet đứng sát đáy, giữa khung, phóng theo số nguyên lần.
-    static func pet(_ c: GraphicsContext, khung: CGRect, _ ch: PetCauHinh, _ hd: PetHanhDong, t: Double, now: Double) {
+    static func pet(_ c: GraphicsContext, khung: CGRect, _ ch: PetCauHinh, _ hd: PetHanhDong, t: Double, now: Double, viec: String? = nil) {
         let px = max(1, (khung.height / 40).rounded(.down))
         let goc = CGPoint(x: (khung.midX - 16 * px).rounded(), y: (khung.maxY - 40 * px).rounded())
         let mau = bangMau(ch.long.rawValue)
@@ -108,6 +108,11 @@ enum PetVe {
         ve(c, "mat_\(l)_\(mat)", goc: goc, px: px, dy: dyDau, mau: mau)
         if kinh { ve(c, "deo_kinh", goc: goc, px: px, dy: dyDau, mau: mau) }
         ve(c, "doi_\(ch.doi.rawValue)", goc: goc, px: px, dy: dyDau, mau: mau)
+        if let viec {
+            // tai nghe đi theo đầu; phấn, ống nghiệm, sách theo thân
+            let nhip = sin(t * (viec == "anh" ? 1.6 : 5)) > 0 ? 1 : 0
+            ve(c, "viec_\(viec)_\(nhip)", goc: goc, px: px, dy: viec == "nn" ? dyDau : -nhay, mau: mau)
+        }
 
         if tienAn >= 0, tienAn < 0.4 {
             let q = tienAn / 0.4
@@ -123,6 +128,23 @@ enum PetVe {
             }
         }
         if hd == .ngu { zzz(c, goc: goc, px: px, t: t) }
+    }
+
+    /// Pet chibi 20×22 trên bản đồ làng; `chan` là điểm đặt chân.
+    static func mini(_ c: GraphicsContext, chan: CGPoint, px: CGFloat, _ ch: PetCauHinh, mat: String, buoc: Int, nhay: Int = 0, lat: Bool = false) {
+        var d = c
+        let x0 = chan.x - 10 * px, y0 = chan.y - 22 * px
+        d.fill(Path(CGRect(x: chan.x - 6 * px, y: chan.y - px, width: 12 * px, height: 2 * px)), with: .color(Color.black.opacity(0.16)))
+        if lat {
+            d.translateBy(x: chan.x * 2, y: 0)
+            d.scaleBy(x: -1, y: 1)
+        }
+        let goc = CGPoint(x: x0, y: y0)
+        let mau = bangMau(ch.long.rawValue)
+        let l = ch.loai.rawValue
+        for ten in ["mini_\(l)_\(buoc)", "minimat_\(l)_\(mat)", "minideo_\(ch.deo.rawValue)", "minidoi_\(ch.doi.rawValue)"] {
+            ve(d, ten, goc: goc, px: px, dy: -nhay, mau: mau)
+        }
     }
 
     private static func zzz(_ c: GraphicsContext, goc: CGPoint, px: CGFloat, t: Double) {

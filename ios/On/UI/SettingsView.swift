@@ -45,8 +45,22 @@ struct SettingsView: View {
         model.hostChanged()
     }
 
-    var body: some View {
-        Form {
+    @ViewBuilder
+    private var cacMuc: some View {
+            Section {
+                ChonKieu(settings: settings)
+                    .listRowInsets(EdgeInsets(top: Space.m, leading: Space.m, bottom: Space.m, trailing: Space.m))
+                if ThemeState.shared.laVuon {
+                    Toggle("Pet học cùng ở màn học", isOn: $settings.canhHoc)
+                }
+                Picker("Sáng, tối", selection: $settings.theme) {
+                    Text("Theo hệ thống").tag("system")
+                    Text("Sáng").tag("light")
+                    Text("Tối").tag("dark")
+                }
+            } header: { Text("Giao diện") }
+            .listRowBackground(Palette.card)
+
             Section {
                 ForEach(MonHoc.allCases) { m in
                     HStack(spacing: Space.m) {
@@ -72,14 +86,9 @@ struct SettingsView: View {
             .listRowBackground(Palette.card)
 
             Section {
-                Picker("Giao diện", selection: $settings.theme) {
-                    Text("Theo hệ thống").tag("system")
-                    Text("Sáng").tag("light")
-                    Text("Tối").tag("dark")
-                }
                 Toggle("Màn chào khi mở app", isOn: $settings.splashEnabled)
                 Toggle("Rung nhẹ", isOn: $settings.haptics)
-            } header: { Text("Giao diện") }
+            } header: { Text("Khác") }
             .listRowBackground(Palette.card)
 
             Section {
@@ -146,6 +155,11 @@ struct SettingsView: View {
                 Text("Chỉ cần đổi địa chỉ khi máy chủ chuyển sang chỗ khác.")
             }
             .listRowBackground(Palette.card)
+    }
+
+    var body: some View {
+        Group {
+            if ThemeState.shared.laVuon { List { cacMuc } } else { Form { cacMuc } }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.paper.ignoresSafeArea())

@@ -45,8 +45,14 @@ final class WebPage: NSObject, @preconcurrency WKScriptMessageHandler, @preconcu
         webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
+    /// Báo kiểu giao diện cho trang (web/vuon.css tô theo `data-kieu`).
+    private static var lenhKieu: String {
+        "document.documentElement.dataset.kieu=\"\(ThemeState.shared.kieu.rawValue)\""
+    }
+
     func setTheme(dark: Bool) {
         theme = dark ? "dark" : "light"
+        call(Self.lenhKieu)
         call("\(name).setTheme(\"\(theme)\")")
     }
 
@@ -63,6 +69,7 @@ final class WebPage: NSObject, @preconcurrency WKScriptMessageHandler, @preconcu
             ready = true
             let pending = queue
             queue.removeAll()
+            webView.evaluateJavaScript(Self.lenhKieu, completionHandler: nil)
             webView.evaluateJavaScript("\(name).setTheme(\"\(theme)\")", completionHandler: nil)
             for js in pending { webView.evaluateJavaScript(js, completionHandler: nil) }
             onReady?()

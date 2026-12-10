@@ -66,7 +66,7 @@ struct NNVeView: View {
                     Text(hienMau ? "Tô theo chữ mẫu" : "Nghe rồi tự viết")
                         .font(TypeScale.callout).foregroundStyle(Ink.secondary)
                     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                        Text(hienMau ? u.chu : "?").font(.system(size: 34, weight: .semibold))
+                        Text(hienMau ? u.chu : "?").font(.on(size: 34, weight: .semibold))
                         if let d = u.doc { Text(d).font(TypeScale.headline).foregroundStyle(Ink.secondary) }
                     }
                     if let n = u.nghia, !n.isEmpty { Text(n).font(TypeScale.caption).foregroundStyle(Ink.tertiary) }
@@ -118,7 +118,7 @@ struct NNVeView: View {
                     Ico(.eraser, size: 22.5, weight: .semibold).frame(width: 50, height: 50)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .circle)
+                .kinh(.regular.interactive(), in: .circle)
                 .accessibilityLabel("Xóa bảng")
 
                 Button {
@@ -129,7 +129,7 @@ struct NNVeView: View {
                     Ico(sf: hienMau ? "eye.slash" : "eye", size: 22.5, weight: .semibold).frame(width: 50, height: 50)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .circle)
+                .kinh(.regular.interactive(), in: .circle)
                 .accessibilityLabel(hienMau ? "Ẩn chữ mẫu" : "Hiện chữ mẫu")
 
                 if let d = diem, d >= NNNet.nguong {
@@ -139,14 +139,14 @@ struct NNVeView: View {
                             .frame(maxWidth: .infinity).frame(height: 50)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.tint(Palette.dung).interactive(), in: .capsule)
+                    .kinh(.regular.tint(Palette.dung).interactive(), in: .capsule)
                 } else {
                     Button { cham(u) } label: {
                         Text("Chấm").font(TypeScale.headline).foregroundStyle(Palette.onAccent)
                             .frame(maxWidth: .infinity).frame(height: 50)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.tint(Palette.accent).interactive(), in: .capsule)
+                    .kinh(.regular.tint(Palette.accent).interactive(), in: .capsule)
                     .disabled(drawing.strokes.isEmpty)
                 }
             }

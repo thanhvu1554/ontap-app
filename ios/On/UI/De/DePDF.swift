@@ -293,10 +293,14 @@ private struct DePDFPresenter: ViewModifier {
             }
             .animation(Motion.smooth, value: xuat.dangTao)
             .sheet(isPresented: $xuat.hienChia) {
+            Group {
                 DePDFChiaSe(urls: xuat.chia)
                     .presentationDetents([.medium, .large])
                     .ignoresSafeArea()
             }
+            .presentationCornerRadius(ThemeState.shared.laVuon ? 0 : nil)
+            .kieuGiaoDien()
+        }
             .alert("Không xuất được PDF", isPresented: Binding(
                 get: { xuat.loi != nil },
                 set: { if !$0 { xuat.loi = nil } }

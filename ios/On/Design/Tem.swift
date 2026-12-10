@@ -35,17 +35,19 @@ struct TemShape: Shape {
 
     func path(in r: CGRect) -> Path {
         var p = Path()
+        let vuong = ThemeState.shared.laVuon
+        func duc(_ o: CGRect) { if vuong { p.addRect(o) } else { p.addEllipse(in: o) } }
         func le(_ dai: CGFloat) -> Int { max(2, Int((dai / buoc).rounded())) }
         let nx = le(r.width), ny = le(r.height)
         for i in 0...nx {
             let x = r.minX + r.width * CGFloat(i) / CGFloat(nx)
-            p.addEllipse(in: CGRect(x: x - lo, y: r.minY - lo, width: lo * 2, height: lo * 2))
-            p.addEllipse(in: CGRect(x: x - lo, y: r.maxY - lo, width: lo * 2, height: lo * 2))
+            duc(CGRect(x: x - lo, y: r.minY - lo, width: lo * 2, height: lo * 2))
+            duc(CGRect(x: x - lo, y: r.maxY - lo, width: lo * 2, height: lo * 2))
         }
         for j in 1..<ny {
             let y = r.minY + r.height * CGFloat(j) / CGFloat(ny)
-            p.addEllipse(in: CGRect(x: r.minX - lo, y: y - lo, width: lo * 2, height: lo * 2))
-            p.addEllipse(in: CGRect(x: r.maxX - lo, y: y - lo, width: lo * 2, height: lo * 2))
+            duc(CGRect(x: r.minX - lo, y: y - lo, width: lo * 2, height: lo * 2))
+            duc(CGRect(x: r.maxX - lo, y: y - lo, width: lo * 2, height: lo * 2))
         }
         return Path(r).subtracting(p)
     }
@@ -57,8 +59,8 @@ struct DauBuuDien: Shape {
         var p = Path()
         let d = min(r.width, r.height) * 0.62
         let o = CGRect(x: r.minX, y: r.midY - d / 2, width: d, height: d)
-        p.addEllipse(in: o)
-        p.addEllipse(in: o.insetBy(dx: d * 0.12, dy: d * 0.12))
+        p.addPath(Circle().path(in: o))
+        p.addPath(Circle().path(in: o.insetBy(dx: d * 0.12, dy: d * 0.12)))
         let x0 = o.maxX - d * 0.08, x1 = r.maxX
         for k in -1...1 {
             let y = r.midY + CGFloat(k) * d * 0.22
@@ -118,8 +120,8 @@ struct TemView: View {
                           style: StrokeStyle(lineWidth: trongTam ? 1.8 : 1.2, dash: [4, 3]))
             .overlay {
                 VStack(spacing: 2) {
-                    Text(nhan).font(.system(size: 13, weight: .bold, design: .rounded))
-                    if let goc { Text(goc).font(.system(size: 10, weight: .semibold, design: .rounded)).monospacedDigit() }
+                    Text(nhan).font(.on(size: 13, weight: .bold, design: .rounded))
+                    if let goc { Text(goc).font(.on(size: 10, weight: .semibold, design: .rounded)).monospacedDigit() }
                 }
                 .foregroundStyle(muc == .yeu ? Palette.sai.opacity(0.8) : Ink.tertiary)
             }
@@ -140,12 +142,12 @@ struct TemView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let goc {
                     Text(goc)
-                        .font(.system(size: 10, weight: .heavy, design: .rounded))
+                        .font(.on(size: 10, weight: .heavy, design: .rounded))
                         .monospacedDigit()
                 }
                 Spacer(minLength: 0)
                 Text(nhan)
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .font(.on(size: 14, weight: .heavy, design: .rounded))
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
             }
@@ -157,7 +159,7 @@ struct TemView: View {
                     .stroke(Palette.sai.opacity(0.85),
                             style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
                     .frame(width: 58, height: 34)
-                    .rotationEffect(.degrees(-14))
+                    .rotationEffect(.degrees(ThemeState.shared.laVuon ? 0 : -14))
                     .offset(x: 12, y: -14)
                     .scaleEffect(dau)
                     .opacity(dau > 1.3 ? 0 : 1)

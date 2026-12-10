@@ -222,7 +222,7 @@ struct QuestionView: View {
                 Ico(.xmark, size: 16.2, weight: .bold).foregroundStyle(Palette.onAccent)
             } else {
                 Text(letter)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.on(size: 14, weight: .semibold))
                     .foregroundStyle(chosen ? Palette.onAccent : Ink.secondary)
             }
         }
@@ -319,11 +319,11 @@ struct QuestionView: View {
             HStack {
                 if shown.isEmpty {
                     Text(frozen ? "Chưa trả lời" : "Nhập đáp số")
-                        .font(.system(size: 22, weight: .regular))
+                        .font(.on(size: 22, weight: .regular))
                         .foregroundStyle(Ink.tertiary)
                 } else {
                     Text(shown)
-                        .font(.system(size: 26, weight: .medium).monospacedDigit())
+                        .font(.on(size: 26, weight: .medium).monospacedDigit())
                         .foregroundStyle(Palette.ink)
                         .contentTransition(.numericText())
                 }

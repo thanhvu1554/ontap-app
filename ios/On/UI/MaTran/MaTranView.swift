@@ -30,11 +30,8 @@ struct MaTranView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.l) {
                 intro
-                Picker("Phạm vi", selection: $chiTrongTam.animation(Motion.smooth)) {
-                    Text("Tất cả chương").tag(false)
-                    Text("Chỉ trọng tâm").tag(true)
-                }
-                .pickerStyle(.segmented)
+                ChonDoan(nhan: "Phạm vi", muc: [(false, "Tất cả chương"), (true, "Chỉ trọng tâm")],
+                         chon: $chiTrongTam.animation(Motion.smooth))
 
                 if matran == nil {
                     if thatBai {
@@ -136,7 +133,7 @@ struct MaTranView: View {
                         }
                     }
                     Text(h.ten)
-                        .font(.caption2)
+                        .font(.on(.caption2))
                         .foregroundStyle(Ink.secondary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)

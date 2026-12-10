@@ -66,7 +66,7 @@ struct DeListView: View {
                     Haptics.tap()
                     model.open(.taoDe)
                 } label: { Label { Text("Tạo đề") } icon: { Ico(.plus) } }
-            }
+            }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic)
         }
         .task {
             await kit.adoptRunning(model: model)

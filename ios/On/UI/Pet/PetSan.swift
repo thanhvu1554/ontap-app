@@ -35,7 +35,12 @@ struct PetSan: View {
                 if loi == nil { loi = cauChao }
                 if model.options.screen == .pet { moTu = true }
             }
-            .sheet(isPresented: $moTu) { PetTuDo(kho: kho) }
+            .sheet(isPresented: $moTu) {
+            Group { PetTuDo(kho: kho)
+            }
+            .presentationCornerRadius(ThemeState.shared.laVuon ? 0 : nil)
+            .kieuGiaoDien()
+        }
     }
 
     // MARK: Lời nói
@@ -44,7 +49,7 @@ struct PetSan: View {
         ZStack {
             if let loi {
                 Text(loi)
-                    .font(.system(.callout, design: .monospaced, weight: .bold))
+                    .font(.on(.callout, design: .monospaced, weight: .bold))
                     .foregroundStyle(PetVe.muc)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, Space.l)
@@ -81,7 +86,7 @@ struct PetSan: View {
         HStack(spacing: Space.s) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(kho.cauHinh.ten), cấp \(kho.cap)")
-                    .font(.system(.footnote, design: .monospaced, weight: .bold))
+                    .font(.on(.footnote, design: .monospaced, weight: .bold))
                     .foregroundStyle(PetVe.muc)
                     .lineLimit(1)
                 Rectangle().fill(PetVe.muc.opacity(0.15))

@@ -21,6 +21,7 @@ struct RootView: View {
             ZStack(alignment: .leading) {
                 Palette.paper.ignoresSafeArea()
                 DrawerView(model: model)
+                    .id(model.settings.kieu)
                     .frame(width: width)
                     .offset(x: (p - 1) * 36)
                     .opacity(0.55 + 0.45 * p)
@@ -29,7 +30,7 @@ struct RootView: View {
                     .accessibilityAction(.escape) { setDrawer(false) }
                 content
                     .clipShape(RoundedRectangle(cornerRadius: 30 * p, style: .continuous))
-                    .shadow(color: .black.opacity(0.14 * p), radius: 18, x: -2, y: 0)
+                    .shadow(color: .black.opacity(0.14 * p), radius: ThemeState.shared.laVuon ? 0 : 18, x: -2, y: 0)
                     .overlay {
                         Color.black.opacity(0.10 * p)
                             .clipShape(RoundedRectangle(cornerRadius: 30 * p, style: .continuous))
@@ -43,6 +44,7 @@ struct RootView: View {
             .simultaneousGesture(dragGesture(width: width))
             .animation(Motion.smooth, value: model.drawerOpen)
         }
+        .kieuGiaoDien()
         .overlay {
             if let kind = splash {
                 SplashHost(data: splashData(kind), hold: model.options.splash != nil ? (model.options.splashProgress ?? 1) : nil) {
@@ -62,6 +64,7 @@ struct RootView: View {
                     RouteView(model: model, route: route)
                 }
         }
+        .id(model.settings.kieu)
         .tint(Palette.accent)
         .environment(\.zoomNamespace, zoomNS)
     }

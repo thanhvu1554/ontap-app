@@ -6,7 +6,7 @@ import sys
 W, H = 32, 40
 MAU = {'k': '2A2233', 'W': 'FFFFFF', 'p': 'F29AA6', 'P': 'D9667A', 'n': 'E8707E', 'r': 'D8433B', 'R': 'A82D33',
        'y': 'F7C948', 'Y': 'CF8F22', 'g': '6BBF59', 'G': '3E8A43', 'u': '3F86DB', 'U': '285CA6', 'q': 'F2698C', 'Q': 'B93D66',
-       'c': '4B5080', 'C': '343860', 'f': 'F0A030', 'F': 'B96D18', 'm': '8C2F45', 'l': 'DCEBFA', 'e': 'E9E4EE'}
+       'c': '4B5080', 'C': '343860', 'f': 'F0A030', 'F': 'B96D18', 'm': '8C2F45', 'l': 'DCEBFA', 'e': 'E9E4EE', 'v': 'B892F0'}
 LONG = {  # o viền, b, s, h, w, d
     'cam': ('8A4B22', 'F2A356', 'D98440', 'FFC382', 'FFEFD6', 'C46F2E'),
     'kem': ('8F8377', 'F8F1E6', 'E0D4C5', 'FFFFFF', 'FFFFFF', 'CDBBA6'),
@@ -92,6 +92,12 @@ def ve_than(loai, khung):
         khoi(g, sel(24.5 + khung * .5, 34, 3, 3), 'w', 'o')
     elif loai == 'gau':
         khoi(g, sel(24, 35, 2.4, 2.4), 'b', 'o')
+    elif loai == 'cao':
+        d = sel(26.5, 32.5 - khung, 4, 4.6, 2.2)
+        khoi(g, d, 'b', 'o')
+        to(g, (sel(27.5, 29 - khung, 3.2, 2.2) & d) - mep(d), 'w')
+    elif loai == 'chuot':
+        khoi(g, sel(23.8, 36, 1.6, 1.6), 'p', 'o')
     khoi(g, THAN, 'b', 'o')
     trong = THAN - mep(THAN)
     to(g, {(x, y) for x, y in trong if y <= 30}, 's')
@@ -124,10 +130,24 @@ def ve_dau(loai):
         t = guong(sel(6.5, 14, 3.9, 3.9))
         khoi(g, t, 'b', 'o')
         to(g, guong(sel(6.5, 14, 1.8, 1.8)), 'p')
+    elif loai == 'cao':
+        t = guong(poly([(3, 20), (2, 6), (4, 5.5), (14, 14)]))
+        khoi(g, t, 'b', 'o')
+        to(g, guong(poly([(5, 15), (4, 9), (9.5, 14), (7, 17)])), 'w')
+        to(g, guong({(2, 6), (3, 6), (3, 7), (4, 7), (3, 8)}), 'k')
+    elif loai == 'ech':
+        t = guong(sel(8.5, 13.5, 4.6, 4.6))
+        khoi(g, t, 'b', 'o')
+    elif loai == 'chuot':
+        t = guong(sel(7.5, 13.2, 3.1, 3.1))
+        khoi(g, t, 'b', 'o')
+        to(g, guong(sel(7.5, 13.4, 1.4, 1.4)), 'p')
     else:
         t = guong(poly([(4, 20), (3, 10), (5, 10), (12, 15)]))
         khoi(g, t, 'b', 'o')
     khoi(g, DAU, 'b', 'o')
+    if loai == 'ech':   # hai u mắt liền vào đầu
+        to(g, guong(sel(8.5, 14.5, 3.6, 4)), 'b')
     tr = DAU - mep(DAU)
     phong = sel(14.6, 20.2, 12.0, 8.8, 2.5)
     to(g, tr - phong, 's')
@@ -152,6 +172,22 @@ def ve_mat(loai, kieu):
         to(g, guong({(8, 22), (9, 23), (10, 23), (11, 23), (12, 22)}), 'k')
     else:
         to(g, guong({(8, 23), (9, 22), (10, 21), (11, 22), (12, 23)}), 'k')
+    if loai == 'ech':
+        cu = [h[:] for h in g]
+        g = rong()
+        to(g, guong(sel(8.5, 13.5, 3.2, 3.2)), 'W')
+        for y in range(H):
+            for x in range(W):
+                if cu[y][x] in 'kC' and y >= 8:
+                    g[y - 8][x - 1 if x < 16 else x + 1] = 'k'
+        if kieu != 'mo':
+            to(g, guong(sel(8.5, 13.5, 3.2, 3.2)), 'b')
+            for y in range(H):
+                for x in range(W):
+                    if cu[y][x] == 'k':
+                        g[y - 8][x - 1 if x < 16 else x + 1] = 'k'
+        else:
+            to(g, {(9, 13), (22, 13)}, 'W')
     if loai != 'cu':
         to(g, guong(rect(6, 24, 8, 25)), 'p')
     else:
@@ -165,6 +201,20 @@ def ve_mat(loai, kieu):
     if loai == 'gau':
         s = sel(15.5, 25, 3.6, 2.7)
         to(g, s, 'w')
+    if loai == 'cao':
+        to(g, (guong(sel(8, 27, 5, 3.4)) | sel(15.5, 27.5, 5, 2.6)) & (DAU - mep(DAU)), 'w')
+        to(g, guong(rect(6, 24, 8, 25)), 'p')
+    if loai == 'chuot':
+        to(g, (guong(sel(8.5, 26, 4.6, 3.8)) | sel(15.5, 26, 4, 3)) & (DAU - mep(DAU)), 'w')
+        to(g, guong(sel(7.5, 25.5, 2, 1.4)), 'p')
+    if loai == 'ech':
+        to(g, sel(15.5, 28, 8, 2.2) & (DAU - mep(DAU)), 'w')
+        if kieu == 'an':
+            to(g, rect(12, 25, 19, 26) | rect(13, 27, 18, 27), 'm')
+        else:
+            to(g, rect(11, 25, 20, 25) | guong({(10, 24)}), 'o')
+        to(g, guong({(14, 22)}), 'o')
+        return g
     mui = 'n' if loai in ('tho', 'meo') else 'k'
     to(g, {(15, 23), (16, 23)} | ({(14, 23), (17, 23), (15, 24), (16, 24)} if loai == 'gau' else set()), mui)
     if kieu == 'an':
@@ -254,9 +304,173 @@ def ve_vat(kieu):
     return g
 
 
+# ---------- chibi 20x22 cho bản đồ làng (gốc ở góc trên trái lưới) ----------
+LOAI = ('meo', 'tho', 'gau', 'cu', 'cao', 'ech', 'chuot')
+
+
+def g20(s):
+    return s | {(19 - x, y) for x, y in s}
+
+
+def ve_mini(loai, khung):
+    """khung 0/1: hai nhịp bước."""
+    g = rong()
+    dau = sel(9.5, 10, 7.6, 5.7, 2.5)
+    than = sel(9.5, 17, 4.6, 4, 2.4)
+    if loai in ('meo', 'cao'):
+        d = {(15, 18), (16, 17), (17, 16 - khung), (17, 15 - khung)}
+        if loai == 'cao':
+            d = sel(16.5, 16.5 - khung, 2.3, 2.8)
+        to(g, {(x + a, y + b) for x, y in d for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))}, 'o')
+        to(g, d, 'b')
+        if loai == 'cao':
+            to(g, {(16, 14 - khung), (17, 14 - khung), (17, 15 - khung)}, 'w')
+    khoi(g, than, 'b', 'o')
+    to(g, sel(9.5, 18, 2.6, 2.6) & (than - mep(than)), 'w')
+    c = {(6, 20), (7, 20), (6, 21), (7, 21)} if khung == 0 else {(6, 19), (7, 19), (6, 20), (7, 20)}
+    p = {(12, 20), (13, 20), (12, 21), (13, 21)} if khung == 1 else {(12, 19), (13, 19), (12, 20), (13, 20)}
+    to(g, c | p, 'o' if loai != 'cu' else 'F')
+    tai = {'meo': poly([(2, 9), (2, 1), (4, 1), (8, 6)]), 'cao': poly([(1, 9), (1, 0), (3, 0), (8, 6)]),
+           'tho': sel(6, 3, 2, 4.6), 'gau': sel(3.5, 5, 2.6, 2.6), 'cu': poly([(1, 9), (1, 2), (3, 3), (8, 6)]),
+           'ech': sel(5, 5, 3, 3), 'chuot': sel(4, 5, 2.1, 2.1)}[loai]
+    khoi(g, g20(tai), 'b', 'o')
+    trong = {'meo': {(4, 4), (4, 5), (5, 5)}, 'cao': {(3, 4), (3, 5), (4, 5)}, 'tho': {(6, 1), (6, 2), (6, 3), (6, 4)},
+             'gau': {(3, 5), (4, 5), (3, 4)}, 'chuot': {(4, 5), (4, 4)}}.get(loai, set())
+    to(g, g20(trong), 'p' if loai != 'cao' else 'w')
+    khoi(g, dau, 'b', 'o')
+    tr = dau - mep(dau)
+    to(g, {(4, 7), (5, 6), (6, 6)} & tr, 'h')
+    to(g, {(x, y) for x, y in tr if y >= 14}, 's')
+    if loai == 'ech':
+        to(g, g20(sel(5, 5.5, 2.2, 2.4)), 'b')
+        to(g, sel(9.5, 14, 5, 1.2) & tr, 'w')
+    if loai == 'cao':
+        to(g, (g20(sel(5, 13.4, 3.4, 2.2)) | sel(9.5, 13.6, 3, 1.8)) & tr, 'w')
+    if loai == 'chuot':
+        to(g, (g20(sel(5.5, 12.6, 3, 2.4)) | sel(9.5, 12.6, 2.4, 2)) & tr, 'w')
+    if loai == 'cu':
+        to(g, g20(sel(6, 10, 2.9, 2.9)) & tr, 'w')
+    if loai == 'gau':
+        to(g, sel(9.5, 12.5, 2.4, 1.8) & tr, 'w')
+    return g
+
+
+def ve_mini_mat(loai, kieu):
+    g = rong()
+    if loai == 'ech':
+        if kieu == 'mo':
+            to(g, g20(rect(4, 4, 6, 6)), 'W')
+            to(g, g20({(5, 4), (5, 5), (6, 4), (6, 5)}), 'k')
+        else:
+            to(g, g20({(4, 5), (5, 5), (6, 5)} if kieu == 'nham' else {(4, 5), (5, 4), (6, 5)}), 'k')
+        to(g, rect(7, 12, 12, 12), 'o')
+    else:
+        if kieu == 'mo':
+            to(g, g20(rect(5, 9, 6, 11)), 'k')
+            to(g, {(5, 9), (13, 9)}, 'W')
+        elif kieu == 'nham':
+            to(g, g20({(4, 10), (5, 11), (6, 11), (7, 10)}), 'k')
+        else:
+            to(g, g20({(4, 11), (5, 10), (6, 10), (7, 11)}), 'k')
+        if loai == 'cu':
+            to(g, {(9, 11), (10, 11), (9, 12), (10, 12)}, 'f')
+        else:
+            to(g, {(9, 11), (10, 11)}, 'n' if loai in ('meo', 'tho') else 'k')
+            to(g, {(8, 12), (9, 13), (10, 13), (11, 12)}, 'k')
+    to(g, g20({(3, 12), (4, 12)}), 'p')
+    return g
+
+
+def ve_mini_doi(k):
+    g = rong()
+    if k == 'mam':
+        to(g, {(9, 2), (10, 2), (9, 3), (10, 3), (9, 4), (10, 4)}, 'G')
+        khoi(g, g20(sel(6, 1, 2.6, 1.4)), 'g', 'G')
+    elif k == 'no':
+        khoi(g, rect(11, 2, 13, 6) | rect(16, 2, 18, 6), 'q', 'Q')
+        khoi(g, rect(13, 3, 16, 5), 'q', 'Q')
+    elif k == 'len':
+        khoi(g, sel(9.5, 5, 6, 4.6) & rect(0, 0, 19, 5), 'r', 'R')
+        to(g, rect(3, 5, 16, 6), 'W')
+        to(g, rect(9, 0, 10, 1), 'W')
+    elif k == 'cuNhan':
+        to(g, rect(5, 4, 14, 6), 'C')
+        khoi(g, poly([(10, 0), (19, 3), (10, 6.5), (1, 3)]), 'c', 'k')
+        to(g, {(17, 4), (17, 5), (17, 6), (17, 7)}, 'y')
+    elif k == 'vuongMien':
+        khoi(g, poly([(5, 6), (5, 1), (7.5, 3), (10, 0), (12.5, 3), (15, 1), (15, 6)]), 'y', 'Y')
+        to(g, {(9, 4), (10, 4)}, 'r')
+    return g
+
+
+def ve_mini_deo(k):
+    g = rong()
+    if k == 'khan':
+        to(g, rect(4, 15, 15, 16), 'r')
+        to(g, rect(12, 17, 13, 19), 'R')
+    elif k == 'noCo':
+        to(g, rect(7, 15, 8, 17) | rect(11, 15, 12, 17) | rect(9, 16, 10, 16), 'u')
+    elif k == 'kinh':
+        to(g, g20(mep(rect(3, 8, 8, 12))) | rect(9, 10, 10, 10), 'k')
+    return g
+
+
+# ---------- động tác học: vẽ đè lên pet 32x40, hai nhịp ----------
+def ve_viec(mon, khung):
+    g = rong()
+    tay = lambda x, y: khoi(g, sel(x, y, 2.4, 2.2), 'b', 'o')
+    if mon == 'toan':      # giơ phấn viết bảng
+        y = 25 - khung * 4
+        khoi(g, poly([(21, 31), (27, y + 1), (30, y + 3), (25, 36), (21, 36)]), 'b', 'o')
+        tay(28, y + 2)
+        to(g, rect(30, y - 2, 31, y + 1), 'W')
+        to(g, rect(30, y - 3, 31, y - 3), 'e')
+    elif mon == 'ly':      # đỡ kính thiên văn
+        khoi(g, poly([(21, 31), (27, 26 - khung), (30, 29 - khung), (25, 36), (21, 36)]), 'b', 'o')
+        tay(28, 27 - khung)
+    elif mon == 'hoa':     # lắc ống nghiệm, đeo kính bảo hộ
+        s = rect(6, 19, 14, 24) | rect(17, 19, 25, 24)
+        to(g, mep(rect(6, 19, 14, 24)) | mep(rect(17, 19, 25, 24)) | rect(15, 21, 16, 21) | rect(4, 21, 5, 21) | rect(26, 21, 27, 21), 'U')
+        to(g, {(8, 20), (9, 20), (19, 20), (20, 20)}, 'l')
+        x = 27 + khung
+        to(g, rect(x, 22, x + 4, 31) & rect(0, 0, 31, 39), 'k')
+        to(g, rect(x + 1, 23, x + 3, 30), 'W')
+        to(g, rect(x + 1, 26 - khung, x + 3, 30), 'q' if khung else 'g')
+        tay(x, 31)
+    elif mon == 'anh':     # cầm sách mở
+        khoi(g, poly([(5, 30), (15.5, 32), (16.5, 32), (27, 30), (27, 38), (16.5, 40), (15.5, 40), (5, 38)]), 'u', 'U')
+        to(g, poly([(7, 31), (15, 32.5), (15, 38), (7, 36.5)]) | poly([(17, 32.5), (25, 31), (25, 36.5), (17, 38)]), 'W')
+        to(g, {(x, y) for x in (8, 9, 10, 11, 12, 13, 19, 20, 21, 22, 23) for y in (33 + khung, 35)}, 'e')
+        if khung:
+            to(g, poly([(16, 32), (19, 28), (22, 28), (17, 38)]), 'W')
+            to(g, {(19, 28), (20, 28), (21, 28), (18, 29), (17, 30), (16, 31)}, 'e')
+        to(g, guong({(5, 34), (6, 34), (5, 35), (6, 35)}), 'b')
+        to(g, guong({(4, 34), (4, 35), (5, 33), (6, 33), (5, 36), (6, 36)}), 'o')
+    else:                  # tai nghe
+        vong = sel(15.5, 20, 13.2, 10.5) - sel(15.5, 20, 11.6, 9)
+        to(g, {(x, y) for x, y in vong if y <= 16}, 'k')
+        khoi(g, guong(rect(1, 17, 4, 24)), 'q', 'Q')
+        to(g, guong({(2, 18), (2, 19)}), 'W')
+    return g
+
+
+def ve_hoa_vuon(k):
+    """Luống hoa trên bản đồ: mầm (dạng đang học), nụ, hoa (dạng đã thạo)."""
+    g = rong()
+    if k == 'mam':
+        to(g, {(3, 5), (3, 6), (3, 7)}, 'G')
+        to(g, {(1, 4), (2, 5), (4, 5), (5, 4)}, 'g')
+    else:
+        m, n = {'no1': 'qy', 'no2': 'yr', 'no3': 'Wy', 'no4': 'vy'}[k]
+        to(g, {(3, 5), (3, 6), (3, 7), (2, 6)}, 'G')
+        to(g, rect(2, 0, 4, 4) | rect(1, 1, 5, 3), m)
+        to(g, rect(3, 2, 3, 2), n)
+    return g
+
+
 def ve_chung():
     ds = {}
-    for l in ('meo', 'tho', 'gau', 'cu'):
+    for l in LOAI:
         ds[f'than_{l}_0'] = ve_than(l, 0)
         ds[f'than_{l}_1'] = ve_than(l, 1)
         ds[f'dau_{l}'] = ve_dau(l)
@@ -268,6 +482,20 @@ def ve_chung():
         ds[f'doi_{k}'] = ve_doi(k)
     for k in ('khan', 'noCo', 'kinh'):
         ds[f'deo_{k}'] = ve_deo(k)
+    for l in LOAI:
+        for k in (0, 1):
+            ds[f'mini_{l}_{k}'] = ve_mini(l, k)
+        for k in ('mo', 'nham', 'cuoi'):
+            ds[f'minimat_{l}_{k}'] = ve_mini_mat(l, k)
+    for k in ('mam', 'no', 'len', 'cuNhan', 'vuongMien'):
+        ds[f'minidoi_{k}'] = ve_mini_doi(k)
+    for k in ('khan', 'noCo', 'kinh'):
+        ds[f'minideo_{k}'] = ve_mini_deo(k)
+    for m in ('toan', 'ly', 'hoa', 'anh', 'nn'):
+        for k in (0, 1):
+            ds[f'viec_{m}_{k}'] = ve_viec(m, k)
+    for k in ('mam', 'no1', 'no2', 'no3', 'no4'):
+        ds[f'luong_{k}'] = ve_hoa_vuon(k)
     for k in ('ca', 'tim'):
         ds[f'vat_{k}'] = ve_vat(k)
     return ds
@@ -292,20 +520,28 @@ def xuat(ds):
 
 def xem(ds, f):
     from PIL import Image
-    im = Image.new('RGB', (4 * 40 + 8, 2 * 46 + 8), '#BFE6F5')
-    mau = [('meo', 'cam', 'van', '', ''), ('tho', 'kem', '', 'mam', 'khan'), ('gau', 'nau', '', 'len', ''), ('cu', 'tim', '', 'cuNhan', 'noCo'),
-           ('meo', 'khoi', 'matNa', 'vuongMien', 'kinh'), ('tho', 'hong', 'mang', 'no', ''), ('gau', 'kem', 'mang', 'mam', 'kinh'), ('cu', 'xanh', '', '', 'khan')]
-    for i, (l, m, hv, doi, deo) in enumerate(mau):
-        ox, oy = 8 + (i % 4) * 40, 6 + (i // 4) * 46
+    im = Image.new('RGB', (8 * 36, 46 + 46 + 26 + 46), '#BFE6F5')
+    def dat(ten, ox, oy, m):
         pal = dict(MAU)
         pal.update(zip('obshwd', LONG[m]))
-        kieu = ['mo', 'mo', 'cuoi', 'mo', 'mo', 'nham', 'mo', 'cuoi'][i]
-        for ten in (f'than_{l}_{i % 2}', f'deo_{deo}' if deo != 'kinh' else '', f'dau_{l}', f'hoa_{hv}', f'mat_{l}_{kieu}', f'deo_{deo}' if deo == 'kinh' else '', f'doi_{doi}'):
-            for y, r in enumerate(ds.get(ten, [])):
-                for x, ch in enumerate(r):
-                    if ch != '.':
-                        im.putpixel((ox + x, oy + y), tuple(int(pal[ch][j:j + 2], 16) for j in (0, 2, 4)))
-    im.resize((im.width * 7, im.height * 7), 0).save(f)
+        for y, h in enumerate(ds.get(ten, [])):
+            for x, ch in enumerate(h):
+                if ch != '.' and 0 <= ox + x < im.width and 0 <= oy + y < im.height:
+                    im.putpixel((ox + x, oy + y), tuple(int(pal[ch][j:j + 2], 16) for j in (0, 2, 4)))
+    ml = ('cam', 'kem', 'nau', 'tim', 'cam', 'xanh', 'kem')
+    for i, l in enumerate(LOAI):
+        for j, kieu in enumerate(('mo', 'cuoi')):
+            for t in (f'than_{l}_{j}', f'dau_{l}', f'mat_{l}_{kieu}'):
+                dat(t, i * 36 + 2, 2 + j * 44, ml[i])
+        for t in (f'mini_{l}_{i % 2}', f'minimat_{l}_mo', f"minideo_{['khan', 'noCo', 'kinh', '', '', '', ''][i]}", f"minidoi_{['mam', 'no', 'len', 'cuNhan', 'vuongMien', '', ''][i]}"):
+            dat(t, i * 36 + 6, 92, ml[i])
+    for i, m in enumerate(('toan', 'ly', 'hoa', 'anh', 'nn')):
+        l, k = LOAI[i], i % 2
+        for t in (f'than_{l}_0', f'dau_{l}', f'mat_{l}_mo', f'viec_{m}_{k}'):
+            dat(t, i * 36 + 2, 118, ml[i])
+    for i, k in enumerate(('mam', 'no1', 'no2', 'no3', 'no4')):
+        dat(f'luong_{k}', 190 + i * 9, 130, 'cam')
+    im.resize((im.width * 6, im.height * 6), 0).save(f)
 
 
 if __name__ == '__main__':

@@ -21,7 +21,7 @@ struct ProgressRing: View {
                 .rotationEffect(.degrees(-90))
             if showsNumber {
                 Text("\(Int((p * 100).rounded()))")
-                    .font(.system(size: size * 0.32, weight: .semibold).monospacedDigit())
+                    .font(.on(size: size * 0.32, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Palette.ink)
                     .contentTransition(.numericText())
             }

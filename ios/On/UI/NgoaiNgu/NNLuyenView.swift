@@ -179,18 +179,18 @@ struct NNLuyenView: View {
                             .frame(width: 96, height: 96)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.tint(Palette.accent.opacity(0.14)).interactive(), in: .circle)
+                    .kinh(.regular.tint(Palette.accent.opacity(0.14)).interactive(), in: .circle)
                 }
             }
         case .doc:
             VStack(spacing: Space.s) {
                 Text("Chữ này đọc là gì?").font(TypeScale.callout).foregroundStyle(Ink.secondary)
-                Text(c.unit.chu).font(.system(size: 88, weight: .medium)).foregroundStyle(Palette.ink)
+                Text(c.unit.chu).font(.on(size: 88, weight: .medium)).foregroundStyle(Palette.ink)
             }
         case .nghia:
             VStack(spacing: Space.s) {
                 Text("Nghĩa là gì?").font(TypeScale.callout).foregroundStyle(Ink.secondary)
-                Text(c.unit.chu).font(.system(size: 44, weight: .semibold)).foregroundStyle(Palette.ink)
+                Text(c.unit.chu).font(.on(size: 44, weight: .semibold)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).minimumScaleFactor(0.5)
                 HStack(spacing: Space.s) {
                     if let d = c.unit.doc { Text(d).font(TypeScale.callout).foregroundStyle(Ink.tertiary) }
@@ -200,7 +200,7 @@ struct NNLuyenView: View {
         case .noi:
             VStack(spacing: Space.s) {
                 Text("Đọc to từ này").font(TypeScale.callout).foregroundStyle(Ink.secondary)
-                Text(c.unit.chu).font(.system(size: 44, weight: .semibold)).foregroundStyle(Palette.ink)
+                Text(c.unit.chu).font(.on(size: 44, weight: .semibold)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).minimumScaleFactor(0.5)
                 HStack(spacing: Space.s) {
                     if let d = c.unit.doc { Text(d).font(TypeScale.callout).foregroundStyle(Ink.tertiary) }
@@ -223,7 +223,7 @@ struct NNLuyenView: View {
     private func vietView(_ c: NNCau) -> some View {
         VStack(spacing: Space.m) {
             TextField("Gõ từ bạn nghe được", text: $go)
-                .font(.system(size: 26, weight: .semibold))
+                .font(.on(size: 26, weight: .semibold))
                 .multilineTextAlignment(.center)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -233,7 +233,7 @@ struct NNLuyenView: View {
                 .onSubmit { traViet(c) }
                 .padding(.vertical, Space.m)
                 .padding(.horizontal, Space.l)
-                .glassEffect(noiDung == nil ? .regular : .regular.tint((noiDung! ? Palette.dung : Palette.sai).opacity(0.25)),
+                .kinh(noiDung == nil ? .regular : .regular.tint((noiDung! ? Palette.dung : Palette.sai).opacity(0.25)),
                              in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                 .shake(trigger: shakeN, reduceMotion: reduceMotion)
             if noiDung == nil {
@@ -256,7 +256,7 @@ struct NNLuyenView: View {
                     tra(c, o)
                 } label: {
                     Text(o)
-                        .font(.system(size: c.kieu == .nghia ? 17 : 24, weight: .semibold))
+                        .font(.on(size: c.kieu == .nghia ? 17 : 24, weight: .semibold))
                         .foregroundStyle(trangThai == nil ? Palette.ink : Palette.onAccent)
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.6)
@@ -332,7 +332,7 @@ struct NNLuyenView: View {
                             .frame(height: 54)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.tint(Palette.accent).interactive(), in: .capsule)
+                    .kinh(.regular.tint(Palette.accent).interactive(), in: .capsule)
                     .disabled(go.trimmingCharacters(in: .whitespaces).isEmpty)
                 } else if c.kieu == .noi && !daTra {
                     Spacer()
@@ -348,7 +348,7 @@ struct NNLuyenView: View {
                             .frame(width: 76, height: 76)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(speech.state == .listening ? .regular.tint(Palette.sai).interactive() : .regular.interactive(), in: .circle)
+                    .kinh(speech.state == .listening ? .regular.tint(Palette.sai).interactive() : .regular.interactive(), in: .circle)
                     .accessibilityLabel(speech.state == .listening ? "Dừng nghe" : "Bấm rồi đọc")
                     Spacer()
                 } else if daTra {
@@ -362,7 +362,7 @@ struct NNLuyenView: View {
                             .frame(height: 54)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.tint(Palette.accent).interactive(), in: .capsule)
+                    .kinh(.regular.tint(Palette.accent).interactive(), in: .capsule)
                     .transition(.scale.combined(with: .opacity))
                 }
             }

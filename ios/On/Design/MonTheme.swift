@@ -82,6 +82,8 @@ enum SacMon: String, CaseIterable, Sendable {
 final class ThemeState: @unchecked Sendable {
     static let shared = ThemeState()
     var sac: SacMon = .toan
+    var kieu: KieuGiaoDien = .gon
+    var laVuon: Bool { kieu == .vuon }
 }
 
 // MARK: - Bề mặt và độ nổi
@@ -94,8 +96,16 @@ struct SurfaceModifier: ViewModifier {
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
+        if ThemeState.shared.laVuon {
+            content.background { NenPixel(nen: fill) }
+        } else {
+            phang(content)
+        }
+    }
+
+    private func phang(_ content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        content
+        return content
             .background(fill, in: shape)
             .overlay(shape.stroke(Palette.rule.opacity(scheme == .dark ? 1 : 0.7), lineWidth: Stroke.hairline))
             // Phẳng như tờ giấy: chỉ một mép bóng 1pt ở đáy khi sáng, không quầng mờ.
@@ -137,7 +147,7 @@ struct MonWatermark: View {
 
     var body: some View {
         Text(sac.kyTu)
-            .font(.system(size: size, weight: .bold, design: .serif))
+            .font(.on(size: size, weight: .bold, design: .serif))
             .italic()
             .foregroundStyle(.white.opacity(opacity))
             .rotationEffect(.degrees(-8))

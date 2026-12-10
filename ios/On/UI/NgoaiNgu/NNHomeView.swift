@@ -43,7 +43,7 @@ struct NNHomeView: View {
             // Nền phẳng một màu theo ngôn ngữ; chữ đặc trưng (あ, Ä, Aa) nằm góc dưới phải theo bố cục, không lệch toạ độ cứng.
             Rectangle().fill(st.colors[0])
             Text(st.glyph)
-                .font(.system(size: 120, weight: .bold, design: .rounded))
+                .font(.on(size: 120, weight: .bold, design: .rounded))
                 .foregroundStyle(.white.opacity(0.16))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
@@ -85,7 +85,7 @@ struct NNHomeView: View {
                             .frame(minHeight: Size.tap)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(on ? .regular.tint(.white.opacity(0.28)).interactive() : .regular.interactive(), in: .capsule)
+                    .kinh(on ? .regular.tint(.white.opacity(0.28)).interactive() : .regular.interactive(), in: .capsule)
                     .glassEffectID(code, in: glassNS)
                 }
             }
@@ -98,7 +98,7 @@ struct NNHomeView: View {
             .foregroundStyle(.white)
             .padding(.horizontal, Space.m)
             .padding(.vertical, 6)
-            .glassEffect(.regular, in: .capsule)
+            .kinh(.regular, in: .capsule)
     }
 
     // MARK: Ôn hôm nay
@@ -163,12 +163,12 @@ struct NNBaiRow: View {
         } label: {
             HStack(spacing: Space.m) {
                 Text(String(bai.id.suffix(2)))
-                    .font(.system(size: 22, weight: .semibold, design: .rounded).monospacedDigit())
+                    .font(.on(size: 22, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(Palette.accent)
                     .frame(width: 34)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(bai.ten)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.on(size: 17, weight: .semibold))
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)

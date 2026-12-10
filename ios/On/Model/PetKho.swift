@@ -10,13 +10,16 @@ protocol PetMon: Codable, CaseIterable, Hashable, Sendable {
 
 struct PetCauHinh: Codable, Equatable, Sendable {
     enum Loai: String, PetMon {
-        case meo, tho, gau, cu
+        case meo, tho, gau, cu, cao, ech, chuot
         var ten: String {
             switch self {
             case .meo: return "Mèo"
             case .tho: return "Thỏ"
             case .gau: return "Gấu"
             case .cu: return "Cú"
+            case .cao: return "Cáo"
+            case .ech: return "Ếch"
+            case .chuot: return "Chuột hamster"
             }
         }
         var cap: Int { 1 }

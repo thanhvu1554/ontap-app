@@ -14,45 +14,46 @@ struct HomeView: View {
     private var sac: SacMon { SacMon(model.mon) }
 
     var body: some View {
+        let vuon = ThemeState.shared.laVuon
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.xl) {
-                header
-                if let ban = CapNhatCard.banMoi(model.health) { CapNhatCard(ban: ban) }
-                PetSan(model: model)
-                MonSwitcher(model: model, ns: monNS) { chon($0) }
-                hero
-                Group {
-                    switch model.trangThai(mon) {
-                    case .coDuLieu:
-                        if let goi = model.goi {
-                            HStack(spacing: Space.s) {
-                                Button { Haptics.tap(); model.open(.taoDe) } label: {
-                                    Label { Text("In đề mới") } icon: { Ico(.taoDe) }.labelStyle(.titleAndIcon)
-                                }
-                                Button { Haptics.tap(); model.open(.de) } label: {
-                                    Label { Text("Nhập kết quả") } icon: { Ico(.pencil) }.labelStyle(.titleAndIcon)
-                                }
-                            }
-                            .buttonStyle(QuietButtonStyle(compact: true))
-                            HomNayCard(model: model, goi: goi)
-                            BoTemCard(model: model, goi: goi)
-                            LoiVaoGrid(model: model, goi: goi)
-                        }
-                    case .trong, .loi:
-                        MonChoDuLieuView(model: model, mon: mon, embedded: true)
-                    case .chuaTai, .dangTai:
-                        HomeSkeleton()
+            if vuon {
+                VStack(spacing: 0) {
+                    VStack(spacing: 0) {
+                        header.padding(.horizontal, Space.l)
+                        VuonLang(model: model) { chon($0) }
                     }
+                    .background(VuonAnh.troi)
+                    VStack(alignment: .leading, spacing: Space.xl) {
+                        VuonHop(model: model)
+                        capNhat
+                        noiDung
+                    }
+                    .padding(.horizontal, Space.l)
+                    .padding(.top, Space.l)
+                    .padding(.bottom, Space.xl)
+                    VuonVien().padding(.bottom, 64)
                 }
-                .id(mon)
-                .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.push(from: huong).combined(with: .opacity))
-                NgoaiNguCard { model.open(.ngoaiNgu) }
+                .background(Palette.paper)
+            } else {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    header
+                    capNhat
+                    PetSan(model: model)
+                    MonSwitcher(model: model, ns: monNS) { chon($0) }
+                    noiDung
+                }
+                .padding(.horizontal, Space.l)
+                .padding(.bottom, 96)
             }
-            .padding(.horizontal, Space.l)
-            .padding(.bottom, 96)
         }
         .scrollIndicators(.hidden)
-        .background(Palette.paper.ignoresSafeArea())
+        .background {
+            VStack(spacing: 0) {
+                if vuon { VuonAnh.troi }
+                Palette.paper
+            }
+            .ignoresSafeArea()
+        }
         .overlay(alignment: .bottomTrailing) { askButton }
         .toolbar(.hidden, for: .navigationBar)
         .refreshable {
@@ -60,6 +61,42 @@ struct HomeView: View {
             await model.refreshBundle()
         }
         .animation(Motion.swap, value: mon)
+    }
+
+    @ViewBuilder
+    private var capNhat: some View {
+        if let ban = CapNhatCard.banMoi(model.health) { CapNhatCard(ban: ban) }
+    }
+
+    @ViewBuilder
+    private var noiDung: some View {
+        hero
+        Group {
+            switch model.trangThai(mon) {
+            case .coDuLieu:
+                if let goi = model.goi {
+                    HStack(spacing: Space.s) {
+                        Button { Haptics.tap(); model.open(.taoDe) } label: {
+                            Label { Text("In đề mới") } icon: { Ico(.taoDe) }.labelStyle(.titleAndIcon)
+                        }
+                        Button { Haptics.tap(); model.open(.de) } label: {
+                            Label { Text("Nhập kết quả") } icon: { Ico(.pencil) }.labelStyle(.titleAndIcon)
+                        }
+                    }
+                    .buttonStyle(QuietButtonStyle(compact: true))
+                    HomNayCard(model: model, goi: goi)
+                    BoTemCard(model: model, goi: goi)
+                    LoiVaoGrid(model: model, goi: goi)
+                }
+            case .trong, .loi:
+                MonChoDuLieuView(model: model, mon: mon, embedded: true)
+            case .chuaTai, .dangTai:
+                HomeSkeleton()
+            }
+        }
+        .id(mon)
+        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.push(from: huong).combined(with: .opacity))
+        NgoaiNguCard { model.open(.ngoaiNgu) }
     }
 
     private func chon(_ m: MonHoc) {
@@ -101,12 +138,14 @@ struct HomeView: View {
                         .foregroundStyle(Palette.accent)
                         .padding(.horizontal, Space.m)
                         .frame(minHeight: 32)
-                        .background(Palette.accentWash, in: Capsule())
+                        .background {
+                            if ThemeState.shared.laVuon { NenPixel() } else { Capsule().fill(Palette.accentWash) }
+                        }
                         .accessibilityLabel("Chuỗi \(model.streak) ngày học liên tiếp")
                 }
                 statusDot
             }
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(ThemeState.shared.laVuon ? VuonAnh.chuTroi : Palette.ink)
         }
         .padding(.top, Space.xs)
     }
@@ -158,7 +197,7 @@ struct HomeView: View {
                 .frame(minHeight: Size.button)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.tint(Palette.accent.opacity(0.18)).interactive(), in: .capsule)
+        .kinh(.regular.tint(Palette.accent.opacity(0.18)).interactive(), in: .capsule)
         .padding(.trailing, Space.l)
         .padding(.bottom, Space.s)
         .accessibilityHint("Mở trò chuyện với bot ôn thi")
@@ -200,7 +239,7 @@ struct MonSwitcher: View {
                         .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(on ? .regular.tint(SacMon(m).mau).interactive() : .regular.interactive(), in: .capsule)
+                    .kinh(on ? .regular.tint(SacMon(m).mau).interactive() : .regular.interactive(), in: .capsule)
                     .glassEffectID(m.rawValue, in: ns)
                     .accessibilityLabel("Môn \(m.ten)\(trong ? ", chưa có dữ liệu" : "")")
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -276,7 +315,7 @@ struct LichBloc: View {
                     HStack(spacing: rong * 0.36) { lo; lo }.padding(.top, 3)
                 }
             Text(ngay.map { "\(max(0, $0))" } ?? "–")
-                .font(.system(size: so, weight: .heavy, design: .rounded).monospacedDigit())
+                .font(ThemeState.shared.laVuon ? .custom("Handjet-Bold", size: so * 1.2) : .on(size: so, weight: .heavy, design: .rounded).monospacedDigit())
                 .foregroundStyle(Palette.ink)
                 .contentTransition(.numericText())
                 .lineLimit(1)
@@ -396,7 +435,7 @@ private struct HomNayRow: View {
         } label: {
             HStack(alignment: .top, spacing: Space.m) {
                 Text("\(thuTu)")
-                    .font(.system(.title2, design: .rounded, weight: .bold))
+                    .font(.on(.title2, design: .rounded, weight: .bold))
                     .foregroundStyle(Palette.accent)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 5) {

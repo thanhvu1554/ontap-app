@@ -69,12 +69,33 @@ extension Color {
 /// màu nhấn **đổi theo môn đang học** (xem `SacMon`).
 /// `accent` là thuộc tính tính toán đọc `ThemeState.shared` (@Observable) nên mọi view dùng nó tự vẽ lại khi đổi môn.
 enum Palette {
-    static let paper = Color.adaptive(light: 0xF3F4F8, dark: 0x111218)
+    private static var vuon: Bool { ThemeState.shared.laVuon }
+    private enum Gon {
+        static let paper = Color.adaptive(light: 0xF3F4F8, dark: 0x111218)
+        static let paperDeep = Color.adaptive(light: 0xE8EAF0, dark: 0x191A22)
+        static let card = Color.adaptive(light: 0xFFFFFF, dark: 0x1A1C25)
+        static let rule = Color.adaptive(light: 0xDDE0E9, dark: 0x2C2F3C)
+        static let ink = Color.adaptive(light: 0x181B26, dark: 0xE9EAF1)
+        static let bubble = Color.adaptive(light: 0xE7E9F1, dark: 0x252734)
+    }
+    /// Vườn pixel: cỏ non, giấy ngà, viền gỗ; tối thì vườn đêm.
+    private enum Vuon {
+        static let paper = Color.adaptive(light: 0xE4F3D3, dark: 0x1B2A30)
+        static let paperDeep = Color.adaptive(light: 0xD3E8BC, dark: 0x23363C)
+        static let card = Color.adaptive(light: 0xFFFDF3, dark: 0x2A3C44)
+        static let rule = Color.adaptive(light: 0xDCC9A4, dark: 0x46606A)
+        static let ink = Color.adaptive(light: 0x43302B, dark: 0xF6EFDD)
+        static let bubble = Color.adaptive(light: 0xFBE3DC, dark: 0x3A4E57)
+        static let vien = Color.adaptive(light: 0x8A6A55, dark: 0x6C8891)
+    }
+    static var paper: Color { vuon ? Vuon.paper : Gon.paper }
     /// Nền phụ (vùng nhóm, thanh chọn môn) đậm hơn giấy một chút.
-    static let paperDeep = Color.adaptive(light: 0xE8EAF0, dark: 0x191A22)
-    static let card = Color.adaptive(light: 0xFFFFFF, dark: 0x1A1C25)
-    static let rule = Color.adaptive(light: 0xDDE0E9, dark: 0x2C2F3C)
-    static let ink = Color.adaptive(light: 0x181B26, dark: 0xE9EAF1)
+    static var paperDeep: Color { vuon ? Vuon.paperDeep : Gon.paperDeep }
+    static var card: Color { vuon ? Vuon.card : Gon.card }
+    static var rule: Color { vuon ? Vuon.rule : Gon.rule }
+    static var ink: Color { vuon ? Vuon.ink : Gon.ink }
+    /// Viền khung pixel (chỉ dùng ở kiểu Vườn).
+    static var vienPixel: Color { Vuon.vien }
     static var accent: Color { ThemeState.shared.sac.mau }
     /// Sắc đậm của màu nhấn: cuối dải gradient, chữ nhấn trên nền nhạt.
     static var accentDeep: Color { ThemeState.shared.sac.dam }
@@ -86,7 +107,7 @@ enum Palette {
     /// Vàng 80/20 (sao dạng vàng) không đổi theo môn để luôn nhận ra.
     static let vang = Color.adaptive(light: 0xC98A12, dark: 0xF2BE4A)
     /// Bong bóng tin của học sinh.
-    static let bubble = Color.adaptive(light: 0xE7E9F1, dark: 0x252734)
+    static var bubble: Color { vuon ? Vuon.bubble : Gon.bubble }
     static let dim = Color.black.opacity(0.28)
 
     /// Bốn sắc độ của màu nhấn cho NB/TH/VD/VDC.
@@ -102,37 +123,42 @@ enum Palette {
 
 /// Mực: các mức đậm nhạt của chữ.
 enum Ink {
-    static let primary = Palette.ink
-    static let secondary = Palette.ink.opacity(0.65)
+    static var primary: Color { Palette.ink }
+    static var secondary: Color { Palette.ink.opacity(0.65) }
     /// 0,55 (trước 0,45): chữ phụ nhỏ trên nền giấy đạt tương phản gần 4:1 thay vì ~3:1.
-    static let tertiary = Palette.ink.opacity(0.55)
-    static let faint = Palette.ink.opacity(0.14)
-    static let wash = Palette.ink.opacity(0.06)
+    static var tertiary: Color { Palette.ink.opacity(0.55) }
+    static var faint: Color { Palette.ink.opacity(0.14) }
+    static var wash: Color { Palette.ink.opacity(0.06) }
 }
 
 /// Thang chữ: SF Rounded đậm cho tiêu đề và số (thân thiện, đọc nhanh trên điện thoại); SF thường cho nội dung; số dùng monospacedDigit.
 /// Dùng text style của hệ thống để chữ co giãn theo Dynamic Type (cỡ mặc định giữ gần như cũ);
 /// riêng `display` (số điểm khổng lồ) cố định vì đã có `minimumScaleFactor`.
 enum TypeScale {
-    static let greeting = Font.system(.largeTitle, design: .rounded, weight: .bold)
-    static let largeTitle = Font.system(.title, design: .rounded, weight: .bold)
-    static let title = Font.system(.title2, design: .rounded, weight: .bold)
-    static let headline = Font.system(.headline)
-    static let body = Font.system(.body)
-    static let callout = Font.system(.subheadline)
-    static let calloutStrong = Font.system(.subheadline, weight: .semibold)
-    static let caption = Font.system(.footnote)
-    static let micro = Font.system(.caption2, weight: .semibold)
-    static let number = Font.system(.subheadline, weight: .medium).monospacedDigit()
+    /// Phông pixel Handjet cho tiêu đề và số ở kiểu Vườn; kiểu Gọn gàng trả nil. Chữ đọc dài luôn là SF.
+    private static func pixel(_ co: CGFloat, _ theo: Font.TextStyle) -> Font? {
+        ThemeState.shared.laVuon ? Font.custom("Handjet-Bold", size: co, relativeTo: theo) : nil
+    }
+
+    static var greeting: Font { pixel(40, .largeTitle) ?? Font.on(.largeTitle, design: .rounded, weight: .bold) }
+    static var largeTitle: Font { pixel(34, .title) ?? Font.on(.title, design: .rounded, weight: .bold) }
+    static var title: Font { pixel(28, .title2) ?? Font.on(.title2, design: .rounded, weight: .bold) }
+    static var headline: Font { pixel(20, .headline) ?? Font.on(.headline) }
+    static var body: Font { Font.on(.body) }
+    static var callout: Font { Font.on(.subheadline) }
+    static var calloutStrong: Font { Font.on(.subheadline, weight: .semibold) }
+    static var caption: Font { Font.on(.footnote) }
+    static var micro: Font { Font.on(.caption2, weight: .semibold) }
+    static var number: Font { Font.on(.subheadline, weight: .medium).monospacedDigit() }
     /// Mã dạng (C5.3…): chữ tròn đậm, số thẳng cột.
-    static let mono = Font.system(.caption, design: .rounded, weight: .bold).monospacedDigit()
-    static let display = Font.system(size: 96, weight: .bold, design: .rounded).monospacedDigit()
+    static var mono: Font { pixel(16, .caption) ?? Font.on(.caption, design: .rounded, weight: .bold).monospacedDigit() }
+    static var display: Font { pixel(110, .largeTitle) ?? Font.on(size: 96, weight: .bold, design: .rounded).monospacedDigit() }
     /// Tiêu đề mục trong màn (nhỏ hơn `title`).
-    static let section = Font.system(.title3, design: .rounded, weight: .bold)
+    static var section: Font { pixel(26, .title3) ?? Font.on(.title3, design: .rounded, weight: .bold) }
     /// Nhãn nhỏ phía trên tiêu đề (viết thường, không giãn chữ).
-    static let eyebrow = Font.system(.footnote, weight: .semibold)
+    static var eyebrow: Font { Font.on(.footnote, weight: .semibold) }
     /// Số lớn trong thẻ (đếm ngược, phần trăm): co giãn theo Dynamic Type từ cỡ largeTitle.
-    static let bigNumber = Font.system(.largeTitle, design: .rounded, weight: .heavy).monospacedDigit()
+    static var bigNumber: Font { pixel(42, .largeTitle) ?? Font.on(.largeTitle, design: .rounded, weight: .heavy).monospacedDigit() }
 }
 
 /// Từ vựng chuyển động: mọi animation là một trong các spring này; tôn trọng Reduce Motion.
@@ -193,6 +219,14 @@ struct ParabolaMark: View {
     var dotScale: CGFloat = 1
 
     var body: some View {
+        if ThemeState.shared.laVuon {
+            Ico(.toan, size: 30).foregroundStyle(Palette.accent)
+        } else {
+            cong
+        }
+    }
+
+    private var cong: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             ZStack {

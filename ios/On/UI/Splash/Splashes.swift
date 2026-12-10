@@ -93,7 +93,7 @@ struct FlapTile: View {
         ZStack {
             RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink)
             Text("\(value)")
-                .font(.system(size: 76, weight: .semibold, design: .rounded).monospacedDigit())
+                .font(.on(size: 76, weight: .semibold, design: .rounded).monospacedDigit())
                 .foregroundStyle(Palette.paper)
                 .scaleEffect(y: max(0.04, squash))
             Rectangle().fill(Palette.paper.opacity(0.35)).frame(height: 1.5)
@@ -196,7 +196,7 @@ struct VectorSplash: View {
                     }
                 }
                 Text("Ôn")
-                    .font(.system(size: side * 0.7, weight: .semibold, design: .rounded))
+                    .font(.on(size: side * 0.7, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.accent)
                     .opacity(hold)
                     .scaleEffect(0.94 + 0.06 * hold)

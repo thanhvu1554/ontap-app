@@ -67,7 +67,7 @@ struct LuyenHomeView: View {
         } else {
             LazyVStack(alignment: .leading, spacing: Space.m) {
                 Text("\(ds.count) dạng khớp")
-                    .font(.footnote).foregroundStyle(Ink.secondary)
+                    .font(.on(.footnote)).foregroundStyle(Ink.secondary)
                 ForEach(ds, id: \.self) { ma in
                     if let d = goi.taxonomy[GoiDuLieu.chuongCua(ma)]?.dang.first(where: { $0.ma == ma }) {
                         DangCardView(model: model, goi: goi, dang: d)

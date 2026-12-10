@@ -232,6 +232,7 @@ final class NgoaiNguStore {
     // MARK: Tiến độ
 
     func cham(_ key: String, dung: Bool) {
+        PetHoc.shared.traLoi(dung, ngoaiNgu: true)
         let hop: [Double] = [0, 1, 3, 7, 14, 30]
         var t = theo[key] ?? NNTheo()
         t.n += 1

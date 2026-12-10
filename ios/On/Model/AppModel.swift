@@ -87,6 +87,7 @@ final class AppModel {
         if options.mock {
             transport = MockTransport()
             settings.host = "mytv:8080"
+            settings.kieu = options.kieu ?? KieuGiaoDien.gon.rawValue
             let now = Int64(Date().timeIntervalSince1970 * 1000)
             // Mẫu: học liên tục 5 ngày gần nhất để màn chào "chuỗi ngày" có số liệu.
             times = (0..<5).map { now - Int64($0) * 86_400_000 }
@@ -288,6 +289,7 @@ final class AppModel {
         let m = attempt.mon.flatMap(MonHoc.init(rawValue:)) ?? attempt.deId.flatMap(MonHoc.tuIdDe) ?? mon
         attempt.mon = m.rawValue
         attemptTimes.append(attempt.ts)
+        PetHoc.shared.traLoi(attempt.dung)
         if attemptTimes.count > 3000 { attemptTimes.removeFirst(attemptTimes.count - 3000) }
         persistAttemptTimes()
         var td = tienDoMon[m] ?? TienDo()

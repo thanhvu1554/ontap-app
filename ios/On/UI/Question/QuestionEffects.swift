@@ -99,9 +99,9 @@ struct ConfettiView: View {
                     let w = CGFloat(5 + r3 * 5), h = CGFloat(3 + r4 * 4)
                     var c = ctx
                     c.translateBy(x: x, y: y)
-                    c.rotate(by: .radians(r3 * 6 + t * (2 + r4 * 6)))
+                    if !ThemeState.shared.laVuon { c.rotate(by: .radians(r3 * 6 + t * (2 + r4 * 6))) }
                     c.opacity = fade
-                    c.fill(Path(roundedRect: CGRect(x: -w / 2, y: -h / 2, width: w, height: h), cornerRadius: 1.5),
+                    c.fill(Path(roundedRect: CGRect(x: -w / 2, y: -h / 2, width: w, height: h), cornerRadius: ThemeState.shared.laVuon ? 0 : 1.5),
                            with: .color(palette[i % palette.count]))
                 }
             }

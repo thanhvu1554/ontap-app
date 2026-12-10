@@ -54,7 +54,7 @@ struct MucLucView: View {
     private func stat(_ n: String, _ label: String, accent: Bool = false) -> some View {
         VStack(spacing: 2) {
             Text(n)
-                .font(Font.system(.title, design: .rounded, weight: .semibold).monospacedDigit())
+                .font(Font.on(.title, design: .rounded, weight: .semibold).monospacedDigit())
                 .foregroundStyle(accent ? Palette.accent : Palette.ink)
             Text(label).font(TypeScale.caption).foregroundStyle(Ink.secondary)
         }
@@ -74,7 +74,7 @@ struct MucLucView: View {
                     Text(c.phamVi)
                         .font(TypeScale.micro)
                         .foregroundStyle(c.phamVi.hasPrefix("Trọng") ? Palette.accent : Ink.secondary)
-                    if !c.sgk.isEmpty { Text("SGK bài \(c.sgk)").font(.caption2).foregroundStyle(Ink.tertiary) }
+                    if !c.sgk.isEmpty { Text("SGK bài \(c.sgk)").font(.on(.caption2)).foregroundStyle(Ink.tertiary) }
                 }
             }
             .padding(.horizontal, Space.xs)

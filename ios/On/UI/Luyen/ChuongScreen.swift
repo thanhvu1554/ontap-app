@@ -73,7 +73,7 @@ struct ChuongScreen: View {
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.tint(Palette.accent).interactive(), in: .capsule)
+                .kinh(.regular.tint(Palette.accent).interactive(), in: .capsule)
             }
             if let ma = DangYeu.sapXep(maDang, goi: goi, tienDo: model.tienDo).first,
                DangYeu.diemUuTien(goi: goi, tienDo: model.tienDo, ma: ma) != nil {
@@ -109,15 +109,15 @@ extension ChuongScreen {
             model.open(.dang(ma))
         } label: {
             HStack(spacing: Space.m) {
-                Ico(.luyen, size: 22).font(.title3).foregroundStyle(Palette.accent)
+                Ico(.luyen, size: 22).font(.on(.title3)).foregroundStyle(Palette.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Nên ôn tiếp: \(ma)").font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
-                    Text(goi.tenDang(ma) ?? ma).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                    Text("Nên ôn tiếp: \(ma)").font(.on(.caption).weight(.semibold)).foregroundStyle(Palette.accent)
+                    Text(goi.tenDang(ma) ?? ma).font(.on(.subheadline).weight(.semibold)).foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 HangBadge(hang: goi.hang(ma), compact: true)
-                Ico(.chevronRight, size: 15, weight: .semibold).font(.footnote.weight(.semibold)).foregroundStyle(Ink.tertiary)
+                Ico(.chevronRight, size: 15, weight: .semibold).font(.on(.footnote).weight(.semibold)).foregroundStyle(Ink.tertiary)
             }
             .padding(Space.m + 2)
             .background(Palette.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -146,7 +146,7 @@ struct DangCardView: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(spacing: Space.s) {
                     Text(ma)
-                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .font(.on(size: 12, weight: .semibold).monospacedDigit())
                         .foregroundStyle(Palette.accent)
                     HangBadge(hang: goi.hang(ma), compact: true)
                     Spacer(minLength: 0)
@@ -165,7 +165,7 @@ struct DangCardView: View {
                     Spacer(minLength: 0)
                     if st.lan > 0 {
                         Text("\(Int((st.thanhThao * 100).rounded()))%")
-                            .font(.system(size: 13, weight: .medium).monospacedDigit())
+                            .font(.on(size: 13, weight: .medium).monospacedDigit())
                             .foregroundStyle(Ink.secondary)
                             .contentTransition(.numericText())
                     }

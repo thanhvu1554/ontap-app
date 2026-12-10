@@ -74,6 +74,7 @@ struct TaoDeView: View {
         .navigationTitle("Tạo đề")
         .deScreen(large: true)
         .sheet(item: $suaO) { e in
+            Group {
             if let k = khung, e.index < k.o.count {
                 DangChonMotSheet(goi: model.goi, vang: vang, loai: k.o[e.index].loai, hienTai: k.o[e.index].dang) { ma in
                     // Khung có thể đã được lập lại (ngắn hơn) trong lúc sheet mở: đọc lại bản hiện tại, kiểm chỉ số.
@@ -83,10 +84,17 @@ struct TaoDeView: View {
                 }
                 .presentationDetents([.large])
             }
+            }
+            .presentationCornerRadius(ThemeState.shared.laVuon ? 0 : nil)
+            .kieuGiaoDien()
         }
         .sheet(isPresented: $chonDang) {
+            Group {
             DangChonNhieuSheet(goi: model.goi, vang: vang, chon: $chon)
                 .presentationDetents([.large])
+            }
+            .presentationCornerRadius(ThemeState.shared.laVuon ? 0 : nil)
+            .kieuGiaoDien()
         }
         .task { await khoiTaoMan() }
         .onChange(of: mode) { _, new in
@@ -100,10 +108,7 @@ struct TaoDeView: View {
     // MARK: Chế độ
 
     private var modePicker: some View {
-        Picker("Chế độ", selection: $mode) {
-            ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-        }
-        .pickerStyle(.segmented)
+        ChonDoan(nhan: "Chế độ", muc: Mode.allCases.map { ($0, $0.rawValue) }, chon: $mode)
     }
 
     private var tongInfo: some View {

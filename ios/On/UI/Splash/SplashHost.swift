@@ -81,6 +81,9 @@ struct SplashScene: View {
     let p: Double
 
     var body: some View {
+        if ThemeState.shared.laVuon {
+            VuonChao(data: data, p: p)
+        } else {
         switch data.kind {
         case .netMuc: InkSplash(data: data, p: p)
         case .demNgay: CountdownSplash(data: data, p: p)
@@ -88,6 +91,7 @@ struct SplashScene: View {
         case .anh: PhotoSplash(data: data, p: p)
         case .chuoiNgay: StreakSplash(data: data, p: p)
         case .trucSo: NumberLineSplash(data: data, p: p)
+        }
         }
     }
 }

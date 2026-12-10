@@ -1,0 +1,30 @@
+/* Kiểu Vườn pixel (data-kieu="vuon" do app đặt): phông Handjet, khung vuông viền gỗ, không bo tròn. */
+@font-face { font-family: Handjet; src: url(fonts/Handjet-Regular.ttf); font-weight: 100 550; }
+@font-face { font-family: Handjet; src: url(fonts/Handjet-Bold.ttf); font-weight: 551 900; }
+:root[data-kieu="vuon"] {
+  --ink: #43302B; --ink-2: rgba(67, 48, 43, 0.75); --ink-3: rgba(67, 48, 43, 0.6); --ink-4: rgba(67, 48, 43, 0.35);
+  --rule: #DCC9A4; --card: #FFFDF3; --bubble: #FBE3DC; --accent: #4B3BC9; --go: #8A6A55;
+  --sans: Handjet, -apple-system, sans-serif; --serif: Handjet, -apple-system, sans-serif; --mono: Handjet, ui-monospace, monospace;
+}
+:root[data-kieu="vuon"][data-theme="dark"] {
+  --ink: #F6EFDD; --ink-2: rgba(246, 239, 221, 0.75); --ink-3: rgba(246, 239, 221, 0.6); --ink-4: rgba(246, 239, 221, 0.35);
+  --rule: #46606A; --card: #2A3C44; --bubble: #3A4E57; --accent: #A99DFF; --go: #6C8891;
+}
+:root[data-kieu="vuon"] *, :root[data-kieu="vuon"] *::before, :root[data-kieu="vuon"] *::after { border-radius: 0 !important; }
+:root[data-kieu="vuon"] .bubble { font: 20px/1.35 var(--sans); }
+:root[data-kieu="vuon"] .msg.bot { font: 20px/1.45 var(--sans); }
+:root[data-kieu="vuon"] #root { line-height: 1.42; }
+/* Khung pixel: bốn cạnh dày 3px, khuyết bốn góc. */
+:root[data-kieu="vuon"] .bubble, :root[data-kieu="vuon"] .card, :root[data-kieu="vuon"] .thumb,
+:root[data-kieu="vuon"] .md-code, :root[data-kieu="vuon"] .to-bottom {
+  border: 0 !important; margin: 3px;
+  box-shadow: 0 -3px 0 var(--go), 0 4px 0 var(--go), -3px 0 0 var(--go), 3px 0 0 var(--go);
+}
+:root[data-kieu="vuon"] .to-bottom { margin-left: -18px; }
+/* Công thức: chữ và số dùng phông pixel, ký hiệu còn lại giữ KaTeX để không vỡ bố cục. */
+:root[data-kieu="vuon"] .katex .mathnormal, :root[data-kieu="vuon"] .katex .mathrm,
+:root[data-kieu="vuon"] .katex .mathbf, :root[data-kieu="vuon"] .katex .text,
+:root[data-kieu="vuon"] .katex .mord:not(.mathbb):not(.mathcal):not(.amsrm), :root[data-kieu="vuon"] .katex .mop:not(.op-symbol) {
+  font-family: Handjet, KaTeX_Main, KaTeX_Math; font-style: normal;
+}
+:root[data-kieu="vuon"] svg { shape-rendering: crispEdges; }

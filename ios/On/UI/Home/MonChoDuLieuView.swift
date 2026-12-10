@@ -94,7 +94,7 @@ struct MonChoDuLieuView: View {
     private func buoc(_ so: Int, _ symbol: String, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: Space.m) {
             Text("\(so)")
-                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                .font(.on(.subheadline, design: .rounded, weight: .bold))
                 .foregroundStyle(Palette.onAccent)
                 .frame(width: 26, height: 26)
                 .background(sac.mau, in: Circle())

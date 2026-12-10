@@ -54,7 +54,7 @@ struct ChatScreen: View {
                     Ico(.pencil)
                 }
                 .accessibilityLabel("Cuộc trò chuyện mới")
-            }
+            }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic)
         }
         .onChange(of: scheme, initial: true) { _, new in chat.page.setTheme(dark: new == .dark) }
         .onChange(of: model.drawerOpen) { _, open in if open { focused = false } }

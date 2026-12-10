@@ -91,7 +91,7 @@ struct DangScreen: View {
                 }
                 .tint(Palette.accent)
                 .accessibilityHint("Mở chat với bot, kèm bối cảnh dạng này")
-            }
+            }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic)
         }
         .modifier(ZoomDestination(id: goc))
         .task(id: ma) { await model.luyen.loadBank(ma) }
@@ -126,11 +126,11 @@ struct DangScreen: View {
                     ScopeChip(muc: goi?.phamViDang(ma) ?? "trong_tam")
                 }
                 Text(goi?.tenDang(ma) ?? ma)
-                    .font(.system(.title2, design: .rounded))
+                    .font(.on(.title2, design: .rounded))
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(ra > 0 ? "Ra \(ra) lần trong đề thật (\(Self.loaiText(tl)))" : "Chưa thấy trong đề thật")
-                    .font(.footnote).foregroundStyle(Ink.secondary)
+                    .font(.on(.footnote)).foregroundStyle(Ink.secondary)
             }
             Spacer(minLength: 0)
             ProgressRing(progress: st.thanhThao, size: 48)
@@ -158,7 +158,7 @@ struct DangScreen: View {
                 } label: {
                     VStack(spacing: 8) {
                         Text(t.title)
-                            .font(.subheadline.weight(tab == t ? .semibold : .regular))
+                            .font(.on(.subheadline).weight(tab == t ? .semibold : .regular))
                             .foregroundStyle(tab == t ? Palette.ink : Ink.secondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)

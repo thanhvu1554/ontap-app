@@ -8,6 +8,10 @@ final class AppSettings {
     var host: String { didSet { save("host", host) } }
     /// "system" | "light" | "dark"
     var theme: String { didSet { save("theme", theme) } }
+    /// Kiểu giao diện (`KieuGiaoDien`): "gon" | "vuon".
+    var kieu: String { didSet { save("kieu", kieu); apKieu() } }
+    /// Kiểu Vườn: hiện cảnh pet học cùng ở đầu màn học.
+    var canhHoc: Bool { didSet { save("canhHoc", canhHoc) } }
     var splashEnabled: Bool { didSet { save("splashEnabled", splashEnabled) } }
     var haptics: Bool { didSet { save("haptics", haptics); Haptics.enabled = haptics } }
     var modelChat: String { didSet { save("modelChat", modelChat) } }
@@ -34,7 +38,16 @@ final class AppSettings {
         modelNap = defaults.string(forKey: "modelNap") ?? ""
         lastSplash = defaults.integer(forKey: "lastSplash")
         mon = defaults.string(forKey: "mon") ?? "toan"
+        kieu = defaults.string(forKey: "kieu") ?? KieuGiaoDien.gon.rawValue
+        canhHoc = defaults.object(forKey: "canhHoc") as? Bool ?? true
         Haptics.enabled = haptics
+        apKieu()
+    }
+
+    private func apKieu() {
+        let k = KieuGiaoDien(rawValue: kieu) ?? .gon
+        if ThemeState.shared.kieu != k { ThemeState.shared.kieu = k }
+        KieuUIKit.ap()
     }
 
     var colorScheme: ColorScheme? {

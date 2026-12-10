@@ -46,12 +46,12 @@ struct LamBaiView: View {
                         .accessibilityLabel("Bản đồ câu")
                     Button("Nộp bài") { xacNhanNop = true }
                         .font(TypeScale.calloutStrong)
-                }
+                }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic)
             }
             if session.phase == .batDau || session.phase == .ketQua {
                 ToolbarItem(placement: .topBarTrailing) {
                     XuatPDFMenu(xuat: pdf, model: model, deID: deID, de: session.de)
-                }
+                }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic)
             }
         }
         .dePDF(pdf)
@@ -72,6 +72,7 @@ struct LamBaiView: View {
             Text("Bài đã được nộp tự động.")
         }
         .sheet(isPresented: $banDo) {
+            Group {
             if let de = session.de {
                 BanDoCauView(de: de, session: session) { i in
                     session.viTri = i
@@ -79,6 +80,9 @@ struct LamBaiView: View {
                 }
                 .presentationDetents([.medium, .large])
             }
+            }
+            .presentationCornerRadius(ThemeState.shared.laVuon ? 0 : nil)
+            .kieuGiaoDien()
         }
     }
 
@@ -358,7 +362,7 @@ private struct BanDoCauView: View {
             .background(Palette.paper.ignoresSafeArea())
             .navigationTitle("Bản đồ câu")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic) }
         }
     }
 
@@ -371,7 +375,7 @@ private struct BanDoCauView: View {
         } label: {
             ZStack(alignment: .topTrailing) {
                 Text("\(i + 1)")
-                    .font(.system(size: 16, weight: .semibold).monospacedDigit())
+                    .font(.on(size: 16, weight: .semibold).monospacedDigit())
                     .foregroundStyle(xong ? Palette.onAccent : Palette.ink)
                     .frame(width: 48, height: 48)
                     .background(xong ? Palette.accent : Ink.wash, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))

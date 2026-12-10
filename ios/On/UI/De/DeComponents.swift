@@ -32,7 +32,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(minHeight: compact ? Size.buttonCompact : Size.button)
             .frame(maxWidth: compact ? nil : .infinity)
             .contentShape(Capsule())
-            .glassEffect(enabled ? .regular.tint(Palette.accent).interactive() : .regular, in: .capsule)
+            .kinh(enabled ? .regular.tint(Palette.accent).interactive() : .regular, in: .capsule)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(Motion.snappy, value: configuration.isPressed)
     }
@@ -51,7 +51,7 @@ struct QuietButtonStyle: ButtonStyle {
             .frame(minHeight: compact ? Size.buttonCompact : Size.button)
             .frame(maxWidth: compact ? nil : .infinity)
             .contentShape(Capsule())
-            .glassEffect(.regular.interactive(enabled), in: .capsule)
+            .kinh(.regular.interactive(enabled), in: .capsule)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(Motion.snappy, value: configuration.isPressed)
     }

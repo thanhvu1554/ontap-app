@@ -36,7 +36,7 @@ struct ComposerView: View {
             }
         }
         .padding(Space.s)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: Radius.composer, style: .continuous))
+        .kinh(.regular, in: RoundedRectangle(cornerRadius: Radius.composer, style: .continuous))
         .photosPicker(isPresented: $showPhotos, selection: $chat.pickedItems, maxSelectionCount: 4, matching: .images)
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { data in Task { await chat.add(imageData: data) } }
@@ -110,7 +110,7 @@ struct ComposerView: View {
             .foregroundStyle(Ink.secondary)
             .padding(.horizontal, Space.m)
             .frame(minHeight: Size.send)
-            .glassEffect(.regular.interactive(), in: .capsule)
+            .kinh(.regular.interactive(), in: .capsule)
             .frame(minHeight: Size.tap)
             .contentShape(Rectangle())
         }

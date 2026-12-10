@@ -10,6 +10,9 @@ on:
       chi:
         description: Chỉ chụp các màn này (cách nhau bằng dấu cách), bỏ trống là chụp hết
         default: ""
+      kieu:
+        description: Kiểu giao diện khi chụp (gon, vuon)
+        default: "gon"
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -95,6 +98,7 @@ jobs:
       - name: Screenshots (mock, sáng + tối)
         env:
           CHI: ${{ inputs.chi }}
+          KIEU: ${{ inputs.kieu }}
         run: bash ios/scripts/screenshots.sh "$DERIVED/Build/Products/Debug-iphonesimulator/On.app" screenshots
 
       - uses: actions/upload-artifact@v4

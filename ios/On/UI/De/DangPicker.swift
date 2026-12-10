@@ -112,7 +112,7 @@ struct DangChonMotSheet: View {
             .navigationTitle("Đổi dạng · \(LoaiTen.ten(loai))")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $tim, placement: .navigationBarDrawer(displayMode: .always), prompt: "Tìm mã hoặc tên dạng")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic) }
         }
     }
 }
@@ -174,7 +174,7 @@ struct DangChonNhieuSheet: View {
             .navigationTitle("Chọn dạng · \(chon.count)")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $tim, placement: .navigationBarDrawer(displayMode: .always), prompt: "Tìm mã hoặc tên dạng")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic) }
         }
     }
 }

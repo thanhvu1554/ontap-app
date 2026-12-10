@@ -174,7 +174,7 @@ private struct OTo: View {
                 Circle().strokeBorder(to ? Color.clear : Palette.rule, lineWidth: 1.5)
                 Circle().fill(Palette.ink).scaleEffect(to ? 1 : 0.2).opacity(to ? 1 : 0)
                 Text(chu)
-                    .font(.system(.subheadline, design: .rounded, weight: .bold))
+                    .font(.on(.subheadline, design: .rounded, weight: .bold))
                     .foregroundStyle(to ? Palette.paper : Ink.secondary)
             }
             .frame(width: 38, height: 38)

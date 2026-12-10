@@ -71,7 +71,7 @@ struct NNBaiView: View {
                         .frame(width: 50, height: 50)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .circle)
+                .kinh(.regular.interactive(), in: .circle)
                 .accessibilityLabel("Tốc độ đọc")
 
                 Button {
@@ -82,7 +82,7 @@ struct NNBaiView: View {
                         .frame(width: 50, height: 50)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .circle)
+                .kinh(.regular.interactive(), in: .circle)
                 .accessibilityLabel("Tập viết")
 
                 Button {
@@ -96,7 +96,7 @@ struct NNBaiView: View {
                         .frame(height: 50)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.tint(Palette.accent).interactive(), in: .capsule)
+                .kinh(.regular.tint(Palette.accent).interactive(), in: .capsule)
             }
         }
         .padding(.horizontal, Space.l)
@@ -146,14 +146,14 @@ struct NNMucCard: View {
         let lon = dang == "chu_cai"
         return HStack(spacing: Space.m) {
             Text(muc.chu)
-                .font(lon ? .system(size: 40, weight: .medium) : .system(size: 20, weight: .semibold))
+                .font(lon ? .system(size: 40, weight: .medium) : .on(size: 20, weight: .semibold))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(lon ? 1 : 3)
                 .minimumScaleFactor(0.6)
                 .frame(minWidth: lon ? 64 : nil, alignment: .leading)
             if let doc = muc.doc {
                 Text(doc)
-                    .font(.system(size: lon ? 20 : 15, weight: .semibold, design: lon ? .rounded : .monospaced))
+                    .font(.on(size: lon ? 20 : 15, weight: .semibold, design: lon ? .rounded : .monospaced))
                     .foregroundStyle(Palette.accent)
             }
             Spacer(minLength: 0)
@@ -165,7 +165,7 @@ struct NNMucCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: Space.s) {
                 NNPlayButton(nn: nn, lang: lang, name: v.au, size: 36)
-                Text(v.chu).font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
+                Text(v.chu).font(.on(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
             if let d = v.doc { Text(d).font(TypeScale.caption).foregroundStyle(Palette.accent) }
@@ -189,7 +189,7 @@ struct NNViDuRow: View {
                 NNPlayButton(nn: nn, lang: lang, name: v.au, size: 36)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                        Text(v.chu).font(.system(size: 19, weight: .semibold)).foregroundStyle(Palette.ink)
+                        Text(v.chu).font(.on(size: 19, weight: .semibold)).foregroundStyle(Palette.ink)
                         if let d = v.doc { Text(d).font(TypeScale.caption).foregroundStyle(Ink.tertiary) }
                     }
                     Text(v.nghia).font(TypeScale.callout).foregroundStyle(Palette.ink)
@@ -235,7 +235,7 @@ struct NNPlayButton: View {
                     .frame(width: size, height: size)
             }
             .buttonStyle(.plain)
-            .glassEffect(.regular.tint(Palette.accent.opacity(on ? 0.22 : 0.08)).interactive(), in: .circle)
+            .kinh(.regular.tint(Palette.accent.opacity(on ? 0.22 : 0.08)).interactive(), in: .circle)
             .accessibilityLabel("Nghe")
         }
     }

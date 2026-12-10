@@ -133,7 +133,7 @@ struct TomTatScreen: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: Space.s) {
                             Text(d.ma)
-                                .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                                .font(.on(size: 12, weight: .semibold).monospacedDigit())
                                 .foregroundStyle(Palette.accent)
                             HangBadge(hang: d.hangToanDe, compact: true)
                             Spacer(minLength: 0)
@@ -143,7 +143,7 @@ struct TomTatScreen: View {
                             Ico(.chevronRight, size: 15, weight: .semibold).foregroundStyle(Ink.tertiary)
                         }
                         Text(goi.tenDang(d.ma) ?? d.ma)
-                            .font(.system(.title3, design: .rounded).weight(.semibold))
+                            .font(.on(.title3, design: .rounded).weight(.semibold))
                             .foregroundStyle(Palette.ink)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)

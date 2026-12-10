@@ -79,7 +79,7 @@ struct KienThucTab: View {
         VStack(alignment: .leading, spacing: Space.m) {
             if d.nguon == "sgk" {
                 Label { Text("Phần này lấp từ SGK, chờ thay bằng vở thật.") } icon: { Ico(.kienThuc) }
-                    .font(.footnote).foregroundStyle(Ink.secondary)
+                    .font(.on(.footnote)).foregroundStyle(Ink.secondary)
             }
             if co.count > 2 { mucLuc(co) }
         }
@@ -91,7 +91,7 @@ struct KienThucTab: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Palette.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                     .overlay(alignment: .leading) {
-                        UnevenRoundedRectangle(topLeadingRadius: Radius.card, bottomLeadingRadius: Radius.card, style: .continuous)
+                        UnevenRoundedRectangle(topLeadingRadius: ThemeState.shared.laVuon ? 0 : Radius.card, bottomLeadingRadius: ThemeState.shared.laVuon ? 0 : Radius.card, style: .continuous)
                             .fill(Palette.accent)
                             .frame(width: 4)
                     }
@@ -127,8 +127,8 @@ struct KienThucTab: View {
     private func section<C: View>(_ m: Phan, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: Space.s + 2) {
             HStack(spacing: 6) {
-                Ico(sf: m.symbol, size: 15, weight: .semibold).font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
-                Text(m.ten).font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
+                Ico(sf: m.symbol, size: 15, weight: .semibold).font(.on(.footnote).weight(.semibold)).foregroundStyle(Palette.accent)
+                Text(m.ten).font(.on(.title3, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
@@ -146,7 +146,7 @@ struct KienThucTab: View {
                         onJump(m.id)
                     } label: {
                         Label { Text(m.ten) } icon: { Ico(sf: m.symbol) }
-                            .font(.subheadline.weight(.medium))
+                            .font(.on(.subheadline).weight(.medium))
                             .foregroundStyle(Palette.ink)
                             .padding(.horizontal, Space.m)
                             .frame(minHeight: 34)
@@ -171,16 +171,16 @@ struct KienThucTab: View {
             onLuyen()
         } label: {
             HStack(spacing: Space.m) {
-                Ico(.stairs, size: 22).font(.title3).foregroundStyle(Palette.onAccent)
+                Ico(.stairs, size: 22).font(.on(.title3)).foregroundStyle(Palette.onAccent)
                     .frame(width: 44, height: 44)
                     .background(Palette.accent, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Luyện bậc thang").font(.headline).foregroundStyle(Palette.ink)
+                    Text("Luyện bậc thang").font(.on(.headline)).foregroundStyle(Palette.ink)
                     Text(bt.map(\.muc).joined(separator: " → ") + ", \(bt.count) câu")
-                        .font(.footnote).foregroundStyle(Ink.secondary)
+                        .font(.on(.footnote)).foregroundStyle(Ink.secondary)
                 }
                 Spacer(minLength: 0)
-                Ico(.chevronRight, size: 15, weight: .semibold).font(.footnote.weight(.semibold)).foregroundStyle(Ink.tertiary)
+                Ico(.chevronRight, size: 15, weight: .semibold).font(.on(.footnote).weight(.semibold)).foregroundStyle(Ink.tertiary)
             }
             .padding(Space.l)
             .surface()
@@ -215,10 +215,10 @@ struct KienThucTab: View {
             } label: {
                 HStack {
                     Ico(.grid2).foregroundStyle(Palette.accent)
-                    Text("Kiến thức chung của chương").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                    Text("Kiến thức chung của chương").font(.on(.subheadline).weight(.semibold)).foregroundStyle(Palette.ink)
                     Spacer()
                     Ico(.chevronDown, size: 15, weight: .semibold)
-                        .font(.footnote.weight(.semibold))
+                        .font(.on(.footnote).weight(.semibold))
                         .foregroundStyle(Ink.tertiary)
                         .rotationEffect(.degrees(chungOpen ? 180 : 0))
                 }
@@ -293,7 +293,7 @@ struct ViDuCard: View {
                         Text(steps.count > 1
                              ? "Thử tự làm trước, rồi hé lời giải từng bước (\(steps.count) bước)."
                              : "Thử tự làm trước, rồi xem lời giải.")
-                            .font(.subheadline).foregroundStyle(Ink.secondary)
+                            .font(.on(.subheadline)).foregroundStyle(Ink.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
@@ -315,7 +315,7 @@ struct ViDuCard: View {
                     withAnimation(Motion.respecting(reduceMotion, Motion.smooth)) { shown += 1 }
                 } label: {
                     Text(shown == 0 ? (n > 1 ? "Hé bước 1" : "Xem lời giải") : "Bước tiếp (\(shown + 1)/\(n))")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.on(.subheadline).weight(.semibold))
                         .foregroundStyle(Palette.onAccent)
                         .padding(.horizontal, Space.l)
                         .frame(minHeight: Size.tap)
@@ -328,7 +328,7 @@ struct ViDuCard: View {
                         withAnimation(Motion.respecting(reduceMotion, Motion.smooth)) { shown = n }
                     } label: {
                         Text("Hiện hết")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.on(.subheadline).weight(.semibold))
                             .foregroundStyle(Palette.accent)
                             .padding(.horizontal, Space.l)
                             .frame(minHeight: Size.tap)
@@ -338,13 +338,13 @@ struct ViDuCard: View {
                 }
             } else {
                 Label { Text("Đã xem hết lời giải") } icon: { Ico(.checkCircle) }
-                    .font(.footnote).foregroundStyle(Palette.dung)
+                    .font(.on(.footnote)).foregroundStyle(Palette.dung)
                 Spacer(minLength: 0)
                 Button("Ẩn lại") {
                     Haptics.select()
                     withAnimation(Motion.respecting(reduceMotion, Motion.smooth)) { shown = 0 }
                 }
-                .font(.footnote.weight(.semibold))
+                .font(.on(.footnote).weight(.semibold))
                 .tint(Palette.accent)
                 .frame(minHeight: Size.tap)
             }
@@ -396,10 +396,10 @@ struct DangKeBar: View {
                         Text(sau ? "Dạng sau: \(m)" : "Dạng trước: \(m)")
                         if sau { Ico(.chevronRight) }
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(.on(.caption).weight(.semibold))
                     .foregroundStyle(Palette.accent)
                     Text(goi.tenDang(m) ?? m)
-                        .font(.subheadline)
+                        .font(.on(.subheadline))
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(sau ? .trailing : .leading)
                         .lineLimit(3)

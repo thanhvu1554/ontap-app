@@ -33,8 +33,12 @@ struct KetQuaView: View {
         }
         .scrollIndicators(.hidden)
         .sheet(item: $xem) { x in
+            Group {
             XemLaiSheet(model: model, de: de, session: session, start: x.index)
                 .presentationDetents([.large])
+            }
+            .presentationCornerRadius(ThemeState.shared.laVuon ? 0 : nil)
+            .kieuGiaoDien()
         }
         .task {
             try? await Task.sleep(for: .milliseconds(model.options.mock ? 250 : 350))
@@ -60,7 +64,7 @@ struct KetQuaView: View {
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                 Text("/ \(SoVN.diem(kq.toiDa))")
-                    .font(Font.system(.title2, design: .rounded).monospacedDigit())
+                    .font(Font.on(.title2, design: .rounded).monospacedDigit())
                     .foregroundStyle(Ink.tertiary)
             }
             Text(nhanXet(kq))
@@ -286,7 +290,7 @@ struct KetQuaView: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .glassEffect(chon ? .regular.tint(mau).interactive() : .regular.interactive(), in: .capsule)
+        .kinh(chon ? .regular.tint(mau).interactive() : .regular.interactive(), in: .capsule)
         .animation(Motion.snappy, value: chon)
         .accessibilityAddTraits(chon ? .isSelected : [])
     }
@@ -304,7 +308,7 @@ struct KetQuaView: View {
                         xem = XemCau(index: k.stt - 1)
                     } label: {
                         VStack(spacing: 1) {
-                            Text("\(k.stt)").font(.system(size: 15, weight: .semibold).monospacedDigit())
+                            Text("\(k.stt)").font(.on(size: 15, weight: .semibold).monospacedDigit())
                             Ico(sf: icon, size: 11.2, weight: .bold)
                         }
                         .foregroundStyle(fg)
@@ -394,7 +398,7 @@ private struct XemLaiSheet: View {
             .background(Palette.paper.ignoresSafeArea())
             .navigationTitle("\(trang + 1)/\(de.cau.count)")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic) }
         }
     }
 

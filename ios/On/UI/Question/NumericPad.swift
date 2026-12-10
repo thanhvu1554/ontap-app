@@ -50,13 +50,13 @@ struct NumericPad: View {
 
     private func digit(_ d: String) -> some View {
         key(d, { append(d) }) {
-            Text(d).font(.system(size: 21, weight: .regular).monospacedDigit()).foregroundStyle(Palette.ink)
+            Text(d).font(.on(size: 21, weight: .regular).monospacedDigit()).foregroundStyle(Palette.ink)
         }
     }
 
     private func symbol(_ s: String, label: String, _ act: @escaping () -> Void) -> some View {
         key(label, act) {
-            Text(s).font(.system(size: 21, weight: .regular)).foregroundStyle(Palette.accent)
+            Text(s).font(.on(size: 21, weight: .regular)).foregroundStyle(Palette.accent)
         }
     }
 

@@ -51,6 +51,7 @@ struct BoTemCard: View {
             if model.options.screen == .botem { caBo = true }
         }
         .sheet(isPresented: $caBo) {
+            Group {
             NavigationStack {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.xl) {
@@ -63,8 +64,11 @@ struct BoTemCard: View {
                 .background(Palette.paper.ignoresSafeArea())
                 .navigationTitle("Bộ tem \(model.mon.tenNgan)")
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { caBo = false } } }
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { caBo = false } }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic) }
             }
+            }
+            .presentationCornerRadius(ThemeState.shared.laVuon ? 0 : nil)
+            .kieuGiaoDien()
         }
     }
 

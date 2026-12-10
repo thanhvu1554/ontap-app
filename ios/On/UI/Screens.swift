@@ -12,7 +12,7 @@ struct RouteView: View {
             MonChoDuLieuView(model: model, mon: model.mon)
                 .navigationTitle(model.mon.ten)
         } else {
-            screen
+            CanhHocKhung(model: model, noi: NoiHoc.cua(route, mon: model.mon)) { screen }
         }
     }
 

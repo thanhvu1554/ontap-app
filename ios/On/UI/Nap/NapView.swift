@@ -37,11 +37,7 @@ struct NapView: View {
                     .font(TypeScale.callout)
                     .foregroundStyle(Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Picker("Loại", selection: $kieu) {
-                    Text("Vở ghi").tag("vo")
-                    Text("Đề thi").tag("de")
-                }
-                .pickerStyle(.segmented)
+                ChonDoan(nhan: "Loại", muc: [("vo", "Vở ghi"), ("de", "Đề thi")], chon: $kieu)
 
                 anhCard
                 ghiChuCard

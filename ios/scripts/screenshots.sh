@@ -30,7 +30,7 @@ shot() { # <tên file> <đối số app...>
   local container
   container=$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data)
   rm -f "$container/tmp/shot-ready"
-  xcrun simctl launch "$UDID" "$BUNDLE_ID" -mock 1 "$@" >/dev/null
+  xcrun simctl launch "$UDID" "$BUNDLE_ID" -mock 1 -mockKieu "${KIEU:-gon}" "$@" >/dev/null
   # App tạo tmp/shot-ready khi màn đã vẽ xong; hết giờ thì chụp luôn và ghi lại để biết.
   local ok=0
   for _ in $(seq 1 "${READY_TRIES:-40}"); do

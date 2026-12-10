@@ -357,6 +357,9 @@ struct Ico: View {
     var body: some View {
         let s = size * scale
         if let ten {
+            if ThemeState.shared.laVuon {
+                IcoPixelShape(o: IcoPixel.o(ten)).fill().frame(width: s, height: s).accessibilityHidden(true)
+            } else {
             let g = ten.glyph
             ZStack {
                 IcoShape(prims: g.stroke)
@@ -365,6 +368,7 @@ struct Ico: View {
             }
             .frame(width: s, height: s)
             .accessibilityHidden(true)
+            }
         } else {
             Image(systemName: sf).font(.system(size: s * 0.82, weight: weight))
         }
