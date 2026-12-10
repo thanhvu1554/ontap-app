@@ -24,7 +24,7 @@ struct HomeView: View {
                         VuonLang(model: model) { chon($0) }
                     }
                     .background(VuonAnh.troi(scheme))
-                    BoAo()
+                    BoAo { model.open(.mayNhac) }
                     VStack(alignment: .leading, spacing: Space.xl) {
                         VuonHop(model: model)
                         capNhat

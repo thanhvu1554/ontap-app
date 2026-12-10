@@ -19,6 +19,7 @@ final class AmThanh {
 
     private var hoatDong = false
     private var tieng: [TiengVuon: AVAudioPlayer] = [:]
+    private var keuP: [Int: AVAudioPlayer] = [:]
     private var nen: AVAudioPlayer?
     private var nenTen = ""
     private var canh: Task<Void, Never>?
@@ -54,6 +55,17 @@ final class AmThanh {
         if tieng[t] == nil { tieng[t] = Self.nap("am_\(t.rawValue)") }
         guard let p = tieng[t] else { return }
         p.volume = coNhac ? 0.1 : 0.32
+        p.currentTime = 0
+        p.play()
+    }
+
+    /// Tiếng kêu của nhân vật ở Máy nhạc.
+    func keu(_ i: Int) {
+        guard tiengOn, hoatDong, phien.category != .playAndRecord else { return }
+        if phien.category != .playback { vePhienNen() }
+        if keuP[i] == nil { keuP[i] = Self.nap("am_keu_\(i)") }
+        guard let p = keuP[i] else { return }
+        p.volume = coNhac ? 0.12 : 0.4
         p.currentTime = 0
         p.play()
     }

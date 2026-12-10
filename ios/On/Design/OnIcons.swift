@@ -14,7 +14,7 @@ enum IcoTen: String, CaseIterable, Sendable {
     // học
     case kienThuc, luyen, de, taoDe, maTran, nap, camera, photo, chat, pencil, eraser, bulb, wand, stairs, grid2, stack, quote, listNumber, tray, trash, play, eyeSlash, hand, server
     // nghe nói, thao tác
-    case speaker, mic, waveform, eye, stop, arrowUp, circle, sparkles, minus, deleteLeft, copy, contrast
+    case speaker, nhac, mic, waveform, eye, stop, arrowUp, circle, sparkles, minus, deleteLeft, copy, contrast
     // môn
     case toan, ly, hoa, anh, ngoaiNgu
 
@@ -77,6 +77,7 @@ enum IcoTen: String, CaseIterable, Sendable {
         case "internaldrive": self = .server
         case "speaker.wave.1", "speaker.wave.2", "speaker.wave.2.fill", "speaker.wave.3.fill": self = .speaker
         case "mic.fill", "mic": self = .mic
+        case "music.note": self = .nhac
         case "waveform": self = .waveform
         case "eye": self = .eye
         case "stop.fill": self = .stop
@@ -196,6 +197,7 @@ enum IcoTen: String, CaseIterable, Sendable {
         case .server: return IcoGlyph(stroke: [.r(3.5, 6, 17, 12, 2.5), .p("M3.5 13 H20.5")], fill: [.c(16.5, 15.6, 0.9)])
 
         case .speaker: return IcoGlyph(.p("M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z M15.5 9 C16.6 10.6 16.6 13.4 15.5 15 M18 6.5 C20.3 9.6 20.3 14.4 18 17.5"))
+        case .nhac: return IcoGlyph(stroke: [.p("M9.5 17 V5.5 L18.5 4 V15.5"), .c(7, 17, 2.5), .c(16, 15.5, 2.5)], fill: [.c(7, 17, 2.5), .c(16, 15.5, 2.5)])
         case .mic: return IcoGlyph(.r(9, 3.5, 6, 11, 3), .p("M5.5 11.5 C5.5 15.1 8.4 18 12 18 C15.6 18 18.5 15.1 18.5 11.5 M12 18 V21"))
         case .waveform: return IcoGlyph(.p("M4 10.5 V13.5 M7.5 7.5 V16.5 M11 4.5 V19.5 M14.5 8 V16 M18 10 V14 M21 11.3 V12.7"))
         case .eye: return IcoGlyph(.p("M3 12 C5.5 7.5 8.5 5.5 12 5.5 C15.5 5.5 18.5 7.5 21 12 C18.5 16.5 15.5 18.5 12 18.5 C8.5 18.5 5.5 16.5 3 12 Z"), .c(12, 12, 3))

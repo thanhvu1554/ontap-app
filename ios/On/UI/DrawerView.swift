@@ -45,6 +45,8 @@ struct DrawerView: View {
                     }
                     .buttonStyle(RowPressStyle())
 
+                    DrawerRow(symbol: "music.note", title: "Máy nhạc") { model.open(.mayNhac) }
+
                     sectionLabel("Gần đây")
                     if model.chats.isEmpty {
                         Text("Chưa có hội thoại nào.")

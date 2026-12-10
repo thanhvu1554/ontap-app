@@ -157,6 +157,8 @@ struct HatBay: View {
 
 /// Ảnh 220×150 nối liền dưới bản đồ làng: ao có vịt bơi, cá nhảy, lửa trại, thảm dã ngoại. Chạm vào là có trò.
 struct BoAo: View {
+    /// Chạm cái máy nhạc trên thảm dã ngoại.
+    var moMay: () -> Void = {}
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var caTu: Double = -100
@@ -194,6 +196,17 @@ struct BoAo: View {
                         lua = !chay
                         AmThanh.shared.choi(.la)
                     }
+                    MayNhacBe().offset(x: 338, y: 104)
+                    Text("Máy nhạc")
+                        .font(.custom("Handjet-Bold", fixedSize: 15))
+                        .foregroundStyle(Color(hex: 0x43302B))
+                        .padding(.horizontal, 6)
+                        .frame(height: 20)
+                        .background { KhungPixel(p: 2, bac: 1).fill(Color(hex: 0xFFFDF3)) }
+                        .overlay { KhungPixel(p: 2, bac: 1).stroke(Color(hex: 0x8A6A50), lineWidth: 2) }
+                        .fixedSize()
+                        .offset(x: 322, y: 140)
+                    vung(CGRect(x: 320, y: 82, width: 84, height: 80)) { _ in moMay() }
                     vung(CGRect(x: 378, y: 0, width: 62, height: 74)) { _ in
                         self.hoaTu = Self.gio
                         AmThanh.shared.choi(.la)

@@ -13,6 +13,7 @@ enum Route: Hashable {
     case dang(String)
     case cau(String)
     case lamBai(String)
+    case mayNhac
     case ngoaiNgu
     case nnBai(String, String)
     case nnLuyen(String, String?)
@@ -62,7 +63,7 @@ final class AppModel {
     var path: [Route] = [] {
         didSet {
             capNhatSac()
-            AmThanh.shared.im = path.contains(where: \.laNgoaiNgu)
+            AmThanh.shared.im = path.contains { $0.laNgoaiNgu || $0 == .mayNhac }
         }
     }
     var drawerOpen = false

@@ -34,6 +34,8 @@
 	<string>Ôn dùng camera để chụp đề hoặc vở rồi hỏi bot.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Ôn cần đọc ảnh bạn chọn (đề, vở) để gửi cho bot.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Ôn phát nhạc trong thư viện Apple Music của bạn ở Máy nhạc.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Ôn nghe bạn đọc to để chấm phát âm tiếng Nhật, Đức, Anh.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

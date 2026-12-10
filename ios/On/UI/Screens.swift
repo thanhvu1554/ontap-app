@@ -45,6 +45,8 @@ struct RouteView: View {
             PlaceholderScreen(title: "Câu \(id)", symbol: "questionmark.circle", detail: nil)
         case .lamBai(let id):
             LamBaiView(model: model, deID: id)
+        case .mayNhac:
+            MayNhacView(model: model, trangDau: trangMayMau)
         case .ngoaiNgu:
             NNHomeView(model: model)
         case .nnBai(let lang, let id):
@@ -55,6 +57,18 @@ struct RouteView: View {
             NNVeView(model: model, lang: lang, baiID: id)
         case .caidat:
             SettingsView(model: model)
+        }
+    }
+}
+
+extension RouteView {
+    /// Trang của Máy nhạc khi CI chụp ảnh.
+    fileprivate var trangMayMau: TrangMay {
+        switch model.options.screen {
+        case .maynhacloi: return .loi
+        case .maynhacnv: return .nhanVat
+        case .maynhacnoi: return .noi
+        default: return .thuVien
         }
     }
 }
