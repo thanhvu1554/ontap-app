@@ -2,15 +2,19 @@
 import sys, os, math, subprocess, wave
 import numpy as np
 sys.path.insert(0, '..')
+DOI = sys.argv[1:]
 sys.argv = ['xuat', '../../On/Design/PetPixel.swift']
 from PIL import Image
-import canh2, char
+import canhdoc1 as c1, canhdoc2 as c2, char
 
 R = '../../On/Resources/May'
 os.makedirs(R, exist_ok=True)
-for i, (ten, f, _) in enumerate(canh2.NOI):
+NOI = [c1.lang, c1.fuji, c1.tokyo, c1.maine, c1.newyork, c1.paris, c1.london, c1.hylap, c1.aicap,
+       c2.halan, c2.duc, c2.halong, c2.hoian, c2.uc, c2.iceland, c2.truongthanh, c2.matrang]   # đúng thứ tự NoiMay.tatCa
+for i, f in enumerate(NOI):
     for n, b in ((False, 'ngay'), (True, 'toi')):
-        f(n).quantize(64, dither=0).save(f'{R}/mn_noi{i}_{b}.png', optimize=True)
+        f(n).quantize(128, dither=0).save(f'{R}/mn_noi{i}_{b}.png', optimize=True)
+if 'canh' in DOI: sys.exit()   # python xuat.py canh: chỉ sinh cảnh
 char.sh.save(f'{R}/mn_nhanvat.png', optimize=True)
 
 SR = 22050

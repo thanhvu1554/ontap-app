@@ -63,12 +63,12 @@ struct RouteView: View {
 
 extension RouteView {
     /// Trang của Máy nhạc khi CI chụp ảnh.
-    fileprivate var trangMayMau: TrangMay {
+    fileprivate var trangMayMau: TrangMay? {
         switch model.options.screen {
         case .maynhacloi: return .loi
         case .maynhacnv: return .nhanVat
         case .maynhacnoi: return .noi
-        default: return .thuVien
+        default: return nil
         }
     }
 }

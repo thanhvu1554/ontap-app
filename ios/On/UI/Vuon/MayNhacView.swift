@@ -1,166 +1,244 @@
 import OnCore
 import SwiftUI
 
-/// Máy nhạc hai màn hình gập: màn trên là sân khấu (nhân vật nhảy ở một nơi trên thế giới),
-/// màn dưới là thư viện nhạc, lời bài hát, chọn nhân vật, chọn nơi.
+/// Máy nhạc phủ kín màn hình: cả màn là một nơi trên thế giới, nhân vật nhảy ở giữa, nút nổi ở dưới.
+/// Vuốt ngang để đi nơi khác; Thư viện, Nhân vật, Nơi mở thành ngăn kéo từ dưới lên.
 struct MayNhacView: View {
     let model: AppModel
     /// Trang mở sẵn (CI chụp ảnh).
-    var trangDau = TrangMay.thuVien
+    var trangDau: TrangMay?
 
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dismiss) private var dismiss
     @State private var may = MayNhac.shared
-    @State private var trang = TrangMay.thuVien
-    @State private var chon = 0
-    @State private var ro = 0
+    @State private var trang: TrangMay?
     @State private var chao = Date.distantPast
     @State private var tim = ""
 
-    private static let nau = Color(hex: 0x4A2A26)
+    private static let nau = Color(hex: 0x2B1B22)
     private static let kem = Color(hex: 0xFFFAEA)
     private static let muc = Color(hex: 0x3B2A22)
     private static let cham = Color(hex: 0x3D348B)
 
     private var vo: NhanVat { NhanVat.tatCa[may.nhom.first ?? 0] }
     private var dem: Bool { may.dem ?? VuonAnh.dem(scheme) }
+    private var coNgan: Bool { trang != nil && trang != .loi }
 
     var body: some View {
         GeometryReader { g in
-            let w = min(g.size.width - 24, 430)
-            let manTren = (w - 60) * 204 / 320
-            let manDuoi = max(170, g.size.height - manTren - 300)
-            ScrollView {
-                VStack(spacing: 0) {
-                    vai
-                    nap(cao: manTren)
-                    banLe
-                    than(cao: manDuoi)
+            let cao = g.size.height
+            let full = cao + g.safeAreaInsets.top + g.safeAreaInsets.bottom
+            let ngan = cao * 0.56
+            let chan = SanKhau.chan(CGSize(width: g.size.width, height: full))
+            let nang = coNgan ? max(0, ngan + g.safeAreaInsets.bottom + 14 - chan) : 0
+            ZStack(alignment: .bottom) {
+                SanKhau(may: may, dem: dem, chao: chao) { i in
+                    chao = Date()
+                    AmThanh.shared.keu(i)
                 }
-                .frame(width: w)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+                .frame(width: g.size.width, height: full)
+                .offset(y: g.safeAreaInsets.bottom - nang)
+                .gesture(vuot)
+
+                Color.black.opacity(trang == .loi ? 0.6 : 0)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+
+                VStack(spacing: 0) {
+                    dau
+                    if trang == .loi {
+                        LoiChay(may: may).frame(maxHeight: .infinity)
+                    } else {
+                        if !coNgan { LoiNoi(may: may).padding(.top, 14) }
+                        Spacer(minLength: 0)
+                    }
+                    if !coNgan { dieuKhien.transition(.move(edge: .bottom).combined(with: .opacity)) }
+                }
+                .frame(maxHeight: .infinity)
+
+                if let t = trang, t != .loi {
+                    nganKeo(t)
+                        .frame(height: ngan)
+                        .transition(.move(edge: .bottom))
+                }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollIndicators(.hidden)
+            .frame(width: g.size.width, height: cao, alignment: .bottom)
         }
-        .background { NenVuon(bo: false) }
-        .environment(\.dynamicTypeSize, .large)   // cái máy có cỡ cố định
+        .background { Color.black.ignoresSafeArea() }
+        .environment(\.dynamicTypeSize, .large)   // chữ pixel có cỡ cố định
         .navigationTitle("Máy nhạc")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear { trang = trangDau }
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear { if let trangDau { trang = trangDau } }
         .task { await may.chay(mock: model.options.mock) }
     }
 
-    // MARK: Vỏ máy
-
-    private func khoi(_ bac: Int = 3) -> some View {
-        KhungPixel(p: 4, bac: bac).fill(Color(hex: vo.vo))
-            .overlay(alignment: .top) { Color(hex: vo.sang).frame(height: 4).padding(.horizontal, 16).padding(.top, 4) }
-            .overlay(alignment: .bottom) { Color(hex: vo.toi).frame(height: 4).padding(.horizontal, 16).padding(.bottom, 4) }
-            .overlay { KhungPixel(p: 4, bac: bac).stroke(Self.nau, lineWidth: 4) }
+    private var vuot: some Gesture {
+        DragGesture(minimumDistance: 30).onEnded { v in
+            guard abs(v.translation.width) > 60, abs(v.translation.width) > abs(v.translation.height) else { return }
+            di(v.translation.width < 0 ? 1 : -1)
+        }
     }
 
-    private var vai: some View {
-        HStack {
-            nutVai("◀ L", "Bài trước") { may.truoc() }
-            Spacer()
-            nutVai("R ▶", "Bài sau") { may.sau() }
+    private func di(_ d: Int) {
+        Haptics.select()
+        may.den(may.noi + d)
+    }
+
+    private func moTrang(_ t: TrangMay?) {
+        withAnimation(.spring(duration: 0.38, bounce: 0.12)) { trang = trang == t ? nil : t }
+    }
+
+    // MARK: Trên cùng
+
+    private var dau: some View {
+        HStack(spacing: 8) {
+            nutVuong(.lui, "Quay lại") { dismiss() }
+            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                nutMuiTen(.trai, "Nơi trước") { di(-1) }
+                Text(NoiMay.tatCa[may.noi].ten)
+                    .font(Self.chu(20))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                nutMuiTen(.phai, "Nơi sau") { di(1) }
+            }
+            .background { KhungPixel(p: 3, bac: 2).fill(Self.nau.opacity(0.62)) }
+            Spacer(minLength: 0)
+            nutVuong(dem ? .troi : .trang, dem ? "Chuyển sang ban ngày" : "Chuyển sang ban đêm") { may.dem = !dem }
         }
         .padding(.horizontal, 14)
+        .padding(.top, 4)
     }
 
-    private func nutVai(_ chu: String, _ doc: String, _ lam: @escaping () -> Void) -> some View {
+    private func nutVuong(_ h: HinhNut, _ doc: String, _ lam: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); lam() } label: {
-            Text(chu)
-                .font(Self.chu(20))
-                .foregroundStyle(.white)
-                .frame(width: 92, height: 44)
-                .background { KhungPixel(p: 4, bac: 2).fill(Color(hex: vo.toi)) }
-                .overlay { KhungPixel(p: 4, bac: 2).stroke(Self.nau, lineWidth: 4) }
+            NetNut(h, 2, .white)
+                .frame(width: 44, height: 44)
+                .background { KhungPixel(p: 3, bac: 2).fill(Self.nau.opacity(0.62)) }
         }
         .buttonStyle(NutMay())
         .accessibilityLabel(doc)
     }
 
-    private func nap(cao: CGFloat) -> some View {
-        SanKhau(may: may, dem: dem, chao: chao) { i in
-            chao = Date()
-            AmThanh.shared.keu(i)
-        }
-        .frame(height: cao)
-        .padding(8)
-        .background { KhungPixel(p: 4, bac: 1).fill(Color(hex: 0x221C2B)) }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 14)
-        .background { khoi() }
+    private func nutMuiTen(_ h: HinhNut, _ doc: String, _ lam: @escaping () -> Void) -> some View {
+        Button(action: lam) { NetNut(h, 2, .white).frame(width: 40, height: 44).contentShape(Rectangle()) }
+            .buttonStyle(NutMay())
+            .accessibilityLabel(doc)
     }
 
-    private var banLe: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<4, id: \.self) { _ in Color(hex: vo.toi) }
-        }
-        .frame(height: 14)
-        .background(Self.nau)
-        .padding(.horizontal, 40)
-        .accessibilityHidden(true)
-    }
+    // MARK: Bảng điều khiển
 
-    private func than(cao: CGFloat) -> some View {
+    private var dieuKhien: some View {
         VStack(spacing: 12) {
             VStack(spacing: 0) {
-                theTrang
-                Group {
-                    switch trang {
-                    case .thuVien: thuVien
-                    case .loi: LoiChay(may: may)
-                    case .nhanVat: luoiNhanVat
-                    case .noi: luoiNoi
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                ThanhNhac(may: may, ghiChu: ghiChu)
+                Text(may.hienTai?.ten ?? "Chọn một bài nhé").font(Self.chu(28)).lineLimit(1).minimumScaleFactor(0.7)
+                if let c = may.hienTai?.caSi, !c.isEmpty { Text(c).font(Self.chu(18, dam: false)).lineLimit(1).opacity(0.85) }
             }
-            .frame(height: cao)
-            .background(Self.kem)
-            .environment(\.colorScheme, .light)
-            .clipped()
-            .padding(8)
-            .background { KhungPixel(p: 4, bac: 1).fill(Color(hex: 0x221C2B)) }
-            bangNut
-        }
-        .padding(14)
-        .background { khoi() }
-    }
-
-    private var ghiChu: String? {
-        switch trang {
-        case .nhanVat: return NhanVat.tatCa[ro].ten
-        case .noi: return NoiMay.tatCa[may.noi].ten
-        default: return nil
-        }
-    }
-
-    // MARK: Màn dưới
-
-    private var theTrang: some View {
-        HStack(spacing: 3) {
-            ForEach(TrangMay.allCases, id: \.self) { t in
-                Button { Haptics.select(); trang = t } label: {
-                    Text(t.ten)
-                        .font(Self.chu(17))
-                        .foregroundStyle(Self.muc)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            ThanhTua(may: may)
+            HStack(spacing: 26) {
+                nutMau(.truoc, "Bài trước", 58) { may.truoc() }
+                nutMau(may.dangPhat ? .dung : .phat, may.dangPhat ? "Dừng" : "Phát", 74) { may.batTat() }
+                nutMau(.sau, "Bài sau", 58) { may.sau() }
+            }
+            HStack(spacing: 8) {
+                ForEach(TrangMay.allCases, id: \.self) { t in
+                    Button { Haptics.select(); moTrang(t) } label: {
+                        VStack(spacing: 3) {
+                            NetNut(t.hinh, 2, trang == t ? Self.nau : .white).frame(height: 24)
+                            Text(t.ten).font(Self.chu(16)).lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .foregroundStyle(trang == t ? Self.nau : .white)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 40)
-                        .background(t == trang ? Self.kem : Color(hex: 0xDCCAA5))
-                        .contentShape(Rectangle())
+                        .frame(height: 54)
+                        .background { KhungPixel(p: 3, bac: 2).fill(trang == t ? Self.kem : Color.white.opacity(0.16)) }
+                    }
+                    .buttonStyle(NutMay())
+                    .accessibilityAddTraits(trang == t ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(t == trang ? .isSelected : [])
             }
         }
-        .padding([.horizontal, .top], 4)
+        .padding(.horizontal, 18)
+        .padding(.top, 26)
+        .padding(.bottom, 4)
+        .background { NenBac().ignoresSafeArea(edges: .bottom) }
+    }
+
+    private func nutMau(_ h: HinhNut, _ doc: String, _ co: CGFloat, _ lam: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); lam() } label: {
+            NetNut(h, co > 60 ? 3 : 2, .white)
+                .frame(width: co, height: co)
+                .background {
+                    KhungPixel(p: 4, bac: 3).fill(Color(hex: vo.vo))
+                        .overlay(alignment: .top) { Color(hex: vo.sang).frame(height: 4).padding(.horizontal, 14).padding(.top, 4) }
+                        .overlay(alignment: .bottom) { Color(hex: vo.toi).frame(height: 6).padding(.horizontal, 14).padding(.bottom, 4) }
+                }
+                .overlay { KhungPixel(p: 4, bac: 3).stroke(Self.nau, lineWidth: 4) }
+        }
+        .buttonStyle(NutMay())
+        .accessibilityLabel(doc)
+    }
+
+    // MARK: Ngăn kéo
+
+    private func nganKeo(_ t: TrangMay) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 4) {
+                if t == .thuVien, may.dangMo != nil {
+                    Button { Haptics.tap(); dongDs() } label: { NetNut(.lui, 2, Self.muc).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                        .buttonStyle(NutMay())
+                        .accessibilityLabel("Về danh sách")
+                }
+                Text(tieuDe(t)).font(Self.chu(24)).foregroundStyle(Self.muc).lineLimit(1).padding(.leading, 8)
+                Spacer(minLength: 0)
+                Button { Haptics.tap(); moTrang(nil) } label: { NetNut(.dong, 2, Self.muc).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                    .buttonStyle(NutMay())
+                    .accessibilityLabel("Đóng")
+            }
+            .padding(.horizontal, 6)
+            .frame(height: 50)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 20).onEnded { if $0.translation.height > 40 { moTrang(nil) } })
+            Group {
+                switch t {
+                case .nhanVat: luoiNhanVat
+                case .noi: luoiNoi
+                default: thuVien
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+            nhoDuoi
+        }
+        .padding(5)
+        .background { KhungPixel(p: 4, bac: 3).fill(Self.kem) }
+        .overlay { KhungPixel(p: 4, bac: 3).stroke(Self.nau, lineWidth: 4).allowsHitTesting(false) }
+        .environment(\.colorScheme, .light)
+        .padding(.horizontal, 10)
+        .padding(.bottom, 4)
+    }
+
+    private func tieuDe(_ t: TrangMay) -> String {
+        switch t {
+        case .nhanVat: return "Mời tối đa 3 bạn"
+        case .noi: return "Đi đâu nào?"
+        default: return may.dangMo?.ten ?? "Thư viện"
+        }
+    }
+
+    /// Dải nhạc nhỏ ở đáy ngăn kéo.
+    private var nhoDuoi: some View {
+        HStack(spacing: 6) {
+            Text(may.hienTai?.ten ?? "Chưa có bài").font(Self.chu(18)).foregroundStyle(Self.muc).lineLimit(1).padding(.leading, 10)
+            Spacer(minLength: 0)
+            Button { Haptics.tap(); may.batTat() } label: { NetNut(may.dangPhat ? .dung : .phat, 2, Self.muc).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                .accessibilityLabel(may.dangPhat ? "Dừng" : "Phát")
+            Button { Haptics.tap(); may.sau() } label: { NetNut(.sau, 2, Self.muc).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                .accessibilityLabel("Bài sau")
+        }
+        .buttonStyle(NutMay())
         .background(Color(hex: 0xF1E3C6))
     }
 
@@ -170,39 +248,35 @@ struct MayNhacView: View {
     }
 
     private var thuVien: some View {
-        ScrollViewReader { cuon in
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    if may.dangMo != nil {
-                        if may.bai.count > 12 {
-                            TextField("Tìm bài, ca sĩ", text: $tim)
-                                .font(Self.chu(18))
-                                .foregroundStyle(Self.muc)
-                                .autocorrectionDisabled()
-                                .padding(.horizontal, 10)
-                                .frame(height: 40)
-                                .background(Color(hex: 0xF1E3C6))
-                                .onChange(of: tim) { chon = 0 }
-                        }
-                        ForEach(Array(baiLoc.enumerated()), id: \.offset) { i, b in
-                            dong(i, b.ten, b.caSi, dangHat: b == may.hienTai) { chon = i; phat(b) }
-                        }
-                        if baiLoc.isEmpty { ghi("Không thấy bài nào.") }
-                    } else {
-                        ForEach(Array(may.danhSach.enumerated()), id: \.offset) { i, d in
-                            dong(i, d.ten, d.phu, dangHat: false) { mo(d) }
-                        }
-                        if may.quyen != .duoc { hang_quyen }
-                        else if may.danhSach.count < 2 { ghi("Thư viện nhạc đang trống. Thêm bài hoặc playlist trong app Nhạc rồi mở lại.") }
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                if may.dangMo != nil {
+                    if may.bai.count > 12 {
+                        TextField("Tìm bài, ca sĩ", text: $tim)
+                            .font(Self.chu(19))
+                            .foregroundStyle(Self.muc)
+                            .autocorrectionDisabled()
+                            .padding(.horizontal, 12)
+                            .frame(height: 44)
+                            .background(Color(hex: 0xF1E3C6))
                     }
+                    ForEach(Array(baiLoc.enumerated()), id: \.offset) { i, b in
+                        dong(i, b.ten, b.caSi, dangHat: b == may.hienTai) { phat(b) }
+                    }
+                    if baiLoc.isEmpty { ghi("Không thấy bài nào.") }
+                } else {
+                    ForEach(Array(may.danhSach.enumerated()), id: \.offset) { i, d in
+                        dong(i, d.ten, d.phu, dangHat: false) { mo(d) }
+                    }
+                    if may.quyen != .duoc { hangQuyen }
+                    else if may.danhSach.count < 2 { ghi("Thư viện nhạc đang trống. Thêm bài hoặc playlist trong app Nhạc rồi mở lại.") }
                 }
             }
-            .onChange(of: chon) { withAnimation(.linear(duration: 0.1)) { cuon.scrollTo(chon) } }
         }
     }
 
     @ViewBuilder
-    private var hang_quyen: some View {
+    private var hangQuyen: some View {
         if may.quyen == .chuaHoi {
             dong(may.danhSach.count, "Nhạc trong máy", "Chạm để nối với Apple Music", dangHat: false) { Task { await may.xinQuyen() } }
         } else {
@@ -214,229 +288,115 @@ struct MayNhacView: View {
 
     private func ghi(_ s: String) -> some View {
         Text(s)
-            .font(Self.chu(17))
+            .font(Self.chu(18))
             .foregroundStyle(Self.muc.opacity(0.7))
             .multilineTextAlignment(.center)
-            .padding(12)
+            .padding(16)
     }
 
     private func dong(_ i: Int, _ ten: String, _ phu: String, dangHat: Bool, _ lam: @escaping () -> Void) -> some View {
-        let sang = i == chon
         let mau: [UInt32] = [0x7AC74F, 0x6A5ACD, 0xE4577B, 0xF0A030, 0x3F86DB]
         return Button { Haptics.tap(); lam() } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Rectangle().fill(Color(hex: mau[i % 5]))
-                    .overlay(alignment: .top) { Self.nau.frame(height: 7) }
+                    .overlay(alignment: .top) { Self.nau.frame(height: 9) }
                     .border(Self.nau, width: 3)
-                    .frame(width: 22, height: 26)
+                    .frame(width: 30, height: 34)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(ten).font(Self.chu(19)).lineLimit(1)
-                    if !phu.isEmpty { Text(phu).font(Self.chu(15, dam: false)).lineLimit(1).opacity(0.75) }
+                    Text(ten).font(Self.chu(21)).lineLimit(1)
+                    if !phu.isEmpty { Text(phu).font(Self.chu(16, dam: false)).lineLimit(1).opacity(0.75) }
                 }
                 Spacer(minLength: 0)
-                if dangHat { Text("♪").font(Self.chu(20)) }
+                if dangHat { NetNut(.not, 2, .white) }
             }
-            .foregroundStyle(sang ? Color.white : Self.muc)
-            .padding(.horizontal, 10)
-            .frame(minHeight: 46)
-            .background(sang ? Self.cham : .clear)
+            .foregroundStyle(dangHat ? Color.white : Self.muc)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 54)
+            .background(dangHat ? Self.cham : .clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .id(i)
     }
 
     private var luoiNhanVat: some View {
         ScrollView {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 5), spacing: 0) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 4) {
                 ForEach(NhanVat.tatCa.indices, id: \.self) { i in
                     let thu = may.nhom.firstIndex(of: i)
-                    Button { moi(i) } label: {
-                        Image(uiImage: AnhMay.nhanVat(i, thu == nil ? 0 : 2))
-                            .interpolation(.none)
-                            .resizable()
-                            .frame(width: 48, height: 60)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 2)
-                            .background(thu == nil ? .clear : Color(hex: 0xFFD9A0))
-                            .overlay(alignment: .topTrailing) {
-                                if let thu { Text("\(thu + 1)").font(Self.chu(17)).foregroundStyle(Self.cham).padding(.trailing, 4) }
-                            }
-                            .border(i == ro ? Self.cham : .clear, width: 3)
-                            .contentShape(Rectangle())
+                    Button { Haptics.select(); moi(i) } label: {
+                        VStack(spacing: 0) {
+                            Image(uiImage: AnhMay.nhanVat(i, thu == nil ? 0 : 2))
+                                .interpolation(.none)
+                                .resizable()
+                                .frame(width: 64, height: 80)
+                            Text(NhanVat.tatCa[i].ten).font(Self.chu(16)).lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .foregroundStyle(Self.muc)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                        .background { KhungPixel(p: 3, bac: 2).fill(thu == nil ? Color(hex: 0xF1E3C6) : Color(hex: 0xFFCF7A)) }
+                        .overlay { if thu != nil { KhungPixel(p: 3, bac: 2).stroke(Self.cham, lineWidth: 3) } }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(NutMay())
                     .accessibilityLabel(NhanVat.tatCa[i].ten)
                     .accessibilityAddTraits(thu == nil ? [] : .isSelected)
                 }
             }
+            .padding(8)
         }
     }
 
     private var luoiNoi: some View {
         ScrollViewReader { cuon in
             ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 10) {
                     ForEach(NoiMay.tatCa.indices, id: \.self) { i in
                         Button { Haptics.select(); may.den(i) } label: {
-                            Image(uiImage: AnhMay.noi(i, dem: dem))
-                                .interpolation(.low)
-                                .resizable()
-                                .aspectRatio(320 / 204, contentMode: .fit)
-                                .border(i == may.noi ? Self.cham : .clear, width: 4)
+                            VStack(spacing: 2) {
+                                Color.clear
+                                    .aspectRatio(0.72, contentMode: .fit)
+                                    .overlay(alignment: .center) {
+                                        Image(uiImage: AnhMay.noi(i, dem: dem)).interpolation(.none).resizable().scaledToFill()
+                                    }
+                                    .clipShape(KhungPixel(p: 3, bac: 2))
+                                    .overlay { KhungPixel(p: 3, bac: 2).stroke(i == may.noi ? Self.cham : Self.nau, lineWidth: i == may.noi ? 5 : 2) }
+                                Text(NoiMay.tatCa[i].ten).font(Self.chu(16)).foregroundStyle(Self.muc).lineLimit(1).minimumScaleFactor(0.6)
+                            }
+                            .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(NutMay())
                         .id(i)
                         .accessibilityLabel(NoiMay.tatCa[i].ten)
                         .accessibilityAddTraits(i == may.noi ? .isSelected : [])
                     }
                 }
-                .padding(4)
+                .padding(8)
             }
-            .onChange(of: may.noi) { withAnimation(.linear(duration: 0.1)) { cuon.scrollTo(may.noi) } }
+            .onAppear { cuon.scrollTo(may.noi, anchor: .center) }
         }
     }
 
-    // MARK: Nút
-
-    private var bangNut: some View {
-        HStack(spacing: 0) {
-            ZStack {
-                Color(hex: 0x3A3140).frame(width: 44, height: 44)
-                nutDen("▲", "Lên") { huong(0, -1) }.offset(y: -44)
-                nutDen("▼", "Xuống") { huong(0, 1) }.offset(y: 44)
-                nutDen("◀", ngang ? "Trái" : "Lùi 10 giây") { huong(-1, 0) }.offset(x: -44)
-                nutDen("▶", ngang ? "Phải" : "Tới 10 giây") { huong(1, 0) }.offset(x: 44)
-            }
-            .frame(width: 132, height: 132)
-            Spacer(minLength: 0)
-            VStack(spacing: 12) {
-                nutGiua(may.dangPhat ? "dừng" : "phát") { may.batTat() }
-                nutGiua(dem ? "ngày" : "đêm") { may.dem = !dem }
-            }
-            Spacer(minLength: 0)
-            ZStack {
-                nutTron("X", 0x3F77C9, "Đổi trang") { trang = trang.ke }.offset(y: -44)
-                nutTron("Y", 0x3F9A56, "Cả nhóm chào") { caNhomChao() }.offset(x: -44)
-                nutTron("A", 0xD63F55, "Chọn") { bamA() }.offset(x: 44)
-                nutTron("B", 0xE0A526, "Quay lại") { bamB() }.offset(y: 44)
-            }
-            .frame(width: 132, height: 132)
-        }
-    }
-
-    private func nutDen(_ chu: String, _ doc: String, _ lam: @escaping () -> Void) -> some View {
-        Button { Haptics.select(); lam() } label: {
-            Text(chu)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background { KhungPixel(p: 3, bac: 1).fill(Color(hex: 0x3A3140)) }
-                .overlay { KhungPixel(p: 3, bac: 1).stroke(Self.nau, lineWidth: 3) }
-        }
-        .buttonStyle(NutMay())
-        .buttonRepeatBehavior(.enabled)
-        .accessibilityLabel(doc)
-    }
-
-    private func nutGiua(_ chu: String, _ lam: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); lam() } label: {
-            Text(chu)
-                .font(Self.chu(17))
-                .foregroundStyle(.white)
-                .frame(width: 56, height: 44)
-                .background { KhungPixel(p: 3, bac: 2).fill(Color(hex: 0x3A3140)) }
-                .overlay { KhungPixel(p: 3, bac: 2).stroke(Self.nau, lineWidth: 3) }
-        }
-        .buttonStyle(NutMay())
-    }
-
-    private func nutTron(_ chu: String, _ mau: UInt32, _ doc: String, _ lam: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); lam() } label: {
-            Text(chu)
-                .font(Self.chu(22))
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background { KhungPixel(p: 4, bac: 3).fill(Color(hex: mau)) }
-                .overlay { KhungPixel(p: 4, bac: 3).stroke(Self.nau, lineWidth: 3) }
-        }
-        .buttonStyle(NutMay())
-        .accessibilityLabel("\(chu): \(doc)")
-    }
-
-    private var ngang: Bool { trang == .nhanVat || trang == .noi }
-
-    private func huong(_ x: Int, _ y: Int) {
-        switch trang {
-        case .nhanVat:
-            let n = NhanVat.tatCa.count
-            ro = (ro + x + y * 5 + n) % n
-        case .noi:
-            may.den(may.noi + x + y * 3)
-        case .thuVien:
-            if x != 0 { may.tua(den: may.giay() + Double(x) * 10); return }
-            let n = may.dangMo == nil ? may.danhSach.count + (may.quyen == .duoc ? 0 : 1) : baiLoc.count
-            if n > 0 { chon = min(n - 1, max(0, chon + y)) }
-        case .loi:
-            if x != 0 { may.tua(den: may.giay() + Double(x) * 10); return }
-            let k = may.cau + y
-            if may.loi.indices.contains(k), may.loi[k].t >= 0 { may.tua(den: may.loi[k].t) }
-        }
-    }
-
-    private func bamA() {
-        switch trang {
-        case .nhanVat: moi(ro)
-        case .noi: may.den(may.noi + 1)
-        case .loi: may.batTat()
-        case .thuVien:
-            if may.dangMo != nil {
-                if baiLoc.indices.contains(chon) { phat(baiLoc[chon]) }
-            } else if may.danhSach.indices.contains(chon) {
-                mo(may.danhSach[chon])
-            } else if may.quyen == .chuaHoi {
-                Task { await may.xinQuyen() }
-            }
-        }
-    }
-
-    private func bamB() {
-        if trang != .thuVien { trang = .thuVien } else if may.dangMo != nil { dongDs() }
-    }
+    // MARK: Việc
 
     private func mo(_ d: DsNhac) {
         tim = ""
-        chon = 0
         may.mo(d)
     }
 
     private func dongDs() {
         tim = ""
-        chon = 0
         may.dong()
     }
 
     private func phat(_ b: BaiNhac) {
-        if b == may.hienTai, may.dangPhat { trang = .loi; return }
-        may.phat(b)
-        trang = .loi
+        if !(b == may.hienTai && may.dangPhat) { may.phat(b) }
+        if trang != nil { moTrang(nil) }
     }
 
     private func moi(_ i: Int) {
-        ro = i
         chao = Date()
         AmThanh.shared.keu(i)
         may.moi(i)
-    }
-
-    private func caNhomChao() {
-        chao = Date()
-        for (k, i) in may.nhom.enumerated() {
-            Task {
-                try? await Task.sleep(for: .milliseconds(180 * k))
-                AmThanh.shared.keu(i)
-            }
-        }
     }
 
     static func chu(_ co: CGFloat, dam: Bool = true) -> Font { .custom(dam ? "Handjet-Bold" : "Handjet-Regular", fixedSize: co) }
@@ -454,9 +414,69 @@ enum TrangMay: CaseIterable {
         }
     }
 
-    var ke: TrangMay {
-        let ds = Self.allCases
-        return ds[(ds.firstIndex(of: self)! + 1) % ds.count]
+    fileprivate var hinh: HinhNut {
+        switch self {
+        case .thuVien: return .not
+        case .loi: return .loi
+        case .nhanVat: return .nguoi
+        case .noi: return .ghim
+        }
+    }
+}
+
+/// Hình trên nút, tự vẽ từng điểm.
+private enum HinhNut: String {
+    case phat = "##......|####....|######..|########|########|######..|####....|##......"
+    case dung = "###..###|###..###|###..###|###..###|###..###|###..###|###..###|###..###"
+    case sau = "##....##|####..##|########|########|########|########|####..##|##....##"
+    case truoc = "##....##|##..####|########|########|########|########|##..####|##....##"
+    case lui = "....##..|...##...|..##....|.##.....|.##.....|..##....|...##...|....##.."
+    case trai = "...##|..##.|.##..|##...|.##..|..##.|...##"
+    case phai = "##...|.##..|..##.|...##|..##.|.##..|##..."
+    case dong = "##....##|###..###|.######.|..####..|..####..|.######.|###..###|##....##"
+    case troi = "....#....|.#..#..#.|..#####..|..#####..|#########|..#####..|..#####..|.#..#..#.|....#...."
+    case trang = "...####.|..##....|.##.....|.##.....|.##.....|.###...#|..######|...####."
+    case not = "...######|...######|...#....#|...#....#|...#....#|.###..###|####.####|.##...##."
+    case loi = "#########|#.......#|#.#####.#|#.......#|#.####..#|#.......#|#########|..##.....|..#......"
+    case nguoi = "..####..|.######.|.#.##.#.|.######.|..####..|.######.|########|########"
+    case ghim = "..####..|.######.|###..###|###..###|.######.|..####..|...##...|...##..."
+}
+
+private struct NetNut: View {
+    let hang: [String]
+    let p: CGFloat
+    let mau: Color
+
+    init(_ h: HinhNut, _ p: CGFloat, _ mau: Color) {
+        hang = h.rawValue.split(separator: "|").map(String.init)
+        self.p = p
+        self.mau = mau
+    }
+
+    var body: some View {
+        let hang = hang, p = p, mau = mau
+        Canvas { c, _ in
+            var q = Path()
+            for (y, h) in hang.enumerated() {
+                for (x, k) in h.enumerated() where k == "#" {
+                    q.addRect(CGRect(x: CGFloat(x) * p, y: CGFloat(y) * p, width: p, height: p))
+                }
+            }
+            c.fill(q, with: .color(mau))
+        }
+        .frame(width: CGFloat(hang.first?.count ?? 0) * p, height: CGFloat(hang.count) * p)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Nền tối dần theo từng bậc, để chữ trắng đọc được trên mọi cảnh.
+private struct NenBac: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<6, id: \.self) { i in Color.black.opacity(Double(i + 1) * 0.1).frame(height: 8) }
+            Color.black.opacity(0.66)
+        }
+        .allowsHitTesting(false)
     }
 }
 
@@ -469,33 +489,81 @@ private struct NutMay: ButtonStyle {
     }
 }
 
-/// Thanh dưới cùng của màn dưới: tên bài, vạch thời gian.
-private struct ThanhNhac: View {
+/// Thanh thời gian: nhân vật đứng đầu chạy trên vạch; kéo để tua.
+private struct ThanhTua: View {
     let may: MayNhac
-    let ghiChu: String?
+    @State private var keo: Double?
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.5, paused: !may.dangPhat)) { tl in
-            let t = may.giay(tl.date)
+        TimelineView(.animation(minimumInterval: 0.25, paused: !may.dangPhat)) { tl in
             let dai = max(1, may.hienTai?.dai ?? 1)
-            HStack(spacing: 8) {
-                Text(ghiChu ?? may.hienTai?.ten ?? "Chưa có bài")
-                    .lineLimit(1)
-                    .layoutPriority(1)
+            let t = keo.map { $0 * dai } ?? may.giay(tl.date)
+            HStack(spacing: 10) {
+                Text(Self.gio(t)).frame(width: 42, alignment: .leading)
                 GeometryReader { g in
-                    Rectangle().fill(Color(hex: 0xD3C09A))
-                        .overlay(alignment: .leading) { Color(hex: 0xE4577B).frame(width: g.size.width * min(1, t / dai)) }
+                    let x = g.size.width * min(1, max(0, t / dai))
+                    ZStack(alignment: .leading) {
+                        Color.white.opacity(0.3).frame(height: 8)
+                        Color(hex: 0xFFCF5A).frame(width: x, height: 8)
+                        Image(uiImage: AnhMay.nhanVat(may.nhom.first ?? 0, Int(t * 2) % 2))
+                            .interpolation(.none)
+                            .resizable()
+                            .frame(width: 32, height: 40)
+                            .offset(x: x - 16, y: -13)
+                    }
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
+                    .gesture(DragGesture(minimumDistance: 0)
+                        .onChanged { keo = min(1, max(0, $0.location.x / max(1, g.size.width))) }
+                        .onEnded { _ in
+                            if let keo, may.hienTai != nil { may.tua(den: keo * dai) }
+                            keo = nil
+                        })
                 }
-                .frame(minWidth: 40)
-                .frame(height: 8)
-                Text(String(format: "%d:%02d", Int(t) / 60, Int(t) % 60)).monospacedDigit()
+                .frame(height: 34)
+                Text(Self.gio(may.hienTai?.dai ?? 0)).frame(width: 42, alignment: .trailing)
             }
-            .font(MayNhacView.chu(16))
-            .foregroundStyle(Color(hex: 0x3B2A22))
+            .font(MayNhacView.chu(17))
+            .monospacedDigit()
+            .foregroundStyle(.white)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Thời gian")
+            .accessibilityValue("\(Self.gio(t)) trên \(Self.gio(may.hienTai?.dai ?? 0))")
+            .accessibilityAdjustableAction { may.tua(den: may.giay() + ($0 == .increment ? 10 : -10)) }
         }
-        .padding(.horizontal, 8)
-        .frame(height: 30)
-        .background(Color(hex: 0xF1E3C6))
+    }
+
+    private static func gio(_ t: Double) -> String { String(format: "%d:%02d", Int(t) / 60, Int(t) % 60) }
+}
+
+/// Câu đang hát nổi trên trời, câu sau mờ ở dưới.
+private struct LoiNoi: View {
+    let may: MayNhac
+
+    var body: some View {
+        if may.loi.indices.contains(may.cau) {
+            VStack(spacing: 4) {
+                cau(may.loi[may.cau].chu, 28)
+                    .id(may.cau)
+                    .transition(.opacity)
+                if may.loi.indices.contains(may.cau + 1) { cau(may.loi[may.cau + 1].chu, 19).opacity(0.75) }
+            }
+            .padding(.horizontal, 24)
+            .animation(.easeOut(duration: 0.25), value: may.cau)
+            .allowsHitTesting(false)
+        }
+    }
+
+    private func cau(_ s: String, _ co: CGFloat) -> some View {
+        let den = Color(hex: 0x2B1B22)
+        return Text(s.isEmpty ? "♪" : s)
+            .font(MayNhacView.chu(co))
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .shadow(color: den, radius: 0, x: 2, y: 2)
+            .shadow(color: den, radius: 0, x: -1, y: -1)
+            .shadow(color: den.opacity(0.6), radius: 4)
     }
 }
 
@@ -517,12 +585,12 @@ private struct LoiChay: View {
         let chay = (may.loi.first?.t ?? -1) >= 0
         return ScrollViewReader { cuon in
             ScrollView {
-                LazyVStack(spacing: 8) {
+                LazyVStack(spacing: 14) {
                     ForEach(Array(may.loi.enumerated()), id: \.offset) { i, c in
                         let nay = i == may.cau
                         Text(c.chu.isEmpty ? "♪" : c.chu)
-                            .font(MayNhacView.chu(nay ? 24 : 20, dam: nay || !chay))
-                            .foregroundStyle(nay ? Color(hex: 0x3D348B) : Color(hex: 0x3B2A22, opacity: chay ? 0.55 : 0.9))
+                            .font(MayNhacView.chu(nay ? 32 : 24, dam: nay || !chay))
+                            .foregroundStyle(nay ? Color(hex: 0xFFD95A) : Color.white.opacity(chay ? 0.6 : 0.95))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .contentShape(Rectangle())
@@ -530,9 +598,10 @@ private struct LoiChay: View {
                             .id(i)
                     }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 60)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 150)
             }
+            .scrollIndicators(.hidden)
             .onAppear { cuon.scrollTo(max(0, may.cau), anchor: .center) }
             .onChange(of: may.cau) { withAnimation(.easeOut(duration: 0.25)) { cuon.scrollTo(max(0, may.cau), anchor: .center) } }
         }
@@ -540,43 +609,66 @@ private struct LoiChay: View {
 
     private func ghi(_ s: String, _ nut: String?) -> some View {
         VStack(spacing: 10) {
-            Text(s).font(MayNhacView.chu(19)).multilineTextAlignment(.center)
+            Text(s).font(MayNhacView.chu(22)).multilineTextAlignment(.center)
             if let nut {
                 Button(nut) { Haptics.tap(); may.timLai() }
-                    .font(MayNhacView.chu(18))
-                    .foregroundStyle(Color(hex: 0x3D348B))
+                    .font(MayNhacView.chu(20))
+                    .foregroundStyle(Color(hex: 0xFFD95A))
                     .frame(minHeight: 44)
             }
         }
-        .foregroundStyle(Color(hex: 0x3B2A22))
-        .padding(12)
+        .foregroundStyle(.white)
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
-/// Màn trên: cảnh, thời tiết, nhân vật nhún theo nhịp. Toạ độ vẽ 320×204.
+/// Cảnh phủ kín màn: nơi chốn, thời tiết, nhân vật nhún theo nhịp. Toạ độ vẽ 220×478, đáy cảnh dính đáy màn.
 private struct SanKhau: View {
     let may: MayNhac
     let dem: Bool
     let chao: Date
     let cham: (Int) -> Void
 
+    private struct Canh: Equatable {
+        let noi: Int
+        let dem: Bool
+    }
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var cu: Canh?
+    @State private var doiLuc = Date.distantPast
+
+    private static func tiLe(_ co: CGSize) -> CGFloat { max(co.width / 220, co.height / 478) }
+
+    /// Khoảng cách từ chân nhân vật tới đáy màn.
+    static func chan(_ co: CGSize) -> CGFloat { 156 * tiLe(co) }
 
     var body: some View {
         GeometryReader { g in
+            let s = Self.tiLe(g.size)
             TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { tl in
                 Canvas { c, co in
-                    c.scaleBy(x: co.width / 320, y: co.height / 204)
+                    c.translateBy(x: (co.width - 220 * s) / 2, y: co.height - 478 * s)
+                    c.scaleBy(x: s, y: s)
                     ve(&c, tl.date)
                 }
             }
             .contentShape(Rectangle())
             .onTapGesture { p in
+                let x = (p.x - (g.size.width - 220 * s) / 2) / s
+                let y = (p.y - (g.size.height - 478 * s)) / s
+                guard y > 220, y < 340 else { return }
                 let n = may.nhom.count
-                let x = p.x / max(1, g.size.width) * 320
-                let i = Int(((x - (160 - CGFloat(n) * 42)) / 84).rounded(.down))
+                let i = Int(((x - (110 - CGFloat(n) * 33)) / 66).rounded(.down))
+                Haptics.tap()
                 cham(may.nhom[min(n - 1, max(0, i))])
             }
+        }
+        .onChange(of: Canh(noi: may.noi, dem: dem)) { truoc, _ in
+            guard !reduceMotion else { return }
+            cu = truoc
+            doiLuc = Date()
         }
         .accessibilityElement()
         .accessibilityLabel("Sân khấu: " + may.nhom.map { NhanVat.tatCa[$0].ten }.joined(separator: ", ") + " ở " + NoiMay.tatCa[may.noi].ten)
@@ -586,55 +678,91 @@ private struct SanKhau: View {
         c.fill(Path(CGRect(x: x.rounded(), y: y.rounded(), width: w, height: h)), with: .color(Color(hex: m, opacity: mo)))
     }
 
+    private func nen(_ c: GraphicsContext, _ k: Canh) {
+        c.draw(Image(uiImage: AnhMay.noi(k.noi, dem: k.dem)).interpolation(.none), in: CGRect(x: 0, y: 0, width: 220, height: 478))
+    }
+
     private func ve(_ c: inout GraphicsContext, _ luc: Date) {
         let now = luc.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000)
         let phat = may.dangPhat
         let phach = may.giay(luc) * may.bpm / 60
         let so = Int(phach)
         let p = phach - Double(so)
-        c.draw(Image(uiImage: AnhMay.noi(may.noi, dem: dem)).interpolation(.none), in: CGRect(x: 0, y: 0, width: 320, height: 204))
-        thoiTiet(c, now)
-        // hoa nhún theo nhịp
-        let mau: [UInt32] = [0xF58FB0, 0xFFD25E, 0xB58CF0, 0xFF8F6B]
-        for i in 0..<29 {
-            let ngau = abs(sin(Double(i * 13 + so * 7)))
-            let v: Double = phat ? (ngau * 26 * (1 - p)).rounded() : Double(2 + i * 7 % 4)
-            let x = Double(4 + i * 11)
-            o(c, x + 3, 200 - v, 2, v + 4, 0x3F8F45)
-            o(c, x + 1, 195 - v, 6, 6, mau[i % 4])
-            o(c, x + 3, 197 - v, 2, 2, 0xFFF6C9)
+
+        // đổi nơi: cảnh mới hiện dần từng ô vuông
+        let moi = Canh(noi: may.noi, dem: dem)
+        let q = luc.timeIntervalSince(doiLuc) / 0.6
+        if let cu, q < 1 {
+            nen(c, cu)
+            var o = Path()
+            for i in 0..<264 {
+                let r = abs(sin(Double(i) * 12.9898) * 43758.5453).truncatingRemainder(dividingBy: 1)
+                if r < q { o.addRect(CGRect(x: Double(i % 11) * 20, y: Double(i / 11) * 20, width: 20, height: 20)) }
+            }
+            var k = c
+            k.clip(to: o)
+            nen(k, moi)
+        } else {
+            nen(c, moi)
         }
+
+        // đèn sân khấu quét theo nhịp
+        if phat, dem {
+            for (j, m) in [UInt32(0xFF7AB8), 0x7AD8FF, 0xFFE27A].enumerated() {
+                let goc = sin(phach * 0.35 + Double(j) * 2.1) * 80
+                var v = Path()
+                let x = 40 + Double(j) * 70
+                v.addLines([CGPoint(x: x - 3, y: 0), CGPoint(x: x + 3, y: 0), CGPoint(x: x + goc + 34, y: 330), CGPoint(x: x + goc - 34, y: 330)])
+                v.closeSubpath()
+                c.fill(v, with: .color(Color(hex: m, opacity: 0.10 + 0.08 * (1 - p))))
+            }
+        }
+        thoiTiet(c, now)
+
         let chaoLuc = luc.timeIntervalSince(chao)
         let dangChao = chaoLuc >= 0 && chaoLuc < 0.9
         let n = may.nhom.count
+        let co = n == 1 ? 1.5 : n == 2 ? 1.2 : 1.05
         for (i, id) in may.nhom.enumerated() {
             let nv = NhanVat.tatCa[id]
-            let giua = 160 + (Double(i) - Double(n - 1) / 2) * 84
+            let giua = 110 + (Double(i) - Double(n - 1) / 2) * 68
             let khung = dangChao ? 3 : !phat ? 4 : so % 2 == 0 ? 1 : 2
             var y = 0.0, dx = 0.0, lat = 1.0
             if phat {
                 let s = sin(p * .pi)
                 switch nv.dieu {
-                case .nhun: y = s * 5
-                case .nhay: y = s * 14
+                case .nhun: y = s * 6
+                case .nhay: y = s * 18
                 case .lac: dx = so % 2 == 0 ? 5 : -5
-                case .xoay: y = s * 4; lat = so / 2 % 2 == 0 ? 1 : -1
-                case .dung: y = s * 1.5
+                case .xoay: y = s * 5; lat = so / 2 % 2 == 0 ? 1 : -1
+                case .dung: y = s * 2
                 case .bay: break
                 }
             }
-            if nv.dieu == .bay { y += 6 + sin(now * 3 + Double(i)) * 4 }
-            o(c, giua - 22, 187, 44, 4, 0x000000, 0.2)
+            if nv.dieu == .bay { y += 7 + sin(now * 3 + Double(i)) * 5 }
+            o(c, giua - 22 * co, 319, 44 * co, 5, 0x000000, 0.28)
             var k = c
-            k.translateBy(x: (giua + dx).rounded(), y: 0)
-            k.scaleBy(x: lat, y: 1)
-            k.draw(Image(uiImage: AnhMay.nhanVat(id, khung)).interpolation(.none), in: CGRect(x: -32, y: (109 - y).rounded(), width: 64, height: 80))
+            k.translateBy(x: (giua + dx).rounded(), y: 322 - y.rounded())
+            k.scaleBy(x: lat * co, y: co)
+            k.draw(Image(uiImage: AnhMay.nhanVat(id, khung)).interpolation(.none), in: CGRect(x: -32, y: -79, width: 64, height: 80))
         }
+
+        // hàng hoa trước sân khấu nhún theo nhịp
+        let mau: [UInt32] = [0xF58FB0, 0xFFD25E, 0xB58CF0, 0xFF8F6B]
+        for i in 0..<20 {
+            let ngau = abs(sin(Double(i * 13 + so * 7)))
+            let v: Double = phat ? (ngau * 20 * (1 - p)).rounded() : Double(i * 7 % 4)
+            let x = Double(2 + i * 11)
+            o(c, x + 3, 334 - v, 2, v + 8, 0x3F8F45)
+            o(c, x + 1, 329 - v, 6, 6, mau[i % 4])
+            o(c, x + 3, 331 - v, 2, 2, 0xFFF6C9)
+        }
+
         if phat {
-            for j in 0..<3 {
-                let q = (phach / 6 + Double(j) / 3).truncatingRemainder(dividingBy: 1)
-                let x = 110 + Double(j) * 50 + sin(q * 12 + Double(j)) * 6
-                let y = 112 - q * 90
+            for j in 0..<4 {
+                let q = (phach / 6 + Double(j) / 4).truncatingRemainder(dividingBy: 1)
+                let x = 34 + Double(j) * 46 + sin(q * 12 + Double(j)) * 7
+                let y = 236 - q * 130
                 for (lx, ly, m) in [(1.0, 1.0, UInt32(0x4A2A26)), (0, 0, 0xFFFFFF)] {
                     o(c, x + lx + 4, y + ly, 2, 10, m, 1 - q)
                     o(c, x + lx + 4, y + ly, 5, 3, m, 1 - q)
@@ -643,8 +771,8 @@ private struct SanKhau: View {
             }
         }
         if dangChao {
-            let y = 96 - chaoLuc * 20
-            for (a, b, w, h) in [(4.0, 0.0, 4.0, 4.0), (12, 0, 4, 4), (2, 2, 16, 6), (6, 8, 8, 3), (8, 11, 4, 2)] { o(c, 150 + a, y + b, w, h, 0xE4577B) }
+            let y = 222 - chaoLuc * 20
+            for (a, b, w, h) in [(4.0, 0.0, 4.0, 4.0), (12, 0, 4, 4), (2, 2, 16, 6), (6, 8, 8, 3), (8, 11, 4, 2)] { o(c, 100 + a, y + b, w, h, 0xE4577B) }
         }
     }
 
@@ -653,11 +781,11 @@ private struct SanKhau: View {
         let troi = NoiMay.tatCa[may.noi].troi
         let so: Int
         switch troi {
-        case .mua: so = 40
-        case .tuyet: so = 45
-        case .cat: so = 24
-        case .chim: so = 4
-        default: so = 16
+        case .mua: so = 60
+        case .tuyet: so = 60
+        case .cat: so = 28
+        case .chim: so = 5
+        default: so = 24
         }
         for i in 0..<so {
             let d = Double(i)
@@ -673,32 +801,32 @@ private struct SanKhau: View {
             switch troi {
             case .hoa:
                 if dem, may.noi == 0 {
-                    if g > -0.3 { o(c, r1 * 320 + g * 10, troiQua(r2, -8 * v, 210), 2, 2, 0xFFF08A) }
+                    if g > -0.3 { o(c, r1 * 220 + g * 10, 120 + troiQua(r2, -8 * v, 220), 2, 2, 0xFFF08A) }
                 } else {
-                    o(c, troiQua(r1, -20 * v, 330) + g * 4, troiQua(r2, 24 * v, 210), g > 0 ? 4 : 2, 3, may.noi == 9 ? 0xFFD25E : 0xFFB3CF)
+                    o(c, troiQua(r1, -18 * v, 230) + g * 4, troiQua(r2, 34 * v, 350), g > 0 ? 4 : 2, 3, may.noi == 9 ? 0xFFD25E : 0xFFC2D8)
                 }
             case .la:
-                o(c, troiQua(r1, -30 * v, 330) + g * 6, troiQua(r2, 27 * v, 210), g > 0 ? 4 : 3, g > 0 ? 2 : 4, [0xE0503C, 0xF0862E, 0xFFD25E][i % 3])
+                o(c, troiQua(r1, -26 * v, 230) + g * 6, troiQua(r2, 36 * v, 350), g > 0 ? 4 : 3, g > 0 ? 2 : 4, [0xE0503C, 0xF0862E, 0xFFD25E][i % 3])
             case .mua:
-                o(c, troiQua(r1, -60, 330), troiQua(r2, 200 + 80 * v, 214) - 6, 1, 5, dem ? 0xB9B4FF : 0xFFFFFF, 0.7)
+                o(c, troiQua(r1, -50, 230), troiQua(r2, 300 + 100 * v, 360) - 6, 1, 7, dem ? 0xB9B4FF : 0xFFFFFF, 0.55)
             case .tuyet:
-                o(c, r1 * 320 + g * 8, troiQua(r2, 28 * v, 210), v > 1 ? 3 : 2, v > 1 ? 3 : 2, 0xFFFFFF)
+                o(c, r1 * 220 + g * 8, troiQua(r2, 34 * v, 350), v > 1 ? 3 : 2, v > 1 ? 3 : 2, 0xFFFFFF)
             case .cat:
-                o(c, troiQua(r1, 90 * v, 330) - 5, r2 * 204, 4, 1, 0xFFF3CF)
+                o(c, troiQua(r1, 80 * v, 230) - 5, 150 + r2 * 200, 4, 1, 0xFFF3CF)
             case .den:
-                let x = r1 * 320 + g * 4, y = troiQua(r2, -14 * v, 214) - 5
-                o(c, x, y, 4, 5, 0xFFB13D)
-                o(c, x + 1, y + 1, 2, 2, 0xFFF6C0)
+                let x = r1 * 220 + g * 4, y = troiQua(r2, -16 * v, 320) - 5
+                o(c, x, y, 5, 6, 0xFFB13D)
+                o(c, x + 1, y + 1, 3, 3, 0xFFF6C0)
             case .sao:
                 if i < 2 {
-                    let q = troiQua(r1, 180, 1400)
-                    o(c, 320 - q, r2 * 60 + q * 0.2, 8, 1, 0xFFFFFF)
+                    let q = troiQua(r1, 150, 1000)
+                    o(c, 220 - q, r2 * 70 + q * 0.25, 8, 1, 0xFFFFFF)
                 } else if g > 0 {
-                    o(c, r1 * 320, r2 * 100, 2, 2, 0xFFFFFF)
+                    o(c, r1 * 220, r2 * 230, 2, 2, 0xFFFFFF)
                 }
             case .chim:
                 guard !dem else { continue }
-                let x = troiQua(r1, 28 * v, 340) - 10, y = 20 + r2 * 50
+                let x = troiQua(r1, 24 * v, 240) - 10, y = 80 + r2 * 90
                 let f: Double = sin(now * 6 + r3 * 6) > 0 ? 2 : -1
                 o(c, x - 5, y - f, 4, 2, 0xFFFFFF)
                 o(c, x + 2, y - f, 4, 2, 0xFFFFFF)
