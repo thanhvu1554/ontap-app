@@ -175,7 +175,7 @@ struct BoAo: View {
             .frame(height: 300)
             .overlay {
                 ZStack(alignment: .topLeading) {
-                    VuonAnh.anh(dem ? "dong_toi" : "dong_ngay", 220, 150)
+                    VuonAnh.anh(dem ? "ao_toi" : "ao_ngay", 220, 150)
                     TimelineView(.animation(minimumInterval: 1.0 / 12, paused: reduceMotion)) { tl in
                         let now = tl.date.timeIntervalSinceReferenceDate
                         Canvas { c, _ in

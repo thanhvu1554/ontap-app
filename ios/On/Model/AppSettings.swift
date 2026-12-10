@@ -66,7 +66,8 @@ final class AppSettings {
         switch theme {
         case "light": return .light
         case "dark": return .dark
-        default: return nil
+        // Vườn pixel: trời tối thì cả app chuyển sang đêm
+        default: return kieu == KieuGiaoDien.vuon.rawValue && VuonAnh.gioToi ? .dark : nil
         }
     }
 

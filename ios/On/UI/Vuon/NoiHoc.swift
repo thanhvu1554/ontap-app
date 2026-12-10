@@ -210,13 +210,16 @@ final class PetHoc {
 /// Ảnh pixel trong gói và màu trời theo giờ thật.
 @MainActor
 enum VuonAnh {
-    /// Trời tối theo giờ thật, hoặc khi app ở chế độ tối.
-    static func dem(_ s: ColorScheme) -> Bool {
+    /// Cảnh đêm đi cùng chế độ tối, để thẻ, cỏ và thanh trạng thái luôn khớp với trời.
+    static func dem(_ s: ColorScheme) -> Bool { s == .dark }
+
+    /// Ngoài trời đang tối (theo giờ thật).
+    static var gioToi: Bool {
         let g = Calendar.current.component(.hour, from: Date())
-        return s == .dark || g >= 18 || g < 5
+        return g >= 18 || g < 5
     }
 
-    static func troi(_ s: ColorScheme) -> Color { Color(hex: dem(s) ? 0x2C3468 : 0xA9E0F2) }
+    static func troi(_ s: ColorScheme) -> Color { Color(hex: dem(s) ? 0x0B1038 : 0x3F9AE8) }
     static func chuTroi(_ s: ColorScheme) -> Color { Color(hex: dem(s) ? 0xFFFDF3 : 0x43302B) }
 
     /// `w`, `h` là cỡ ảnh gốc; mỗi điểm ảnh phóng thành 2pt, không làm mượt.

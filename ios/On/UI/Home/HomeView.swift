@@ -9,6 +9,7 @@ struct HomeView: View {
     @Namespace private var monNS
     @Environment(\.colorScheme) private var scheme
     @State private var huong: Edge = .trailing
+    @State private var cao: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var mon: MonHoc { model.mon }
@@ -20,7 +21,9 @@ struct HomeView: View {
             if vuon {
                 VStack(spacing: 0) {
                     VStack(spacing: 0) {
-                        header.padding(.horizontal, Space.l)
+                        header.padding(.horizontal, Space.l).zIndex(1)
+                        // trời cao thêm cho cảnh làng vừa kín một màn hình
+                        Color.clear.frame(height: max(0, min(250, cao - 680)))
                         VuonLang(model: model) { chon($0) }
                     }
                     .background(VuonAnh.troi(scheme))
@@ -31,7 +34,7 @@ struct HomeView: View {
                         noiDung
                     }
                     .padding(.horizontal, Space.l)
-                    .padding(.top, -116)   // hộp thoại nằm đè lên bãi cỏ tan dần của bờ ao
+                    .padding(.top, -40)   // hộp thoại nằm đè lên bãi cỏ tan dần của bờ ao
                     .padding(.bottom, Space.xl)
                     ChanVuon()
                 }
@@ -49,6 +52,7 @@ struct HomeView: View {
             }
         }
         .scrollIndicators(.hidden)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.bottom } action: { cao = $0 }
         .background {
             VStack(spacing: 0) {
                 if vuon { VuonAnh.troi(scheme) }
