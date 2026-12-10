@@ -223,8 +223,8 @@ enum VuonAnh {
     static func chuTroi(_ s: ColorScheme) -> Color { Color(hex: dem(s) ? 0xFFFDF3 : 0x43302B) }
 
     /// `w`, `h` là cỡ ảnh gốc; mỗi điểm ảnh phóng thành 2pt, không làm mượt.
-    static func anh(_ ten: String, _ w: CGFloat, _ h: CGFloat) -> some View {
-        Image(uiImage: UIImage(named: ten) ?? UIImage())
+    @MainActor static func anh(_ ten: String, _ w: CGFloat, _ h: CGFloat) -> some View {
+        Image(uiImage: KhoGiaoDien.shared.anh(ten) ?? UIImage())
             .interpolation(.none)
             .resizable()
             .frame(width: w * 2, height: h * 2)

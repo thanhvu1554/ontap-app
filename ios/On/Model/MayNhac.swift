@@ -253,7 +253,7 @@ final class MayNhac {
 
     private func phatBang(_ k: Int) {
         let b = Self.bangMochi[k]
-        guard !mock, let u = Bundle.main.url(forResource: "mn_bang\(k)", withExtension: "m4a"), let p = try? AVAudioPlayer(contentsOf: u) else { return }
+        guard !mock, let u = KhoGiaoDien.shared.tep("mn_bang\(k)", "m4a"), let p = try? AVAudioPlayer(contentsOf: u) else { return }
         vePhienBang()   // phiên riêng: nhạc đang phát ở app khác dừng lại, như mọi máy nghe nhạc
         bang = p
         dangBang = true
@@ -432,7 +432,7 @@ struct NhanVat {
 }
 
 struct NoiMay {
-    enum Troi { case hoa, mua, chim, la, cat, den, tuyet, sao }
+    enum Troi: String { case hoa, mua, chim, la, cat, den, tuyet, sao }
     let ten: String
     let troi: Troi
 
@@ -441,7 +441,9 @@ struct NoiMay {
         self.troi = troi
     }
 
-    static let tatCa: [NoiMay] = [
+    @MainActor static var tatCa: [NoiMay] { KhoGiaoDien.shared.noi ?? macDinh }
+
+    static let macDinh: [NoiMay] = [
         .init("Làng Mochi", .hoa), .init("Núi Phú Sĩ, Nhật", .hoa), .init("Tokyo, Nhật", .mua), .init("Maine, Mỹ", .chim),
         .init("New York, Mỹ", .la), .init("Paris, Pháp", .hoa), .init("London, Anh", .mua), .init("Santorini, Hy Lạp", .chim),
         .init("Giza, Ai Cập", .cat), .init("Cối xay gió, Hà Lan", .hoa), .init("Lâu đài Bayern, Đức", .la), .init("Vịnh Hạ Long", .chim),
@@ -453,8 +455,11 @@ struct NoiMay {
 @MainActor
 enum AnhMay {
     private static var khung: [Int: UIImage] = [:]
-    private static var canh: [String: UIImage] = [:]
-    private static let tam = UIImage(named: "mn_nhanvat")?.cgImage
+    private static var tam: CGImage? { KhoGiaoDien.shared.anh("mn_nhanvat")?.cgImage }
+
+    static func xoaNho() {
+        khung = [:]
+    }
 
     /// Khung hình 0, 1: mở mắt · 2, 3: cười · 4: ngủ.
     static func nhanVat(_ i: Int, _ f: Int) -> UIImage {
@@ -467,9 +472,6 @@ enum AnhMay {
 
     static func noi(_ i: Int, dem: Bool) -> UIImage {
         let ten = "mn_noi\(i)_\(dem ? "toi" : "ngay")"
-        if let a = canh[ten] { return a }
-        let a = UIImage(named: ten) ?? UIImage()
-        canh[ten] = a
-        return a
+        return KhoGiaoDien.shared.anh(ten) ?? UIImage()
     }
 }

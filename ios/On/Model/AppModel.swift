@@ -160,6 +160,7 @@ final class AppModel {
                 if let raw = await store.loadRaw(mon: m.rawValue), let g = await BundleStore.decode(raw) { goiMon[m] = g }
             }
         }
+        taiGiaoDien()
         Task { await refreshHealth() }
         Task { await refreshModels() }
         Task { await refreshChats() }
@@ -179,12 +180,19 @@ final class AppModel {
         Task { await start() }
     }
 
+    /// Hỏi máy chủ xem có hình, bố cục mới không.
+    private func taiGiaoDien() {
+        guard !options.mock, let base = settings.baseURL else { return }
+        Task { await KhoGiaoDien.shared.capNhat(base) }
+    }
+
     func sceneChanged(_ phase: ScenePhase) {
         if !options.mock { AmThanh.shared.hien(phase == .active) }
         switch phase {
         case .active:
             // Không cần chờ có gói dữ liệu: lần đầu mở khi mất mạng thì goi nil, nhưng kênh sự kiện vẫn phải tự nối lại được.
             if eventsTask == nil { startEvents() }
+            taiGiaoDien()
             // Quay lại app: làm mới, đồng thời đẩy tiến độ còn kẹt trong hàng đợi (lần trước mất mạng).
             Task { await refreshHealth(); await refreshBundle(); await flushAttempts() }
         case .background:

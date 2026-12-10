@@ -30,6 +30,12 @@ final class AmThanh {
     private var phien: AVAudioSession { AVAudioSession.sharedInstance() }
     private var coNhac: Bool { phien.isOtherAudioPlaying || phien.secondaryAudioShouldBeSilencedHint }
 
+    /// Có tệp tiếng mới: lần phát sau nạp lại (nhạc nền đang chạy thì để nguyên).
+    func xoaNho() {
+        tieng = [:]
+        keuP = [:]
+    }
+
     /// App hiện hay ẩn.
     func hien(_ on: Bool) {
         guard on != hoatDong else { return }
@@ -118,7 +124,7 @@ final class AmThanh {
     }
 
     private static func nap(_ ten: String) -> AVAudioPlayer? {
-        guard let u = Bundle.main.url(forResource: ten, withExtension: "wav"), let p = try? AVAudioPlayer(contentsOf: u) else { return nil }
+        guard let u = KhoGiaoDien.shared.tep(ten, "wav"), let p = try? AVAudioPlayer(contentsOf: u) else { return nil }
         p.prepareToPlay()
         return p
     }

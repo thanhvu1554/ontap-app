@@ -25,6 +25,7 @@ struct NenVuon: View {
 struct GachCo: View {
     @Environment(\.colorScheme) private var scheme
     private static var nho: [String: UIImage] = [:]
+    static func xoaNho() { nho = [:] }
 
     var body: some View {
         Image(uiImage: Self.gach(scheme == .dark ? "nen_toi" : "nen_ngay"))
@@ -36,7 +37,7 @@ struct GachCo: View {
     /// Phóng sẵn gạch lên 2 lần bằng ô vuông để lát không bị mờ.
     private static func gach(_ ten: String) -> UIImage {
         if let a = nho[ten] { return a }
-        guard let goc = UIImage(named: ten), let cg = goc.cgImage else { return UIImage() }
+        guard let goc = KhoGiaoDien.shared.anh(ten), let cg = goc.cgImage else { return UIImage() }
         let k = 2
         let co = CGSize(width: cg.width * k, height: cg.height * k)
         let kieu = UIGraphicsImageRendererFormat()

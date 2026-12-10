@@ -478,10 +478,12 @@ private struct NetNut: View {
 
 /// Nền tối dần theo từng bậc, để chữ trắng đọc được trên mọi cảnh.
 struct NenBac: View {
+    var dam = 0.66
+
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(0..<6, id: \.self) { i in Color.black.opacity(Double(i + 1) * 0.1).frame(height: 8) }
-            Color.black.opacity(0.66)
+            ForEach(0..<6, id: \.self) { i in Color.black.opacity(Double(i + 1) * dam / 6.6).frame(height: 8) }
+            Color.black.opacity(dam)
         }
         .allowsHitTesting(false)
     }
@@ -550,7 +552,7 @@ private struct LoiNoi: View {
     var body: some View {
         if may.loi.indices.contains(may.cau) {
             VStack(spacing: 4) {
-                cau(may.loi[may.cau].chu, 28)
+                cau(may.loi[may.cau].chu, CGFloat(KhoGiaoDien.shared.boCuc.mayNhac?.coLoi ?? 28))
                     .id(may.cau)
                     .transition(.opacity)
                 if may.loi.indices.contains(may.cau + 1) { cau(may.loi[may.cau + 1].chu, 19).opacity(0.75) }
@@ -691,6 +693,7 @@ private struct SanKhau: View {
 
     private func ve(_ c: inout GraphicsContext, _ luc: Date) {
         let now = luc.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000)
+        let bo = KhoGiaoDien.shared.boCuc.mayNhac
         let phat = may.dangPhat
         let phach = may.giay(luc) * may.bpm / 60
         let so = Int(phach)
@@ -721,7 +724,7 @@ private struct SanKhau: View {
                 let x = 40 + Double(j) * 70
                 v.addLines([CGPoint(x: x - 3, y: 0), CGPoint(x: x + 3, y: 0), CGPoint(x: x + goc + 34, y: 330), CGPoint(x: x + goc - 34, y: 330)])
                 v.closeSubpath()
-                c.fill(v, with: .color(Color(hex: m, opacity: 0.05 + 0.05 * (1 - p))))
+                c.fill(v, with: .color(Color(hex: m, opacity: (bo?.den ?? 0.05) * (2 - p))))
             }
         }
         thoiTiet(c, now)
@@ -729,7 +732,7 @@ private struct SanKhau: View {
         let chaoLuc = luc.timeIntervalSince(chao)
         let dangChao = chaoLuc >= 0 && chaoLuc < 0.9
         let n = may.nhom.count
-        let co = n == 1 ? 1.5 : n == 2 ? 1.2 : 1.05
+        let co: Double = (n == 1 ? 1.5 : n == 2 ? 1.2 : 1.05) * max(0.4, min(2, bo?.coNhanVat ?? 1))
         for (i, id) in may.nhom.enumerated() {
             let nv = NhanVat.tatCa[id]
             let giua = 110 + (Double(i) - Double(n - 1) / 2) * 68
@@ -756,7 +759,7 @@ private struct SanKhau: View {
 
         // hàng hoa trước sân khấu nhún theo nhịp
         let mau: [UInt32] = [0xF58FB0, 0xFFD25E, 0xB58CF0, 0xFF8F6B]
-        for i in 0..<20 {
+        for i in 0..<(bo?.hoa == false ? 0 : 20) {
             let ngau = abs(sin(Double(i * 13 + so * 7)))
             let v: Double = phat ? (ngau * 20 * (1 - p)).rounded() : Double(i * 7 % 4)
             let x = Double(2 + i * 11)

@@ -9,6 +9,8 @@ struct HomeVuon: View {
     @Environment(\.colorScheme) private var scheme
     @State private var moTienDo = false
 
+    private var bo: BoCuc.TrangChu { KhoGiaoDien.shared.boCuc.trangChu ?? BoCuc.TrangChu() }
+
     private static let nau = Color(hex: 0x2B1B22)
 
     var body: some View {
@@ -16,15 +18,20 @@ struct HomeVuon: View {
             dau
             if let ban = CapNhatCard.banMoi(model.health) { CapNhatCard(ban: ban).padding(.horizontal, 14) }
             Spacer(minLength: 0)
-            VStack(spacing: 10) {
-                VuonHop(model: model, gon: true)
-                nutOn
-                bang
+            VStack(spacing: CGFloat(bo.khoangCach ?? 10)) {
+                ForEach(bo.thuTu ?? ["pet", "on", "bang"], id: \.self) { k in
+                    switch k {
+                    case "pet": VuonHop(model: model, gon: true)
+                    case "on": nutOn
+                    case "bang": bang
+                    default: EmptyView()
+                    }
+                }
             }
             .padding(.horizontal, 14)
             .padding(.top, 30)
             .padding(.bottom, 4)
-            .background { NenBac().padding(.top, 44).ignoresSafeArea(edges: .bottom) }
+            .background { NenBac(dam: max(0, min(1, bo.nenToi ?? 0.66))).padding(.top, 44).ignoresSafeArea(edges: .bottom) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { canh }
@@ -41,13 +48,13 @@ struct HomeVuon: View {
         }
         .overlay(alignment: .top) {
             VStack(spacing: 0) {
-                Color.clear.frame(height: 92)
+                Color.clear.frame(height: CGFloat(max(0, min(400, bo.langTop ?? 92))))
                 VuonLang(model: model, chon: chon)
                 BoAo { model.open(.mayNhac) }
             }
         }
         .clipped()
-        .overlay { HatBay() }
+        .overlay { if bo.hatBay ?? true { HatBay() } }
         .ignoresSafeArea()
     }
 
@@ -137,31 +144,51 @@ struct HomeVuon: View {
 
     // MARK: Bảng nút
 
+    private static let nutMacDinh: [BoCuc.Nut] = [
+        .init(icon: "kienThuc", ten: "Kiến thức", mo: "kienthuc"), .init(icon: "luyen", ten: "Luyện dạng", mo: "luyen"),
+        .init(icon: "de", ten: "Làm đề", mo: "de"), .init(icon: "taoDe", ten: "In đề mới", mo: "taode"),
+        .init(icon: "chat", ten: "Hỏi bot", mo: "chat"), .init(icon: "maTran", ten: "Ma trận", mo: "matran"),
+        .init(icon: "nap", ten: "Nạp đề", mo: "nap"), .init(icon: "stairs", ten: "Tiến độ", mo: "tiendo"),
+        .init(icon: "ngoaiNgu", ten: "Ngoại ngữ", mo: "ngoaingu"), .init(icon: "nhac", ten: "Máy nhạc", mo: "maynhac"),
+    ]
+
     private var bang: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 5), spacing: 7) {
-            o(.kienThuc, "Kiến thức") { model.open(.mucLuc) }
-            o(.luyen, "Luyện dạng") { model.open(.luyen) }
-            o(.de, "Làm đề") { model.open(.de) }
-            o(.taoDe, "In đề mới") { model.open(.taoDe) }
-            o(.chat, "Hỏi bot") { model.open(.chat) }
-            o(.maTran, "Ma trận") { model.open(.matran) }
-            o(.nap, "Nạp đề") { model.open(.nap) }
-            o(.stairs, "Tiến độ") { moTienDo = true }
-            o(.ngoaiNgu, "Ngoại ngữ") { model.open(.ngoaiNgu) }
-            o(.nhac, "Máy nhạc") { model.open(.mayNhac) }
+        let cot = max(1, min(6, bo.cot ?? 5))
+        let ds = bo.nut.flatMap { $0.isEmpty ? nil : $0 } ?? Self.nutMacDinh
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: cot), spacing: 7) {
+            ForEach(Array(ds.enumerated()), id: \.offset) { _, n in o(n) }
         }
     }
 
-    private func o(_ h: IcoTen, _ ten: String, _ lam: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); lam() } label: {
+    private func mo(_ k: String) {
+        switch k {
+        case "kienthuc": model.open(.mucLuc)
+        case "luyen": model.open(.luyen)
+        case "de": model.open(.de)
+        case "taode": model.open(.taoDe)
+        case "chat": model.open(.chat)
+        case "matran": model.open(.matran)
+        case "nap": model.open(.nap)
+        case "tiendo": moTienDo = true
+        case "ngoaingu": model.open(.ngoaiNgu)
+        case "maynhac": model.open(.mayNhac)
+        case "caidat": model.open(.caidat)
+        default: break
+        }
+    }
+
+    private static func mau(_ s: String?) -> Color { s.flatMap { UInt32($0, radix: 16) }.map { Color(hex: $0) } ?? .white }
+
+    private func o(_ n: BoCuc.Nut) -> some View {
+        Button { Haptics.tap(); mo(n.mo) } label: {
             VStack(spacing: 3) {
-                Ico(h, size: 24)
-                Text(ten).font(MayNhacView.chu(16)).lineLimit(1).minimumScaleFactor(0.75)
+                Ico(IcoTen(rawValue: n.icon) ?? .circle, size: CGFloat(bo.coIcon ?? 24))
+                Text(n.ten).font(MayNhacView.chu(CGFloat(bo.coChu ?? 16))).lineLimit(1).minimumScaleFactor(0.75)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Self.mau(bo.chuNut))
             .frame(maxWidth: .infinity)
-            .frame(height: 58)
-            .background { KhungPixel(p: 3, bac: 2).fill(Color.white.opacity(0.18)) }
+            .frame(height: CGFloat(max(44, min(140, bo.caoNut ?? 58))))
+            .background { KhungPixel(p: 3, bac: 2).fill(Self.mau(bo.nenNut).opacity(bo.moNut ?? 0.18)) }
         }
         .buttonStyle(PressScaleStyle(scale: 0.94))
     }
