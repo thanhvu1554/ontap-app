@@ -11,6 +11,23 @@ struct NNViDu: Codable, Hashable, Sendable {
     var en: String?
     var au: String?
     var auEn: String?
+    /// Câu ngữ pháp có ô trống (＿＿), đáp án và các lựa chọn sai.
+    var trong: String?
+    var dap: String?
+    var nhieu: [String]?
+}
+
+/// Một giai đoạn của lộ trình; `vang` là các bài 80/20 nên học trước, `canh` là số cảnh nền (mn_noi).
+struct NNGiaiDoan: Codable, Hashable, Sendable, Identifiable {
+    var id: String
+    var noi: String
+    var ten: String
+    var cap: String
+    var canh: Int
+    var mucTieu: String
+    var chot: String
+    var bai: [String]
+    var vang: [String]
 }
 
 struct NNMuc: Codable, Hashable, Sendable, Identifiable {
@@ -37,6 +54,7 @@ struct NNBai: Codable, Hashable, Sendable, Identifiable {
 struct NNLang: Codable, Hashable, Sendable {
     var ten: String
     var bai: [NNBai]
+    var giaiDoan: [NNGiaiDoan]?
 }
 
 /// Một thứ để luyện: một chữ kana, một từ ví dụ, hoặc một cặp âm dễ nhầm.
@@ -51,6 +69,9 @@ struct NNUnit: Hashable, Sendable {
     var au: String?
     var auEn: String?
     var cap: [NNViDu] = []
+    var trong: String?
+    var dap: String?
+    var nhieu: [String] = []
 }
 
 /// Hộp Leitner: đúng thì lên hộp (ôn thưa dần 1-3-7-14-30 ngày), sai về hộp 0.
@@ -134,7 +155,12 @@ final class NgoaiNguStore {
                 NNBai(id: "\(ma)-0\(i)", ngonNgu: ma, cap: "Cấp 1", nhom: "Mở đầu", dang: "tu", ten: "Bài mẫu \(i)", gioiThieu: nil,
                       muc: [NNMuc(id: "m\(i)", chu: "あ", doc: "a", ghiChu: nil, au: nil, viDu: nil, capDoi: nil)])
             }
-            data[ma] = NNLang(ten: ten, bai: bai)
+            let gd = [("Làng Mochi", "Biết mặt chữ", 0, 1...3), ("Núi Phú Sĩ", "Sống sót ở Nhật", 1, 4...4)].map { noi, ten, canh, so in
+                NNGiaiDoan(id: "g\(canh)", noi: noi, ten: ten, cap: "N5", canh: canh, mucTieu: "Chào hỏi, giới thiệu, hỏi giá.",
+                           chot: "Học 46 chữ hiragana trước là đọc được phần lớn câu.", bai: so.map { "\(ma)-0\($0)" },
+                           vang: so.prefix(2).map { "\(ma)-0\($0)" })
+            }
+            data[ma] = NNLang(ten: ten, bai: bai, giaiDoan: gd)
         }
         lang = "ja"
     }
@@ -272,7 +298,8 @@ final class NgoaiNguStore {
                 u.append(NNUnit(key: "\(l):\(m.chu)", loai: .chu, chu: m.chu, doc: m.doc, au: m.au))
             }
             for v in m.viDu ?? [] {
-                u.append(NNUnit(key: "\(l):\(v.chu)", loai: .tu, chu: v.chu, doc: v.doc, nghia: v.nghia, en: v.en, au: v.au, auEn: v.auEn))
+                u.append(NNUnit(key: "\(l):\(v.chu)", loai: .tu, chu: v.chu, doc: v.doc, nghia: v.nghia, en: v.en, au: v.au, auEn: v.auEn,
+                                trong: v.trong, dap: v.dap, nhieu: v.nhieu ?? []))
             }
         }
         return u

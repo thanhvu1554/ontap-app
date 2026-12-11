@@ -14,7 +14,11 @@ struct NNHomeView: View {
                 if let L = nn.current {
                     hero(L)
                     onHomNay
-                    danhSach(L)
+                    if let gd = L.giaiDoan, !gd.isEmpty {
+                        NNLoTrinh(model: model, gds: gd).id(nn.lang)
+                    } else {
+                        danhSach(L)
+                    }
                 } else if let loi = nn.loi {
                     PlaceholderScreen(title: "Chưa tải được", symbol: "wifi.exclamationmark", detail: loi, note: nil,
                                       retry: { Task { await nn.load(base: model.settings.baseURL) } }, embedded: true)
@@ -167,8 +171,7 @@ struct NNBaiRow: View {
             model.open(.nnBai(bai.ngonNgu, bai.id))
         } label: {
             HStack(spacing: Space.m) {
-                Text(String(bai.id.suffix(2)))
-                    .font(.on(size: 22, weight: .semibold, design: .rounded).monospacedDigit())
+                Ico(bai.ico, size: 24, weight: .semibold)
                     .foregroundStyle(Palette.accent)
                     .frame(width: 34)
                 VStack(alignment: .leading, spacing: 3) {

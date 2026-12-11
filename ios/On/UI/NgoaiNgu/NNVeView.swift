@@ -40,7 +40,7 @@ struct NNVeView: View {
     private func batDau() {
         guard muc.isEmpty, let b = nn.bai(lang, baiID) else { return }
         // Ưu tiên chữ đơn (bảng chữ cái); bài toàn từ thì lấy từ ngắn.
-        let all = nn.units(b).filter { $0.loai != .cap }
+        let all = nn.units(b).filter { $0.loai != .cap && $0.chu.count <= 10 }
         let chu = all.filter { $0.loai == .chu }
         muc = chu.isEmpty ? all.filter { $0.chu.count <= 4 } : chu
         phat()

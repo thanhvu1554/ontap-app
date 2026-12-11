@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Một câu luyện.
 struct NNCau: Identifiable {
-    enum Kieu { case nghe, doc, nghia, cap, noi, viet }
+    enum Kieu { case nghe, doc, nghia, cap, noi, viet, dien }
     /// Kiểu tự chấm (không chọn đáp án): nói và viết.
     var tuCham: Bool { kieu == .noi || kieu == .viet }
     let id = UUID()
@@ -34,7 +34,12 @@ enum NNBoCau {
                 return NNCau(unit: u, kieu: .nghe, dap: u.chu, opts: lua(u, all) { $0.chu }, phat: u.au, hien: hien)
             case .tu:
                 let hien = NNViDu(chu: u.chu, doc: u.doc, nghia: u.nghia ?? "", en: u.en, au: u.au, auEn: u.auEn)
-                switch [NNCau.Kieu.nghe, .nghia, .nghia, .noi, .viet].randomElement()! {
+                // câu ngữ pháp: chủ yếu điền ô trống
+                if u.trong != nil, let d = u.dap, Int.random(in: 0..<10) < 7 {
+                    return NNCau(unit: u, kieu: .dien, dap: d, opts: ([d] + u.nhieu).shuffled(), phat: nil, hien: hien)
+                }
+                let dai = u.chu.count > (u.key.hasPrefix("ja:") ? 8 : 14)   // câu dài thì không bắt chép chính tả
+                switch [NNCau.Kieu.nghe, .nghia, .nghia, .noi, dai ? .nghe : .viet].randomElement()! {
                 case .nghia where u.nghia != nil:
                     return NNCau(unit: u, kieu: .nghia, dap: u.nghia!, opts: lua(u, all) { $0.nghia }, phat: u.au, hien: hien)
                 case .noi:
@@ -50,8 +55,11 @@ enum NNBoCau {
 
     private static func lua(_ u: NNUnit, _ all: [NNUnit], _ f: (NNUnit) -> String?) -> [String] {
         guard let dung = f(u) else { return [] }
-        var khac = Array(Set(all.filter { $0.loai == u.loai }.compactMap(f).filter { $0 != dung })).shuffled()
-        khac = Array(khac.prefix(3))
+        // mồi nhử cùng cỡ với đáp án, kẻo lẫn câu dài với từ ngắn là đoán ra ngay
+        let khac = Set(all.filter { $0.loai == u.loai }.compactMap(f).filter { $0 != dung })
+            .shuffled()
+            .sorted { abs($0.count - dung.count) < abs($1.count - dung.count) }
+            .prefix(10).shuffled().prefix(3)
         return ([dung] + khac).shuffled()
     }
 }
@@ -97,23 +105,31 @@ struct NNLuyenView: View {
             }
             ConfettiView(trigger: confettiN).allowsHitTesting(false)
         }
-        .navigationTitle(baiID.flatMap { nn.bai(lang, $0)?.ten } ?? "Ôn hôm nay")
+        .navigationTitle(giaiDoan?.ten ?? baiID.flatMap { nn.bai(lang, $0)?.ten } ?? "Ôn hôm nay")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { if !xong && i < cau.count { bottomBar(cau[i]) } }
         .onAppear { if cau.isEmpty { batDau() } }
         .onDisappear { speech.cancel() }
     }
 
+    /// Đang thử sức cả giai đoạn (`baiID` dạng "gd:<id>").
+    private var giaiDoan: NNGiaiDoan? {
+        guard let baiID, baiID.hasPrefix("gd:") else { return nil }
+        return nn.data[lang]?.giaiDoan?.first { $0.id == baiID.dropFirst(3) }
+    }
+
     private func batDau() {
         let all = nn.allUnits(lang)
         let pool: [NNUnit]
-        if let baiID, let b = nn.bai(lang, baiID) {
+        if let g = giaiDoan {
+            pool = nn.baiCua(g).filter { g.vang.contains($0.id) }.flatMap(nn.units)
+        } else if let baiID, let b = nn.bai(lang, baiID) {
             pool = nn.units(b)
             nn.prefetch(b)
         } else {
             pool = nn.denHan(lang)
         }
-        cau = NNBoCau.tao(pool, all: all, max: baiID == nil ? 25 : 15)
+        cau = NNBoCau.tao(pool, all: all, max: baiID == nil ? 25 : (giaiDoan == nil ? 15 : 20))
         i = 0; dung = 0; sai = []; chon = nil; noiDung = nil; xong = false
         phatDe()
     }
@@ -187,10 +203,19 @@ struct NNLuyenView: View {
                 Text("Chữ này đọc là gì?").font(TypeScale.callout).foregroundStyle(Ink.secondary)
                 Text(c.unit.chu).font(.on(size: 88, weight: .medium)).foregroundStyle(Palette.ink)
             }
+        case .dien:
+            VStack(spacing: Space.m) {
+                Text("Điền vào chỗ trống").font(TypeScale.callout).foregroundStyle(Ink.secondary)
+                Text(c.unit.trong ?? "").font(.on(size: 28, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(c.unit.nghia ?? "").font(TypeScale.callout).foregroundStyle(Ink.secondary)
+                    .multilineTextAlignment(.center)
+            }
         case .nghia:
             VStack(spacing: Space.s) {
                 Text("Nghĩa là gì?").font(TypeScale.callout).foregroundStyle(Ink.secondary)
-                Text(c.unit.chu).font(.on(size: 44, weight: .semibold)).foregroundStyle(Palette.ink)
+                Text(c.unit.chu).font(.on(size: c.unit.chu.count > 12 ? 28 : 44, weight: .semibold)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).minimumScaleFactor(0.5)
                 HStack(spacing: Space.s) {
                     if let d = c.unit.doc { Text(d).font(TypeScale.callout).foregroundStyle(Ink.tertiary) }
@@ -200,7 +225,7 @@ struct NNLuyenView: View {
         case .noi:
             VStack(spacing: Space.s) {
                 Text("Đọc to từ này").font(TypeScale.callout).foregroundStyle(Ink.secondary)
-                Text(c.unit.chu).font(.on(size: 44, weight: .semibold)).foregroundStyle(Palette.ink)
+                Text(c.unit.chu).font(.on(size: c.unit.chu.count > 12 ? 28 : 44, weight: .semibold)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).minimumScaleFactor(0.5)
                 HStack(spacing: Space.s) {
                     if let d = c.unit.doc { Text(d).font(TypeScale.callout).foregroundStyle(Ink.tertiary) }
@@ -399,6 +424,7 @@ struct NNLuyenView: View {
             dung += 1
             rippleN += 1
             Haptics.ok()
+            if c.kieu == .dien, let a = c.hien.au { nn.play(lang, a) }
         } else {
             sai.append(c)
             shakeN += 1

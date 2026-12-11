@@ -74,16 +74,18 @@ struct NNBaiView: View {
                 .kinh(.regular.interactive(), in: .circle)
                 .accessibilityLabel("Tốc độ đọc")
 
-                Button {
-                    Haptics.tap()
-                    model.open(.nnVe(lang, bai.id))
-                } label: {
-                    Ico(.pencil, size: 22.5, weight: .semibold)
-                        .frame(width: 50, height: 50)
+                if bai.dang != "ngu_phap", bai.dang != "hoi_thoai" {
+                    Button {
+                        Haptics.tap()
+                        model.open(.nnVe(lang, bai.id))
+                    } label: {
+                        Ico(.pencil, size: 22.5, weight: .semibold)
+                            .frame(width: 50, height: 50)
+                    }
+                    .buttonStyle(.plain)
+                    .kinh(.regular.interactive(), in: .circle)
+                    .accessibilityLabel("Tập viết")
                 }
-                .buttonStyle(.plain)
-                .kinh(.regular.interactive(), in: .circle)
-                .accessibilityLabel("Tập viết")
 
                 Button {
                     Haptics.tap()
@@ -144,7 +146,10 @@ struct NNMucCard: View {
 
     private var dauMuc: some View {
         let lon = dang == "chu_cai"
+        // bài từ vựng, ngữ pháp: tên mục dài nên cách dùng xuống dòng dưới
+        let bo = lon || dang == "phat_am" ? AnyLayout(HStackLayout(spacing: Space.m)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
         return HStack(spacing: Space.m) {
+            bo {
             Text(muc.chu)
                 .font(lon ? .system(size: 40, weight: .medium) : .on(size: 20, weight: .semibold))
                 .foregroundStyle(Palette.ink)
@@ -153,8 +158,10 @@ struct NNMucCard: View {
                 .frame(minWidth: lon ? 64 : nil, alignment: .leading)
             if let doc = muc.doc {
                 Text(doc)
-                    .font(.on(size: lon ? 20 : 15, weight: .semibold, design: lon ? .rounded : .monospaced))
+                    .font(.on(size: lon ? 20 : 15, weight: .semibold, design: .rounded))
                     .foregroundStyle(Palette.accent)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             }
             Spacer(minLength: 0)
             NNPlayButton(nn: nn, lang: lang, name: muc.au, size: 44)
