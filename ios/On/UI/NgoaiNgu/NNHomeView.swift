@@ -13,7 +13,7 @@ struct NNHomeView: View {
             VStack(spacing: Space.m) {
                 if let L = nn.current {
                     hero(L)
-                    onHomNay
+                    if !nn.denHan(nn.lang).isEmpty { onHomNay }
                     if let gd = L.giaiDoan, !gd.isEmpty {
                         NNLoTrinh(model: model, gds: gd).id(nn.lang)
                     } else {
@@ -57,7 +57,7 @@ struct NNHomeView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.m) {
                 langPicker
-                Spacer(minLength: Space.xl)
+                Spacer(minLength: 0)
                 Text(L.ten)
                     .font(TypeScale.largeTitle)
                     .foregroundStyle(.white)
@@ -69,7 +69,7 @@ struct NNHomeView: View {
             }
             .padding(Space.l)
         }
-        .frame(height: 230)
+        .frame(height: 176)
         .clipShape(RoundedRectangle(cornerRadius: Radius.l, style: .continuous))
     }
 
