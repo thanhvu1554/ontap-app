@@ -54,3 +54,9 @@
 - Sonnet: sửa crash/treo, polish NOTES, Xuất PDF đề (DePDF.swift, web/de_in.*), server đa môn (`?mon=`), mhchem.
 - Dữ liệu Lí (C1–C3), Hóa (C1–C5), Anh (Unit 1–5) dựng từ SGK KNTT/Global Success, phạm vi SUY ĐOÁN; đã đồng bộ lên box, server mới chạy (health báo 4 môn).
 - IPA: On-20261209-65ac764.ipa (CI run 48247001438). Chờ thử trên iPhone rồi gộp main.
+
+## 11/12/2026: sửa lỗi + giao diện (nhánh `ux-review`)
+- Server: `tiendo._khoa` nhận `de_id/cau_id`; đề đang ra dở bị ẩn (`Hoc.an`), đề hỏng cất vào `de/.hong/`; `khung` lặp dạng khi thiếu, môn không có Đ/S/TLN (Anh) dồn điểm sang TN; tối đa 4 job; SIGHUP/SIGTERM đóng Claude con.
+- Chat chỉ đọc trong `~/Ontap`, tính toán qua `server/ontap/tinh.py` (không còn `python3` tùy ý). Job ra đề/luyện/nạp VẪN có Python và quyền ghi.
+- App: ôn lại câu sai 1-3-7 ngày (`OnCore/OnLai.swift`, `OnLaiView`), luống đề tuần (khối `tuan` trong `bo_cuc.json`), icon màu, màn không tự tắt khi làm đề.
+- Chưa sửa: đồng hồ thi dừng khi xuống nền (chờ người dùng chọn), job dài chặn chat, gói dữ liệu hỏng thì app giữ bản cũ mà không báo.

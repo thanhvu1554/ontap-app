@@ -188,7 +188,8 @@ struct HomeVuon: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 12)
                 .frame(height: 36)
-                .background { nen }
+                .background { KhungPixel(p: 3, bac: 2).fill(Color(hex: 0x5A3A2A)) }
+                .overlay { KhungPixel(p: 3, bac: 2).stroke(Self.nau, lineWidth: 2) }
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressScaleStyle(scale: 0.98))
