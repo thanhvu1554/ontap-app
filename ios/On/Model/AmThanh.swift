@@ -14,8 +14,11 @@ final class AmThanh {
 
     var tiengOn = true
     var nhacOn = true { didSet { capNhat() } }
-    /// Đang ở Ngoại ngữ (nghe, nói): không chen nhạc nền.
+    /// Đang ở Máy nhạc: không chen nhạc nền.
     var im = false { didSet { if im != oldValue { capNhat() } } }
+
+    /// Đang phát giọng đọc ngoại ngữ: nhạc nền nhỏ xuống chứ không tắt.
+    var dangDoc = false { didSet { if dangDoc != oldValue { capNhat() } } }
 
     private var hoatDong = false
     private var tieng: [TiengVuon: AVAudioPlayer] = [:]
@@ -79,6 +82,7 @@ final class AmThanh {
     /// Nghe, nói ngoại ngữ xong: trả phiên âm thanh về kiểu hoà chung.
     func traPhien() {
         vePhienNen()
+        dangDoc = false
         capNhat()
     }
 
@@ -90,7 +94,8 @@ final class AmThanh {
     /// Bật hoặc tắt dần nhạc nền cho khớp tình hình.
     func capNhat() {
         let bat = hoatDong && nhacOn && !im && ThemeState.shared.laVuon && !coNhac
-            && phien.category != .playAndRecord && phien.category != .playback
+            && phien.category != .playAndRecord
+            && (phien.category != .playback || phien.categoryOptions.contains(.mixWithOthers))   // .playback riêng là của Máy nhạc
         guard bat else { return tatNen() }
         let dem = VuonAnh.dem(UITraitCollection.current.userInterfaceStyle == .dark ? .dark : .light)
         let ten = dem ? "am_nen_toi" : "am_nen_ngay"
@@ -105,11 +110,12 @@ final class AmThanh {
         }
         guard let nen else { return }
         if !nen.isPlaying {
-            vePhienNen()
+            if !dangDoc { vePhienNen() }
             nen.volume = 0
             nen.play()
         }
-        if nen.volume < 0.14 { nen.setVolume(0.14, fadeDuration: 1.5) }
+        let muc: Float = dangDoc ? 0.05 : 0.14
+        if abs(nen.volume - muc) > 0.005 { nen.setVolume(muc, fadeDuration: dangDoc ? 0.2 : 1.5) }
     }
 
     private func tatNen() {

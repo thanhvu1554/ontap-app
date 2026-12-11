@@ -63,7 +63,7 @@ final class AppModel {
     var path: [Route] = [] {
         didSet {
             capNhatSac()
-            AmThanh.shared.im = path.contains { $0.laNgoaiNgu || $0 == .mayNhac }
+            AmThanh.shared.im = path.contains(.mayNhac)
         }
     }
     var drawerOpen = false

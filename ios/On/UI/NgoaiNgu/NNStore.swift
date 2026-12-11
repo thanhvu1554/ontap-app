@@ -198,10 +198,11 @@ final class NgoaiNguStore {
         guard let name else { return }
         Task {
             guard let f = await fetchAudio(lang, name) else { Haptics.fail(); return }
+            guard let p = try? AVAudioPlayer(contentsOf: f) else { return }
+            player?.stop()
+            AmThanh.shared.dangDoc = true
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try? AVAudioSession.sharedInstance().setActive(true)
-            player?.stop()
-            guard let p = try? AVAudioPlayer(contentsOf: f) else { return }
             p.enableRate = true
             p.rate = rate
             p.play()
@@ -213,7 +214,8 @@ final class NgoaiNguStore {
                 try? await Task.sleep(for: .seconds(dur + 0.1))
                 guard !Task.isCancelled else { return }
                 self?.playing = nil
-                AmThanh.shared.traPhien()
+                // đang thu giọng nói thì phiên là của micro, đừng giành lại
+                if AVAudioSession.sharedInstance().category != .playAndRecord { AmThanh.shared.traPhien() }
             }
         }
     }
