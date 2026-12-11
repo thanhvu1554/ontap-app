@@ -180,7 +180,7 @@ struct NNBaiRow: View {
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
-                    Text("\(bai.muc.count) mục")
+                    Text("\(model.nn.units(bai).count) mục")
                         .font(TypeScale.caption).foregroundStyle(Ink.secondary)
                 }
                 Spacer(minLength: Space.s)

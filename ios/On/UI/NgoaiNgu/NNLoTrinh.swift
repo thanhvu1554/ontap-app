@@ -34,7 +34,7 @@ struct NNCanh: View {
     @Environment(\.colorScheme) private var scheme
 
     /// Hàng điểm ảnh nằm giữa dải.
-    private static let tam: [Int: CGFloat] = [0: 225, 1: 175, 2: 190, 5: 165, 9: 165, 10: 165, 12: 115, 14: 235, 16: 150]
+    private static let tam: [Int: CGFloat] = [0: 225, 1: 175, 2: 190, 5: 165, 9: 165, 6: 140, 10: 165, 12: 115, 13: 215, 14: 235, 16: 150]
 
     var body: some View {
         GeometryReader { g in
@@ -59,6 +59,7 @@ struct NNGiaiDoanCard: View {
     let laHienTai: Bool
     let mo: Bool
     let bam: () -> Void
+    @State private var moKho: Set<String> = []
 
     private var nn: NgoaiNguStore { model.nn }
 
@@ -79,10 +80,7 @@ struct NNGiaiDoanCard: View {
                     duong(vang)
                     thuSuc
                     if !them.isEmpty {
-                        VStack(alignment: .leading, spacing: Space.s) {
-                            SectionLabel(text: "Thêm khi rảnh")
-                            ForEach(them) { NNBaiRow(model: model, bai: $0) }
-                        }
+                        khoThem(them)
                     }
                 }
                 .padding(Space.l)
@@ -149,6 +147,42 @@ struct NNGiaiDoanCard: View {
         .padding(Space.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.vang.opacity(0.14), in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
+    }
+
+    /// Bài ngoài đường chính, gom theo nhóm (Kanji, Kho từ…), bấm mới xổ ra.
+    private func khoThem(_ ds: [NNBai]) -> some View {
+        let nhom = ds.reduce(into: [String]()) { if !$0.contains($1.nhom) { $0.append($1.nhom) } }
+        return VStack(alignment: .leading, spacing: Space.s) {
+            SectionLabel(text: "Học thêm cho đủ")
+            ForEach(nhom, id: \.self) { n in
+                let cua = ds.filter { $0.nhom == n }
+                let mo = moKho.contains(n)
+                Button {
+                    Haptics.select()
+                    withAnimation(Motion.smooth) { moKho.formSymmetricDifference([n]) }
+                } label: {
+                    HStack(spacing: Space.m) {
+                        Ico(cua[0].ico, size: 24, weight: .semibold).foregroundStyle(Palette.accent)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(n).font(TypeScale.headline).foregroundStyle(Palette.ink)
+                            Text("\(cua.count) bài, xong \(cua.filter(nn.xong).count)")
+                                .font(TypeScale.caption).foregroundStyle(Ink.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        Ico(.chevronDown, size: 18, weight: .semibold)
+                            .foregroundStyle(Ink.tertiary)
+                            .rotationEffect(.degrees(mo ? 180 : 0))
+                    }
+                    .padding(Space.m)
+                    .frame(minHeight: Size.tap)
+                    .background(Palette.paperDeep, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(mo ? "Thu gọn" : "Mở ra")
+                if mo { ForEach(cua) { NNBaiRow(model: model, bai: $0) } }
+            }
+        }
     }
 
     // MARK: Đường đi
@@ -229,7 +263,7 @@ extension NNBai {
     /// Icon theo loại bài.
     var ico: IcoTen {
         switch dang {
-        case "chu_cai": return .pencil
+        case "chu_cai", "kanji": return .pencil
         case "phat_am": return .speaker
         case "tu_vung": return .kienThuc
         case "hoi_thoai": return .chat

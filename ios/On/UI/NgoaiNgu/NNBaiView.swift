@@ -145,7 +145,7 @@ struct NNMucCard: View {
     }
 
     private var dauMuc: some View {
-        let lon = dang == "chu_cai"
+        let lon = dang == "chu_cai" || dang == "kanji"
         // bài từ vựng, ngữ pháp: tên mục dài nên cách dùng xuống dòng dưới
         let bo = lon || dang == "phat_am" ? AnyLayout(HStackLayout(spacing: Space.m)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
         return HStack(spacing: Space.m) {

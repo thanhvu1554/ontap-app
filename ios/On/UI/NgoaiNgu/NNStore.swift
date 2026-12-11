@@ -105,7 +105,9 @@ struct NNLangStyle {
 
 @MainActor @Observable
 final class NgoaiNguStore {
-    var data: [String: NNLang] = [:]
+    var data: [String: NNLang] = [:] {
+        didSet { nhoBai = [:]; nhoTat = [:] }
+    }
     var loading = false
     var loi: String?
     var lang: String {
@@ -120,6 +122,9 @@ final class NgoaiNguStore {
     var playing: String?
 
     @ObservationIgnored private var base: URL?
+    /// Mục luyện đã tách sẵn (cả ngàn từ, tách lại mỗi lần vẽ thì giật).
+    @ObservationIgnored private var nhoBai: [String: [NNUnit]] = [:]
+    @ObservationIgnored private var nhoTat: [String: [NNUnit]] = [:]
     @ObservationIgnored private var player: AVAudioPlayer?
     @ObservationIgnored private var stopTask: Task<Void, Never>?
 
@@ -287,6 +292,7 @@ final class NgoaiNguStore {
     }
 
     func units(_ bai: NNBai) -> [NNUnit] {
+        if let co = nhoBai["\(bai.ngonNgu)/\(bai.id)"] { return co }
         let l = bai.ngonNgu
         var u: [NNUnit] = []
         for m in bai.muc {
@@ -302,12 +308,17 @@ final class NgoaiNguStore {
                                 trong: v.trong, dap: v.dap, nhieu: v.nhieu ?? []))
             }
         }
+        nhoBai["\(l)/\(bai.id)"] = u
         return u
     }
 
     func allUnits(_ lang: String) -> [NNUnit] {
+        if let co = nhoTat[lang] { return co }
+        _ = data
         var seen = Set<String>()
-        return (data[lang]?.bai ?? []).flatMap(units).filter { seen.insert($0.key).inserted }
+        let u = (data[lang]?.bai ?? []).flatMap(units).filter { seen.insert($0.key).inserted }
+        nhoTat[lang] = u
+        return u
     }
 
     func tienDo(_ bai: NNBai) -> Double {
