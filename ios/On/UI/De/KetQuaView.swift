@@ -358,6 +358,7 @@ private struct XemLaiSheet: View {
     let start: Int
     @Environment(\.dismiss) private var dismiss
     @State private var trang: Int
+    @State private var bang = NNBang()
 
     init(model: AppModel, de: De, session: LamBaiSession, start: Int) {
         self.model = model
@@ -380,6 +381,7 @@ private struct XemLaiSheet: View {
                                 Spacer(minLength: 0)
                                 verdict(c)
                             }
+                            if let a = c.nghe { NNBangCard(model: model, bang: bang, ten: a) }
                             QuestionView(cau: c, answer: .constant(session.tra(c)), reveal: c.loai != .TL, showHeader: false)
                             SolutionView(cau: c)
                             Button { hoi(i, c) } label: {
@@ -396,6 +398,7 @@ private struct XemLaiSheet: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .background { NenVuon(bo: false) }
+            .onDisappear { bang.dung() }
             .navigationTitle("\(trang + 1)/\(de.cau.count)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } }.sharedBackgroundVisibility(ThemeState.shared.laVuon ? .hidden : .automatic) }

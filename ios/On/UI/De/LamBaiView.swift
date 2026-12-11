@@ -10,6 +10,7 @@ struct LamBaiView: View {
     @State private var banDo = false
     @State private var baoHetGio = false
     @State private var pdf = DePDFXuat()
+    @State private var bang = NNBang()
 
     init(model: AppModel, deID: String) {
         self.model = model
@@ -58,12 +59,13 @@ struct LamBaiView: View {
         // `.task` chạy lại mỗi lần màn hiện lại (vd. quay về từ màn dạng): đã có đề thì không tải lại, kẻo mất bài đang làm.
         .task { if session.de == nil { await session.tai() } }
         .onAppear { session.trolaiMan() }
-        .onDisappear { session.roiMan() }
+        .onDisappear { session.roiMan(); bang.dung() }
         .confirmationDialog(textNop, isPresented: $xacNhanNop, titleVisibility: .visible) {
             Button(session.phase == .phieu ? "Chấm bài" : "Nộp bài") { session.nop() }
             Button(session.phase == .phieu ? "Nhập tiếp" : "Làm tiếp", role: .cancel) {}
         }
         .onChange(of: session.phase) { _, p in
+            bang.dung()
             if p == .ketQua && session.hetGio { baoHetGio = true }
         }
         .alert("Hết giờ", isPresented: $baoHetGio) {
@@ -120,6 +122,7 @@ struct LamBaiView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: Space.l) {
                             cauHeader(i, c, tong: de.cau.count)
+                            if let a = c.nghe { NNBangCard(model: model, bang: bang, ten: a, lamDe: true) }
                             QuestionView(cau: c, answer: Binding(get: { session.tra(c) }, set: { session.datTra(c, $0) }),
                                          number: nil, showHeader: false)
                         }

@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import OnCore
 import SwiftUI
 
 // MARK: Dữ liệu (server: /web/data/ngoaingu.json, do Ontap/hethong/ngoaingu/build.py sinh)
@@ -15,6 +16,22 @@ struct NNViDu: Codable, Hashable, Sendable {
     var trong: String?
     var dap: String?
     var nhieu: [String]?
+    /// Người nói (bài nghe).
+    var ai: String?
+}
+
+/// Băng nghe trọn bài.
+struct NNNghe: Codable, Hashable, Sendable { var au: String? }
+
+/// Một đề nói tự do.
+struct NNNoi: Codable, Hashable, Sendable {
+    var loai: String
+    var giay: Int
+    var de: String
+    var deVi: String
+    var goiY: [String]
+    var mau: String
+    var au: String?
 }
 
 /// Một giai đoạn của lộ trình; `vang` là các bài 80/20 nên học trước, `canh` là số cảnh nền (mn_noi).
@@ -49,6 +66,9 @@ struct NNBai: Codable, Hashable, Sendable, Identifiable {
     var ten: String
     var gioiThieu: String?
     var muc: [NNMuc]
+    var nghe: NNNghe?
+    var cau: [Cau]?
+    var noi: [NNNoi]?
 }
 
 struct NNLang: Codable, Hashable, Sendable {
@@ -118,6 +138,8 @@ final class NgoaiNguStore {
         didSet { UserDefaults.standard.set(rate, forKey: "nn_rate") }
     }
     private(set) var theo: [String: NNTheo]
+    /// Điểm cao nhất của bài nghe, bài nói (0…1), theo id bài.
+    private(set) var diem: [String: Double] = UserDefaults.standard.dictionary(forKey: "nn_diem") as? [String: Double] ?? [:]
     /// Tên mp3 đang phát (để nút ▶ đổi dạng).
     var playing: String?
 
@@ -165,9 +187,29 @@ final class NgoaiNguStore {
                            chot: "Học 46 chữ hiragana trước là đọc được phần lớn câu.", bai: so.map { "\(ma)-0\($0)" },
                            vang: so.prefix(2).map { "\(ma)-0\($0)" })
             }
-            data[ma] = NNLang(ten: ten, bai: bai, giaiDoan: gd)
+            data[ma] = NNLang(ten: ten, bai: bai + (ma == "en" ? Self.mauAnh : []), giaiDoan: gd)
         }
         lang = "ja"
+    }
+
+    private static var mauAnh: [NNBai] {
+        let loi = [NNMuc(id: "m1", chu: "Lời", viDu: [
+            NNViDu(chu: "Why are your hands pink?", nghia: "Sao tay cậu hồng thế?", au: "a", ai: "Ben"),
+            NNViDu(chu: "Don't laugh. I did the laundry.", nghia: "Đừng cười. Tớ giặt đồ.", au: "b", ai: "Mia"),
+        ])]
+        let cau = [
+            Cau(id: "1", loai: .TN, dang: "C1.n1", muc: "TH", de: "What turned pink?",
+                pa: ["a doctor's coat", "some football socks", "a school uniform", "Dad's shirts"], dapAn: "A"),
+            Cau(id: "2", loai: .TLN, dang: "C1.n1", muc: "TH", de: "The whole family makes pizza every …….", dapAn: "Friday"),
+        ]
+        let nghe = NNBai(id: "mau-nghe", ngonNgu: "en", cap: "Unit 1", nhom: "Nghe", dang: "nghe", ten: "Vòng quay việc nhà",
+                         gioiThieu: "**Dạng đề:** nghe hội thoại, chọn A, B, C, D.", muc: loi, nghe: NNNghe(au: "x"), cau: cau)
+        let de = NNNoi(loai: "Nói một phút", giay: 60, de: "Talk about a person in your family you admire.",
+                       deVi: "Kể về một người trong nhà mà bạn ngưỡng mộ.", goiY: ["Who it is", "What they are like"],
+                       mau: "I'd like to talk about my grandmother.", au: "y")
+        let noi = NNBai(id: "mau-noi", ngonNgu: "en", cap: "Unit 1", nhom: "Nói", dang: "noi", ten: "Nói về gia đình bạn",
+                        gioiThieu: "Trả lời **3 câu**: ý chính, lý do, ví dụ.", muc: loi, noi: [de])
+        return [nghe, noi]
     }
 
     private static func decode(_ raw: Data) throws -> [String: NNLang] {
@@ -224,6 +266,18 @@ final class NgoaiNguStore {
         return f
     }
 
+    /// Tải băng nghe (đề Anh mở được khi chưa vào màn Ngoại ngữ lần nào).
+    func taiBang(_ lang: String, _ name: String, base: URL?) async -> URL? {
+        if self.base == nil { self.base = base }
+        return await fetchAudio(lang, name)
+    }
+
+    func dungPhat() {
+        stopTask?.cancel()
+        player?.stop()
+        playing = nil
+    }
+
     /// Phát một mp3; nghe được cả khi gạt nút im lặng (phiên .playback), không dừng nhạc người dùng đang nghe.
     func play(_ lang: String, _ name: String?) {
         guard let name else { return }
@@ -254,6 +308,7 @@ final class NgoaiNguStore {
     /// Tải trước audio của một bài (4 luồng) để bấm là nghe ngay.
     func prefetch(_ bai: NNBai) {
         var names: [(String, String)] = []
+        for n in bai.noi ?? [] { if let a = n.au { names.append(("en", a)) } }
         for m in bai.muc {
             if let a = m.au { names.append((bai.ngonNgu, a)) }
             for v in (m.viDu ?? []) + (m.capDoi ?? []) {
@@ -321,7 +376,15 @@ final class NgoaiNguStore {
         return u
     }
 
+    func ghiDiem(_ bai: NNBai, _ t: Double) {
+        PetHoc.shared.traLoi(t >= 0.5, ngoaiNgu: true)
+        guard t > (diem[bai.id] ?? 0) else { return }
+        diem[bai.id] = t
+        UserDefaults.standard.set(diem, forKey: "nn_diem")
+    }
+
     func tienDo(_ bai: NNBai) -> Double {
+        if bai.cau != nil || bai.noi != nil { return diem[bai.id] ?? 0 }
         let u = units(bai)
         guard !u.isEmpty else { return 0 }
         return Double(u.filter { (theo[$0.key]?.b ?? 0) >= 2 }.count) / Double(u.count)

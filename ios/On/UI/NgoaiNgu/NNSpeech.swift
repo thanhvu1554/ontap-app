@@ -20,12 +20,17 @@ final class NNSpeech {
     @ObservationIgnored private var starting = false
     @ObservationIgnored private var onFinal: (([String]) -> Void)?
 
-    func toggle(locale: String, onFinal: @escaping ([String]) -> Void) {
+    /// Nói dài: máy hay xoá chữ cũ sau mỗi lần ngắt hơi, nên cất phần đã nghe vào đây.
+    @ObservationIgnored private var truoc = ""
+    @ObservationIgnored private var vua = ""
+    @ObservationIgnored private var dai = false
+
+    func toggle(locale: String, giay: Double = 6, onFinal: @escaping ([String]) -> Void) {
         if state == .listening { stop(); return }
-        Task { await start(locale: locale, onFinal: onFinal) }
+        Task { await start(locale: locale, giay: giay, onFinal: onFinal) }
     }
 
-    private func start(locale: String, onFinal: @escaping ([String]) -> Void) async {
+    private func start(locale: String, giay: Double, onFinal: @escaping ([String]) -> Void) async {
         // Bấm liên tiếp trong lúc đang xin quyền: chỉ chạy một lần, tránh dựng hai engine.
         guard !starting else { return }
         starting = true
@@ -35,6 +40,7 @@ final class NNSpeech {
             state = .unavailable; return
         }
         heard = []
+        truoc = ""; vua = ""; dai = giay > 10
         self.onFinal = onFinal
         do {
             let s = AVAudioSession.sharedInstance()
@@ -43,6 +49,7 @@ final class NNSpeech {
             let req = SFSpeechAudioBufferRecognitionRequest()
             req.shouldReportPartialResults = true
             req.taskHint = .dictation
+            req.addsPunctuation = giay > 10
             let eng = AVAudioEngine()
             // Không có micro hoặc phiên âm thanh bị chiếm: định dạng đầu vào rỗng làm installTap ném NSException (crash).
             guard Self.installTap(eng.inputNode, req) else {
@@ -61,7 +68,7 @@ final class NNSpeech {
             Haptics.tap()
             timeout?.cancel()
             timeout = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(6))
+                try? await Task.sleep(for: .seconds(giay))
                 guard !Task.isCancelled else { return }
                 self?.stop()
             }
@@ -72,7 +79,17 @@ final class NNSpeech {
     }
 
     private func update(_ texts: [String], isFinal: Bool, failed: Bool) {
-        if !texts.isEmpty { heard = texts }
+        guard state == .listening else { return }
+        if dai {
+            if let moi = texts.first, !moi.isEmpty {
+                let a = vua.split(separator: " ").count, b = moi.split(separator: " ").count
+                if a >= 3, b * 2 < a { truoc += (truoc.isEmpty ? "" : " ") + vua }
+                vua = moi
+                heard = [truoc.isEmpty ? moi : truoc + " " + moi]
+            }
+        } else if !texts.isEmpty {
+            heard = texts
+        }
         if isFinal || failed { finish() }
     }
 

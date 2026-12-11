@@ -302,9 +302,43 @@ struct QuestionView: View {
 
     private var tlnArea: some View {
         VStack(spacing: Space.m) {
-            tlnDisplay
-            if !frozen {
+            if laChu { tlnChu } else { tlnDisplay }
+            if !frozen, !laChu {
                 NumericPad(text: $answer.tln, onChange: onEdit)
+            }
+        }
+    }
+
+    /// Đáp án là chữ (điền từ tiếng Anh): gõ bàn phím thay vì bàn số.
+    private var laChu: Bool {
+        let d = cau.dapAn ?? ""
+        return d.range(of: "[A-Za-z]{2}", options: .regularExpression) != nil && !d.contains("\\")
+    }
+
+    private var tlnChu: some View {
+        let dung = result?.dung == true
+        return VStack(alignment: .leading, spacing: Space.s) {
+            HStack {
+                TextField(frozen ? "Chưa trả lời" : "Gõ từ còn thiếu", text: $answer.tln)
+                    .font(.on(size: 20, weight: .medium))
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .disabled(frozen)
+                    .onChange(of: answer.tln) { onEdit?() }
+                if reveal {
+                    Ico(sf: dung ? "checkmark.circle.fill" : "xmark.circle.fill", size: 25)
+                        .foregroundStyle(dung ? Palette.dung : Palette.sai)
+                }
+            }
+            .padding(.horizontal, Space.l)
+            .frame(height: 56)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                .stroke(reveal ? (dung ? Palette.dung : Palette.sai) : Palette.rule, lineWidth: Stroke.thin))
+            if reveal, !dung, let da = cau.dapAn {
+                Text("Đáp án: \(Self.hienDapAn(da))")
+                    .font(TypeScale.callout.weight(.semibold)).foregroundStyle(Palette.dung)
             }
         }
     }

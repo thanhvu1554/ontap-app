@@ -267,6 +267,8 @@ extension NNBai {
         case "phat_am": return .speaker
         case "tu_vung": return .kienThuc
         case "hoi_thoai": return .chat
+        case "nghe": return .speaker
+        case "noi": return .mic
         default: return .listNumber
         }
     }

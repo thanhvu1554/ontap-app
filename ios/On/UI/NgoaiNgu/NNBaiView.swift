@@ -10,7 +10,11 @@ struct NNBaiView: View {
 
     var body: some View {
         Group {
-            if let bai = nn.bai(lang, id) {
+            if let bai = nn.bai(lang, id), bai.cau != nil {
+                NNNgheView(model: model, bai: bai)
+            } else if let bai = nn.bai(lang, id), bai.noi != nil {
+                NNNoiView(model: model, bai: bai)
+            } else if let bai = nn.bai(lang, id) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
                         header(bai)

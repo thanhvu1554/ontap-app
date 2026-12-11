@@ -35,11 +35,13 @@ public struct Cau: Codable, Sendable, Hashable, Identifiable {
     public var dapAn: String?
     public var y: [YDS]?
     public var diem: Double?
+    /// Câu nghe: tên mp3 trong web/audio/en (các câu chung băng thì cùng tên).
+    public var nghe: String?
 
     public init(id: String, loai: LoaiCau, dang: String, muc: String, de: String, loiGiai: String? = nil,
-                hinh: String? = nil, pa: [String]? = nil, dapAn: String? = nil, y: [YDS]? = nil, diem: Double? = nil) {
+                hinh: String? = nil, pa: [String]? = nil, dapAn: String? = nil, y: [YDS]? = nil, diem: Double? = nil, nghe: String? = nil) {
         self.id = id; self.loai = loai; self.dang = dang; self.muc = muc; self.de = de; self.loiGiai = loiGiai
-        self.hinh = hinh; self.pa = pa; self.dapAn = dapAn; self.y = y; self.diem = diem
+        self.hinh = hinh; self.pa = pa; self.dapAn = dapAn; self.y = y; self.diem = diem; self.nghe = nghe
     }
 }
 

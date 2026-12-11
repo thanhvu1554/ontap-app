@@ -7,7 +7,7 @@ enum MockScreen: String, CaseIterable, Sendable {
     case home, chat, chathist, chatstream, chatdone, drawer
     case dang, luyen, matran, taode, de, lambai, nap, caidat
     case chuong, chuongds, dang8020, dangthat, luyentln, luyends, luyentl, luyenxong, luyenjob, tomtat
-    case khung, job, ketqua, mucluc, phieu, botem, pet, ngoaingu, maynhac, maynhacloi, maynhacnv, maynhacnoi
+    case khung, job, ketqua, mucluc, phieu, botem, pet, ngoaingu, nghe, noi, maynhac, maynhacloi, maynhacnv, maynhacnoi
 }
 
 struct LaunchOptions: Sendable {
