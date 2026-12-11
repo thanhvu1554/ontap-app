@@ -2,6 +2,7 @@
 # Mở simulator, chạy app ở chế độ mock từng màn (sáng + tối) và chụp ảnh.
 # Dùng: screenshots.sh <đường dẫn On.app> <thư mục ra>   |   screenshots.sh --boot-only
 set -euo pipefail
+CAI=0; if [ "${1:-}" = "--cai" ]; then CAI=1; shift; fi
 APP="${1:-}"; OUT="${2:-screenshots}"
 BUNDLE_ID="${BUNDLE_ID:-com.thanhvu.on}"
 SCREENS="${SCREENS:-home onlai chat chathist chatstream chatdone drawer chuong chuongds tomtat dang dang8020 dangthat luyen luyentln luyends luyentl luyenxong luyenjob matran taode de lambai nap khung job ketqua phieu botem pet ngoaingu mucluc caidat}"
@@ -21,10 +22,11 @@ NAME=$(xcrun simctl list devices -j | jq -r --arg u "$UDID" '.devices[][] | sele
 echo "Dùng $NAME ($UDID)"
 xcrun simctl boot "$UDID" 2>/dev/null || true
 if [ "$APP" = "--boot-only" ]; then exit 0; fi
-xcrun simctl bootstatus "$UDID" -b
+han 240 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 \
   --cellularMode active --cellularBars 4 --wifiBars 3 || true
-xcrun simctl install "$UDID" "$APP"
+han 180 xcrun simctl install "$UDID" "$APP"
+if [ "$CAI" = 1 ]; then exit 0; fi
 
 shot() { # <tên file> <đối số app...>
   local name="$1"; shift

@@ -95,8 +95,12 @@ jobs:
             -derivedDataPath "$DERIVED" \
             CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD" | head -n 150
 
+      - name: Cài app vào máy ảo
+        timeout-minutes: 8
+        run: bash ios/scripts/screenshots.sh --cai "$DERIVED/Build/Products/Debug-iphonesimulator/On.app"
+
       - name: Screenshots (mock, sáng + tối)
-        timeout-minutes: 35
+        timeout-minutes: ${{ inputs.chi && 15 || 35 }}
         env:
           CHI: ${{ inputs.chi }}
           KIEU: ${{ inputs.kieu }}
