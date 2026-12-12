@@ -152,7 +152,7 @@ final class NgoaiNguStore {
 
     init() {
         let d = UserDefaults.standard
-        lang = d.string(forKey: "nn_lang") ?? "ja"
+        lang = d.string(forKey: "nn_lang") ?? "en"
         let r = d.float(forKey: "nn_rate")
         rate = r > 0 ? r : 1
         if let raw = d.data(forKey: "nn_theo"), let t = try? JSONDecoder().decode([String: NNTheo].self, from: raw) {
@@ -162,7 +162,7 @@ final class NgoaiNguStore {
         }
     }
 
-    var langs: [String] { ["ja", "de", "en"].filter { data[$0] != nil } }
+    var langs: [String] { ["en", "ja", "de"].filter { data[$0] != nil } }
     var current: NNLang? { data[lang] }
 
     func bai(_ lang: String, _ id: String) -> NNBai? { data[lang]?.bai.first { $0.id == id } }

@@ -220,6 +220,7 @@ struct NNViDuRow: View {
                     }
                 }
                 Spacer(minLength: 0)
+                if lang == "en" { NNNutCham(nn: nn, v: v) }
             }
         }
     }
