@@ -110,13 +110,13 @@ struct NNChamSheet: View {
         guard let tu = kq?.tu, !tu.isEmpty else { return Text(v.chu).foregroundStyle(Palette.ink) }
         return tu.enumerated().reduce(Text("")) { t, p in
             let (i, w) = p
-            var x = Text((i > 0 ? " " : "") + w.tu)
+            var x = Text(w.tu)
             switch w.muc {
             case "nghi": x = x.foregroundStyle(Palette.sai).underline(true, color: Palette.sai)
             case "tam": x = x.foregroundStyle(Palette.vang)
             default: x = x.foregroundStyle(Palette.ink)
             }
-            return t + x
+            return t + Text(i > 0 ? " " : "") + x
         }
     }
 
