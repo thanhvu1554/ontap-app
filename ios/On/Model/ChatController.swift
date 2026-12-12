@@ -355,7 +355,14 @@ final class ChatController {
     private func handleWeb(_ body: [String: Any]) {
         switch body["type"] as? String {
         case "card":
-            if let kind = body["kind"] as? String, let id = body["id"] as? String { model?.handleCard(kind: kind, id: id) }
+            // Đợi chuỗi chạm trong WKWebView xong rồi mới mở màn/sheet: trình bày sheet giữa lúc UIKit còn hoãn
+            // chạm làm văng app (-[UIGestureRecognizer _delayTouchesForEvent:] insertObject nil).
+            if let kind = body["kind"] as? String, let id = body["id"] as? String {
+                Task { @MainActor [weak model] in
+                    try? await Task.sleep(for: .milliseconds(250))
+                    model?.handleCard(kind: kind, id: id)
+                }
+            }
         case "copy":
             if let t = body["text"] as? String { UIPasteboard.general.string = t }
             if model?.settings.haptics == true { Haptics.tap() }
