@@ -69,6 +69,8 @@ final class AppModel {
     var drawerOpen = false
     /// Thẻ "tải đề" của bot đang mở (tấm XuatSheet).
     var xuatDe: XuatYeuCau?
+    /// Tải file Word từ thẻ `[[card:tai:<de>.de|.dapan]]`: tải từ máy chủ rồi mở bảng Lưu/Chia sẻ.
+    let taiWord = DePDFXuat()
     private(set) var attemptTimes: [Int64]
     /// Tiến độ theo dạng, tách theo môn (mã dạng Cx.n trùng nhau giữa các môn).
     private(set) var tienDoMon: [MonHoc: TienDo] = [:]
@@ -441,6 +443,9 @@ final class AppModel {
         case "dang": open(.dang(id))
         case "de": open(.lamBai(id))
         case "xuat": xuatDe = XuatYeuCau(id: id)
+        case "tai":
+            let (de, kieu) = Self.tachTai(id)
+            Task { await taiWord.xuatWord(kieu, deID: de, model: self) }
         case "luyen":
             luyen.startJob(id)
             open(.dang(id))
@@ -458,8 +463,19 @@ final class AppModel {
         "matran": "Ma trận đề", "ngoaiNgu": "Ngoại ngữ", "luyen": "Luyện dạng", "de": "Đề của tôi", "mucLuc": "Mục lục kiến thức",
     ]
 
+    /// "toan-d02.dapan" -> ("toan-d02", .dapAn); không có đuôi thì là đề.
+    static func tachTai(_ id: String) -> (String, DePDFKieu) {
+        if id.hasSuffix(".dapan") { return (String(id.dropLast(6)), .dapAn) }
+        if id.hasSuffix(".de") { return (String(id.dropLast(3)), .de) }
+        return (id, .de)
+    }
+
     func titleForCard(kind: String, id: String) -> String {
         switch kind {
+        case "tai":
+            let (de, kieu) = Self.tachTai(id)
+            let ten = goi?.de.first(where: { $0.id == de })?.ten ?? de
+            return (kieu == .dapAn ? "Đáp án + lời giải · " : "Đề · ") + ten
         case "dang": return goi?.tenDang(id).map { "\(id) · \($0)" } ?? id
         case "de", "xuat": return goi?.de.first(where: { $0.id == id })?.ten ?? id
         case "luyen": return goi?.tenDang(id).map { "\(id) · \($0)" } ?? id

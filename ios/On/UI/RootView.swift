@@ -46,6 +46,7 @@ struct RootView: View {
         }
         .kieuGiaoDien()
         .sheet(item: $model.xuatDe) { r in XuatSheet(model: model, deID: r.id) }
+        .dePDF(model.taiWord)
         .overlay {
             if let kind = splash {
                 SplashHost(data: splashData(kind), hold: model.options.splash != nil ? (model.options.splashProgress ?? 1) : nil) {

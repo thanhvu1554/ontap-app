@@ -5,11 +5,13 @@ import threading
 import time
 
 from . import claude_runner as cr
+from . import khung as khung_mod
 from . import tep
 from .prompts import ghi_neu_doi, system_chat
 from .util import ApiError, now_ms
 
-CARD = re.compile(r"^\s*\[\[card:(dang|cau|de|xuat|luyen|mo):([^\]\s]{1,64})\]\]\s*$")
+CARD = re.compile(r"^\s*\[\[card:(dang|cau|de|xuat|luyen|mo|tai|rade):([^\]\s]{1,64})\]\]\s*$")
+VIEC = {"rade"}  # thẻ việc: máy chủ tự làm, không gửi xuống app
 TAG = "[[card:"
 CUA_SO = 0.03  # gộp delta theo cửa sổ 30 ms
 
@@ -27,6 +29,7 @@ class Emitter:
         self.last = 0.0
         self.text = []  # chữ đã phát (không có dòng thẻ)
         self.cards = []
+        self.viec = []  # [(kind, id)] việc bot giao cho máy chủ
 
     def _co_the_la_the(self, s):
         t = s.lstrip()
@@ -42,6 +45,10 @@ class Emitter:
 
     def _card(self, m):
         k = {"kind": m.group(1), "id": m.group(2)}
+        if k["kind"] in VIEC:
+            if (k["kind"], k["id"]) not in self.viec:
+                self.viec.append((k["kind"], k["id"]))
+            return
         if k not in self.cards:
             self._flush()
             self.cards.append(k)
@@ -121,6 +128,7 @@ class Turn:
         self.task = None
         self.xong = False
         self.chay = False
+        self.job = None  # job máy chủ làm theo thẻ việc của bot
 
     def _luu_bot(self, text, extra=None):
         ch = self.app.chats
@@ -165,8 +173,55 @@ class Turn:
             self.em.delta(res["text"])
         self.em.end()
         tin = self._luu_neu_con(self.em.van_ban(), res)
+        if self.em.viec:
+            return self._lam_viec(res)
         self._chot("done", {"tin_id": tin["id"] if tin else None, "usage": res["usage"],
                             "giay": round(time.time() - self.t0, 1)})
+
+    # ---- việc bot giao: máy chủ làm luôn, lượt chat giữ mở để hiện tiến độ rồi trả nút tải ----
+    def _lam_viec(self, res):
+        kind, arg = self.em.viec[0]
+        mon = arg if self.app.hoc.co_mon(arg) else "toan"
+        try:
+            kh = khung_mod.lap(self.app.hoc, self.app.root, mon, "tong", None, None, None)
+            job = self.app.jobs.tao({"loai": "ra_de", "mon": mon, "khung": kh}, theo=self._theo_job)
+        except Exception as e:
+            loi = getattr(e, "loi", None) or str(e)
+            return self._ket_viec(f"Không bắt đầu ra đề được: {loi}", [])
+        self.job = job
+        self.em.event("think", {"t": f"Đang ra đề {job.params.get('de_id')} (vài phút)…"})
+
+    def _theo_job(self, su_kien, data):
+        if self.xong:
+            return
+        if su_kien == "progress":
+            self.em.event("think", {"t": f"Ra đề: {data.get('buoc', '')} · {data.get('phan_tram', 0)}%"})
+        elif su_kien == "xong":
+            d = data.get("de_id")
+            the = [{"kind": "tai", "id": f"{d}.de"}, {"kind": "tai", "id": f"{d}.dapan"}, {"kind": "de", "id": d}]
+            self._ket_viec(f"Xong đề **{d}**: bấm nút dưới để tải file Word (đề, đáp án), hoặc làm luôn trên app.", the)
+        elif su_kien == "loi":
+            self._ket_viec(f"Ra đề bị lỗi: {data}. Nhắn lại để thử lần nữa.", [])
+
+    def _ket_viec(self, text, the):
+        for k in the:
+            self.em.cards.append(k)
+            self.stream.emit("card", k)
+        self.em.event("delta", {"t": "\n\n" + text})
+        ch = self.app.chats
+        try:
+            with ch.lock:
+                c = ch.get(self.chat_id)
+                cuoi = c["tin"][-1] if c.get("tin") else None
+                if cuoi and cuoi.get("vai") == "bot":
+                    cuoi["noi_dung"] = (cuoi.get("noi_dung") or "") + "\n\n" + text
+                    cuoi["the"] = list(self.em.cards)
+                else:
+                    ch.them_tin(c, "bot", text, the=the)
+                ch.luu(c)
+        except ApiError:
+            pass
+        self._chot("done", {"giay": round(time.time() - self.t0, 1)})
 
     def on_error(self, loi, ma):
         if self.xong:
@@ -176,6 +231,11 @@ class Turn:
         self._chot("error", {"loi": loi, "ma": ma})
 
     def huy(self):
+        if self.job:
+            self.app.jobs.huy(self.job)
+            if not self.xong:
+                self._chot("done", {"giay": round(time.time() - self.t0, 1), "huy": True})
+            return
         self.app.runner.cancel(self.task)
 
 

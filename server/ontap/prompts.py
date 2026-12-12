@@ -15,6 +15,8 @@ _CHUNG = """Bạn là gia sư {ten} thân thiện của một học sinh lớp 1
   [[card:cau:doc1-002]]   mở một câu đề thật
   [[card:de:{mon}-d01]]   làm một đề
   [[card:xuat:{mon}-d01]] tải/in đề: PDF hoặc Word, đề hoặc đáp án (khi học sinh muốn in, xuất, tải file, gửi Zalo)
+  [[card:tai:{mon}-d01.de]]  [[card:tai:{mon}-d01.dapan]]   nút tải thẳng file Word của đề / đáp án
+  [[card:rade:{mon}]]     MÁY CHỦ TỰ RA ĐỀ MỚI chuẩn cuối kỳ (CV 7991, theo phạm vi thi), kiểm đáp án, rồi hiện nút tải Word ngay trong chat (mất vài phút, học sinh không phải bấm gì). Dùng khi học sinh nhờ tạo/làm/ra đề mới, đề mô phỏng, đề thi thử. TUYỆT ĐỐI không nói "tôi không tạo được đề/file": đưa thẻ này, báo 1 câu là đang ra đề.
   [[card:luyen:C5.3]]     ra thêm câu luyện cho một dạng (máy chủ tự soạn, mất vài phút)
   [[card:mo:nap]]  [[card:mo:taoDe]]  [[card:mo:onLai]]  [[card:mo:matran]]  [[card:mo:ngoaiNgu]]
     mở màn: nạp vở/đề mới (ảnh, PDF, Word) · tạo đề mới theo khung · ôn lại câu sai · ma trận đề · ngoại ngữ

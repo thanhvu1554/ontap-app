@@ -76,7 +76,8 @@ class Jobs:
             return [j.tom_tat() for j in reversed(self.ds[-50:])]
 
     # ---------- tạo job ----------
-    def tao(self, body):
+    def tao(self, body, theo=None):
+        """`theo(su_kien, data)`: báo progress/xong/loi cho người gọi (vd lượt chat)."""
         app = self.app
         loai = body.get("loai")
         if loai not in ("ra_de", "luyen", "nap"):
@@ -95,6 +96,7 @@ class Jobs:
         jid, stream = app.hub.new("j")
         params["mon"] = mon
         job = Job(jid, stream, loai, model, params)
+        job.theo = theo
         app.hub.objs[jid] = job
         with self.lock:
             self.ds.append(job)
@@ -221,8 +223,9 @@ class Jobs:
     def _tool(self, job, name):
         job.n_tool += 1
         job.stream.emit("think", {"t": f"Đang dùng {name}…"})
-        job.stream.emit("progress", {"buoc": BUOC.get(name, f"Đang dùng {name}"),
-                                     "phan_tram": min(90, 5 + 5 * job.n_tool)})
+        p = {"buoc": BUOC.get(name, f"Đang dùng {name}"), "phan_tram": min(90, 5 + 5 * job.n_tool)}
+        job.stream.emit("progress", p)
+        self._bao(job, "progress", p)
 
     def _xong(self, job, res, kiem):
         try:
@@ -240,6 +243,7 @@ class Jobs:
         self.app.events.emit("job", {"job_id": job.id, "trang_thai": "xong"})
         self.app.hoc.invalidate()
         self.app.bao_bundle(force=True)
+        self._bao(job, "xong", r)
 
     def _loi(self, job, loi, ma):
         if job.trang_thai in ("xong", "loi"):
@@ -249,6 +253,16 @@ class Jobs:
         job.stream.emit("error", {"loi": loi, "ma": ma})
         job.stream.close()
         self.app.events.emit("job", {"job_id": job.id, "trang_thai": "loi"})
+        self._bao(job, "loi", loi)
+
+    @staticmethod
+    def _bao(job, su_kien, data):
+        f = getattr(job, "theo", None)
+        if f:
+            try:
+                f(su_kien, data)
+            except Exception:
+                pass
 
     def _hien(self, job):
         """Thôi giữ chỗ/ẩn đề của job (kiểm đạt, hoặc file hỏng đã cất đi)."""

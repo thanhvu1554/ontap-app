@@ -91,6 +91,8 @@ for line in sys.stdin:
     if not os.environ.get("FAKE_NO_WRITE"):
         lam_job(text)
     full = f"pid={os.getpid()} n={n} resume={resume or 'none'}. " + ("Xin chào bạn. " * 3)
+    if "RADE" in text:
+        delta("Đang ra đề cho bạn.\n[[card:rade:toan]]\n")
     if "CARD" in text:
         full += "\nXem:\n[[card:dang:C5.3]]\nVà:\n  [[card:de:toan-d01]]\nHết.\n"
     for i in range(0, len(full), 5):
