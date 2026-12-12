@@ -419,12 +419,20 @@ public struct ChatTin: Codable, Sendable, Hashable, Identifiable {
     public var noiDung: String
     public var ts: Int64?
     public var anh: [String]?
+    /// Thẻ hành động của tin bot (`[[card:kind:id]]`), để mở lại hội thoại vẫn còn nút.
+    public var the: [ChatThe]?
 
-    public init(id: String, vai: String, noiDung: String, ts: Int64? = nil, anh: [String]? = nil) {
-        self.id = id; self.vai = vai; self.noiDung = noiDung; self.ts = ts; self.anh = anh
+    public init(id: String, vai: String, noiDung: String, ts: Int64? = nil, anh: [String]? = nil, the: [ChatThe]? = nil) {
+        self.id = id; self.vai = vai; self.noiDung = noiDung; self.ts = ts; self.anh = anh; self.the = the
     }
 
     public var laBot: Bool { vai == "bot" }
+}
+
+public struct ChatThe: Codable, Sendable, Hashable {
+    public var kind: String
+    public var id: String
+    public init(kind: String, id: String) { self.kind = kind; self.id = id }
 }
 
 public struct ChatChiTiet: Codable, Sendable, Hashable {

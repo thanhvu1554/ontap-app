@@ -392,6 +392,7 @@ private struct NutLui: ViewModifier {
     func body(content: Content) -> some View {
         content
             .navigationBarBackButtonHidden(true)
+            .background { BatVuotLui().frame(width: 0, height: 0).accessibilityHidden(true) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -412,15 +413,55 @@ private struct NutLui: ViewModifier {
 }
 
 /// Giấu nút quay lại của hệ thống thì iOS tắt luôn vuốt mép để lùi: bật lại.
-extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
-    open override func viewDidLoad() {
-        super.viewDidLoad()
-        interactivePopGestureRecognizer?.delegate = self
+/// KHÔNG ghi đè viewDidLoad/delegate của mọi UINavigationController (bản cũ làm vậy và làm hỏng xử lý chạm của
+/// UIKit: văng `-[UIGestureRecognizer _delayTouchesForEvent:]` khi chạm vào khung chat WKWebView).
+/// Chỉ chen một delegate trung gian vào đúng thanh điều hướng của màn, mọi câu hỏi khác chuyển cho delegate gốc.
+private final class VuotLuiDelegate: NSObject, UIGestureRecognizerDelegate {
+    weak var nav: UINavigationController?
+    weak var goc: (any UIGestureRecognizerDelegate)?
+
+    init(nav: UINavigationController, goc: (any UIGestureRecognizerDelegate)?) {
+        self.nav = nav
+        self.goc = goc
     }
 
-    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        viewControllers.count > 1
+    func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        guard let nav, nav.viewControllers.count > 1, nav.transitionCoordinator == nil else { return false }
+        return true
     }
+
+    override func responds(to aSelector: Selector!) -> Bool {
+        super.responds(to: aSelector) || (goc?.responds(to: aSelector) ?? false)
+    }
+
+    override func forwardingTarget(for aSelector: Selector!) -> Any? {
+        if let goc, goc.responds(to: aSelector) { return goc }
+        return super.forwardingTarget(for: aSelector)
+    }
+}
+
+private struct BatVuotLui: UIViewControllerRepresentable {
+    final class VC: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let nav = navigationController, let g = nav.interactivePopGestureRecognizer else { return }
+            if g.delegate is VuotLuiDelegate { return }
+            let d = VuotLuiDelegate(nav: nav, goc: g.delegate)
+            objc_setAssociatedObject(nav, &BatVuotLui.khoa, d, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            g.delegate = d
+        }
+    }
+
+    nonisolated(unsafe) static var khoa: UInt8 = 0
+
+    func makeUIViewController(context: Context) -> VC {
+        let v = VC()
+        v.view.isUserInteractionEnabled = false
+        v.view.backgroundColor = .clear
+        return v
+    }
+
+    func updateUIViewController(_ uiViewController: VC, context: Context) {}
 }
 
 /// Phần chữ do UIKit vẽ (tiêu đề và nút chữ trên thanh điều hướng).

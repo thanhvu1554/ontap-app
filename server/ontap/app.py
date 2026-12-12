@@ -17,8 +17,8 @@ from .util import VER, ApiError, jload
 MODELS = {
     "chat": [{"id": "sonnet-medium", "ten": "Sonnet · vừa", "model": "sonnet", "effort": "medium", "mac_dinh": True},
              {"id": "haiku-high", "ten": "Haiku · nhanh", "model": "haiku", "effort": "high"}],
-    "ra_de": [{"id": "haiku-high", "ten": "Haiku · high", "mac_dinh": True},
-              {"id": "sonnet-medium", "ten": "Sonnet · medium"}],
+    "ra_de": [{"id": "sonnet-medium", "ten": "Sonnet · medium", "mac_dinh": True},
+              {"id": "haiku-high", "ten": "Haiku · high"}],
     "luyen": [{"id": "haiku-high", "ten": "Haiku · high", "mac_dinh": True},
               {"id": "sonnet-medium", "ten": "Sonnet · medium"}],
     "nap": [{"id": "sonnet-medium", "ten": "Sonnet · medium", "mac_dinh": True},

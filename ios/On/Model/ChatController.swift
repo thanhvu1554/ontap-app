@@ -120,11 +120,28 @@ final class ChatController {
         }
     }
 
+    /// Máy chủ báo hội thoại có tin mới (vd việc ra đề chạy ngầm đã xong): đang mở và rảnh thì tải lại.
+    func reloadIfShowing(_ id: String) async {
+        guard let model, id == chatID, phase == .idle else { return }
+        do {
+            let detail = try await model.transport.chat(id: id)
+            guard id == chatID, phase == .idle else { return }
+            items = detail.tin.map { Item(id: $0.id, isBot: $0.laBot, text: $0.noiDung) }
+            restoreWeb(history: detail.tin)
+            if model.settings.haptics { Haptics.ok() }
+        } catch {}
+    }
+
     /// Vẽ lại transcript từ `items` (sau khi tiến trình web bị giết, hoặc mở hội thoại).
     func restoreWeb(history: [ChatTin]? = nil) {
         let list: [WebItem] = items.map { it in
-            let imgs = history?.first(where: { $0.id == it.id })?.anh?.map { _ in WebImage(src: nil) }
-            return WebItem(id: it.id, role: it.isBot ? "bot" : "user", text: it.text, images: imgs, cards: nil)
+            let tin = history?.first(where: { $0.id == it.id })
+            let imgs = tin?.anh?.map { _ in WebImage(src: nil) }
+            let cards = tin?.the?.map { c in
+                WebCard(kind: c.kind, id: c.id, title: model?.titleForCard(kind: c.kind, id: c.id) ?? c.id)
+            }
+            return WebItem(id: it.id, role: it.isBot ? "bot" : "user", text: it.text, images: imgs,
+                           cards: (cards?.isEmpty ?? true) ? nil : cards)
         }
         page.call("chat.load(\(WebPage.literal(list)))")
     }

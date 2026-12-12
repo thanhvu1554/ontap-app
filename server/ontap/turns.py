@@ -178,7 +178,7 @@ class Turn:
         self._chot("done", {"tin_id": tin["id"] if tin else None, "usage": res["usage"],
                             "giay": round(time.time() - self.t0, 1)})
 
-    # ---- việc bot giao: máy chủ làm luôn, lượt chat giữ mở để hiện tiến độ rồi trả nút tải ----
+    # ---- việc bot giao: máy chủ làm ngầm; lượt chat kết thúc ngay, xong việc thì thêm tin có nút tải ----
     def _lam_viec(self, res):
         kind, arg = self.em.viec[0]
         mon = arg if self.app.hoc.co_mon(arg) else "toan"
@@ -187,41 +187,29 @@ class Turn:
             job = self.app.jobs.tao({"loai": "ra_de", "mon": mon, "khung": kh}, theo=self._theo_job)
         except Exception as e:
             loi = getattr(e, "loi", None) or str(e)
-            return self._ket_viec(f"Không bắt đầu ra đề được: {loi}", [])
+            self._them_tin(f"Không bắt đầu ra đề được: {loi}", [])
+            return self._chot("done", {"giay": round(time.time() - self.t0, 1)})
         self.job = job
-        self.em.event("think", {"t": f"Đang ra đề {job.params.get('de_id')} (vài phút)…"})
+        self._chot("done", {"giay": round(time.time() - self.t0, 1), "job_id": job.id})
 
     def _theo_job(self, su_kien, data):
-        if self.xong:
-            return
-        if su_kien == "progress":
-            self.em.event("think", {"t": f"Ra đề: {data.get('buoc', '')} · {data.get('phan_tram', 0)}%"})
-        elif su_kien == "xong":
+        if su_kien == "xong":
             d = data.get("de_id")
             the = [{"kind": "tai", "id": f"{d}.de"}, {"kind": "tai", "id": f"{d}.dapan"}, {"kind": "de", "id": d}]
-            self._ket_viec(f"Xong đề **{d}**: bấm nút dưới để tải file Word (đề, đáp án), hoặc làm luôn trên app.", the)
+            self._them_tin(f"Xong đề **{d}**: bấm nút dưới để tải file Word (đề, đáp án), hoặc làm luôn trên app.", the)
         elif su_kien == "loi":
-            self._ket_viec(f"Ra đề bị lỗi: {data}. Nhắn lại để thử lần nữa.", [])
+            self._them_tin(f"Ra đề bị lỗi: {data}. Nhắn lại để thử lần nữa.", [])
 
-    def _ket_viec(self, text, the):
-        for k in the:
-            self.em.cards.append(k)
-            self.stream.emit("card", k)
-        self.em.event("delta", {"t": "\n\n" + text})
+    def _them_tin(self, text, the):
         ch = self.app.chats
         try:
             with ch.lock:
                 c = ch.get(self.chat_id)
-                cuoi = c["tin"][-1] if c.get("tin") else None
-                if cuoi and cuoi.get("vai") == "bot":
-                    cuoi["noi_dung"] = (cuoi.get("noi_dung") or "") + "\n\n" + text
-                    cuoi["the"] = list(self.em.cards)
-                else:
-                    ch.them_tin(c, "bot", text, the=the)
+                ch.them_tin(c, "bot", text, the=the)
                 ch.luu(c)
         except ApiError:
-            pass
-        self._chot("done", {"giay": round(time.time() - self.t0, 1)})
+            return
+        self.app.events.emit("chat", {"chat_id": self.chat_id})
 
     def on_error(self, loi, ma):
         if self.xong:
@@ -231,11 +219,6 @@ class Turn:
         self._chot("error", {"loi": loi, "ma": ma})
 
     def huy(self):
-        if self.job:
-            self.app.jobs.huy(self.job)
-            if not self.xong:
-                self._chot("done", {"giay": round(time.time() - self.t0, 1), "huy": True})
-            return
         self.app.runner.cancel(self.task)
 
 

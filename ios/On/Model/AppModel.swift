@@ -217,6 +217,12 @@ final class AppModel {
                 switch ev.event {
                 case "bundle": await self.refreshBundle(mon: Self.monTrongSuKien(ev.data))
                 case "claude": await self.refreshHealth()
+                case "chat":
+                    if let obj = try? JSONSerialization.jsonObject(with: Data(ev.data.utf8)) as? [String: Any],
+                       let id = obj["chat_id"] as? String {
+                        await self.chat.reloadIfShowing(id)
+                        await self.refreshChats()
+                    }
                 default: break
                 }
             }

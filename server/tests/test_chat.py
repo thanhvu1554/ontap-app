@@ -139,15 +139,18 @@ class TestChat(Base):
     def test_bot_tu_ra_de(self):
         evs = self.turn("new", "RADE tạo đề mô phỏng")
         self.assertEqual(evs[-1][1], "done")
-        cards = [d for _, t, d in evs if t == "card"]
-        kinds = [c["kind"] for c in cards]
-        self.assertNotIn("rade", kinds)
-        self.assertEqual(kinds, ["tai", "tai", "de"])
-        d = cards[2]["id"]
-        self.assertEqual(cards[0]["id"], d + ".de")
-        _, _, c = self.s.req("GET", f"/api/v1/chats/{evs[0][2]['chat_id']}")
-        self.assertEqual(c["tin"][-1]["the"], cards)
-        self.assertIn(d, c["tin"][-1]["noi_dung"])
+        self.assertNotIn("rade", [d["kind"] for _, t, d in evs if t == "card"])
+        cid = evs[0][2]["chat_id"]
+        for _ in range(100):  # job chạy ngầm, xong thì máy chủ thêm tin có nút tải
+            _, _, c = self.s.req("GET", f"/api/v1/chats/{cid}")
+            if len(c["tin"]) >= 3:
+                break
+            time.sleep(0.1)
+        tin = c["tin"][-1]
+        self.assertEqual([k["kind"] for k in tin["the"]], ["tai", "tai", "de"])
+        d = tin["the"][2]["id"]
+        self.assertEqual(tin["the"][0]["id"], d + ".de")
+        self.assertIn(d, tin["noi_dung"])
 
     def test_gop_delta(self):
         evs = self.turn("new", "gộp")
