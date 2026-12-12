@@ -266,6 +266,27 @@ final class NgoaiNguStore {
         return f
     }
 
+    /// Gửi bản ghi âm lên box để chấm phát âm (box chuyển sang Space ZeroGPU).
+    func cham(cau: String, mau: String?, file: URL) async -> NNKQCham {
+        guard let base, let data = try? Data(contentsOf: file) else { return NNKQCham(loi: "Chưa kết nối máy chủ") }
+        var c = URLComponents(url: base.appendingPathComponent("api/v1/cham"), resolvingAgainstBaseURL: false)
+        c?.queryItems = [URLQueryItem(name: "cau", value: cau), URLQueryItem(name: "lang", value: "en"), URLQueryItem(name: "duoi", value: "m4a")]
+            + (mau.map { [URLQueryItem(name: "mau", value: "\($0).mp3")] } ?? [])
+        guard let url = c?.url else { return NNKQCham(loi: "Câu lỗi") }
+        var req = URLRequest(url: url, timeoutInterval: 150)
+        req.httpMethod = "POST"
+        req.httpBody = data
+        req.setValue("audio/mp4", forHTTPHeaderField: "Content-Type")
+        for (k, v) in CuaMayChu.header(base) { req.setValue(v, forHTTPHeaderField: k) }
+        guard let (d, r) = try? await URLSession.shared.data(for: req), let http = r as? HTTPURLResponse else {
+            return NNKQCham(loi: "Không gửi được, kiểm tra mạng")
+        }
+        guard http.statusCode == 200, let kq = try? JSONDecoder().decode(NNKQCham.self, from: d) else {
+            return NNKQCham(loi: "Máy chủ lỗi (\(http.statusCode))")
+        }
+        return kq
+    }
+
     /// Tải băng nghe (đề Anh mở được khi chưa vào màn Ngoại ngữ lần nào).
     func taiBang(_ lang: String, _ name: String, base: URL?) async -> URL? {
         if self.base == nil { self.base = base }

@@ -175,7 +175,7 @@ struct RootView: View {
         case .phieu: model.path = [.lamBai("toan-d01")]; await signalReady(after: 2.4)
         case .ngoaingu: model.nn.dungMau(); model.path = [.ngoaiNgu]; await signalReady(after: 1.8)
         case .nghe: model.nn.dungMau(); model.path = [.nnBai("en", "mau-nghe")]; await signalReady(after: 1.8)
-        case .noi: model.nn.dungMau(); model.path = [.nnBai("en", "mau-noi")]; await signalReady(after: 1.8)
+        case .noi, .cham: model.nn.dungMau(); model.path = [.nnBai("en", "mau-noi")]; await signalReady(after: 1.8)
         case .maynhac, .maynhacloi, .maynhacnv, .maynhacnoi: model.path = [.mayNhac]; await signalReady(after: 2.0)
         case .pet: await signalReady(after: 3.0)
         case .botem: await signalReady(after: 3.0)

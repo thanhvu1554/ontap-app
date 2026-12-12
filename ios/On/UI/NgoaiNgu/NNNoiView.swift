@@ -53,6 +53,8 @@ struct NNNoiView: View {
                                 Text(v.nghia).font(TypeScale.callout).foregroundStyle(Ink.secondary)
                             }
                             .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                            NNNutCham(nn: nn, v: v)
                         }
                     }
                     Button {

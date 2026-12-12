@@ -12,6 +12,7 @@ import time
 import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+from . import cham as cham_mod
 from . import khung as khung_mod
 from . import turns
 from .hoc import MONS
@@ -405,6 +406,27 @@ def r_upload_get(h, m, q):
         h._bytes(200, f.read(), mimetypes.guess_type(p)[0] or "image/jpeg", {"Cache-Control": "max-age=86400"}, gz_ok=False)
 
 
+# ---- chấm phát âm (chuyển sang Space ZeroGPU) ----
+def r_cham(h, m, q):
+    cau = (q.get("cau") or "").strip()
+    data = h._body(MAX_ANH)
+    if not cau or not data:
+        raise ApiError(400, "Thiếu câu hoặc file ghi âm", "rong")
+    mau = None
+    ten = os.path.basename(q.get("mau") or "")
+    if ten:
+        p = os.path.join(h.app.root, "hethong", "web", "audio", q.get("lang") or "en", ten)
+        if re.fullmatch(r"[0-9a-f]{8,64}\.mp3", ten) and os.path.exists(p):
+            with open(p, "rb") as f:
+                mau = f.read()
+    try:
+        kq = cham_mod.cham(data, "ghi." + (q.get("duoi") or "m4a"), cau, mau)
+    except Exception as e:
+        sys.stderr.write(f"cham: {e!r}\n")
+        kq = {"loi": "Không gọi được máy chấm, thử lại sau"}
+    h._json(200, kq)
+
+
 # ---- job ----
 def r_jobs_post(h, m, q):
     job = h.app.jobs.tao(h._json_body())
@@ -427,7 +449,7 @@ ROUTES = [(m, re.compile(rx), fn) for m, rx, fn in [
     ("POST", r"/upload", r_upload), ("GET", r"/upload/" + ID, r_upload_get),
     ("POST", r"/jobs", r_jobs_post), ("GET", r"/jobs", r_jobs_get),
     ("GET", r"/matran", r_matran), ("POST", r"/khung", r_khung), ("GET", r"/mucluc_thi", r_mucluc),
-    ("GET", r"/events", r_events),
+    ("GET", r"/events", r_events), ("POST", r"/cham", r_cham),
 ]]
 
 
