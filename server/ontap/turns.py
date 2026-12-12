@@ -5,10 +5,11 @@ import threading
 import time
 
 from . import claude_runner as cr
+from . import tep
 from .prompts import ghi_neu_doi, system_chat
 from .util import ApiError, now_ms
 
-CARD = re.compile(r"^\s*\[\[card:(dang|cau|de):([^\]\s]{1,64})\]\]\s*$")
+CARD = re.compile(r"^\s*\[\[card:(dang|cau|de|xuat|luyen|mo):([^\]\s]{1,64})\]\]\s*$")
 TAG = "[[card:"
 CUA_SO = 0.03  # gộp delta theo cửa sổ 30 ms
 
@@ -203,8 +204,11 @@ def bat_dau(app, chat_id, body):
     for a in anh:
         p = app.duong_upload(a)
         if not p:
-            raise ApiError(400, f"Không có ảnh {a}", "anh")
-        paths.append(p)
+            raise ApiError(400, f"Không có tệp {a}", "anh")
+        try:
+            paths += tep.chuan_bi(p)
+        except Exception as e:
+            raise ApiError(400, f"Không đọc được tệp {a}: {e}", "dinh_dang")
     bc = body.get("boi_canh") if isinstance(body.get("boi_canh"), dict) else None
     ch = app.chats
     mon_req = body.get("mon") or (bc or {}).get("mon")
@@ -226,7 +230,7 @@ def bat_dau(app, chat_id, body):
         cid = c["id"]
         ngu = app.hoc.ngu_canh(mon, bc.get("ma"), bc.get("cau_id"), bc.get("che_do")) if (bc and (doi_bc or chat_id == "new")) else ""
         hist = lich_su_ngan(c)
-    nho = ("Ảnh học sinh gửi (xem bằng Read):\n" + "\n".join(f"- {p}" for p in paths) + "\n") if paths else ""
+    nho = ("Tệp học sinh gửi (ảnh trang, chữ trích từ PDF/Word; xem bằng Read):\n" + "\n".join(f"- {p}" for p in paths) + "\n") if paths else ""
     prompt = "\n".join(x for x in (ngu, nho, text) if x)
     tid, stream = app.hub.new("t")
     turn = Turn(app, cid, stream, model_id)

@@ -82,6 +82,12 @@ final class HTTPTransport: OnTransport {
         return try JSONDecoder().decode(Up.self, from: data).id
     }
 
+    func upload(_ body: Data, contentType: String) async throws -> String {
+        struct Up: Decodable { var id: String }
+        let (data, _) = try await send(make("/upload", method: "POST", body: body, contentType: contentType, timeout: 180))
+        return try JSONDecoder().decode(Up.self, from: data).id
+    }
+
     func pushAttempts(_ attempts: [Attempt]) async throws {
         struct Body: Encodable { var attempts: [Attempt] }
         let body = try OnJSON.encode(Body(attempts: attempts))

@@ -15,7 +15,7 @@
 (function (global) {
   "use strict";
   var LABELS = { copy: "Chép", copied: "Đã chép", bottom: "Xuống cuối", image: "Ảnh", thinking: "Đang nghĩ", stopped: "Đã dừng" };
-  var KIND = { cau: "Câu hỏi", de: "Đề", dang: "Dạng" };
+  var KIND = { cau: "Câu hỏi", de: "Đề", dang: "Dạng", xuat: "Tải đề: PDF, Word", luyen: "Ra thêm câu luyện", mo: "Mở" };
   var ICON = {
     copy: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2.2"/><path d="M13 7V5.2A2.2 2.2 0 0 0 10.8 3H5.2A2.2 2.2 0 0 0 3 5.2v5.6A2.2 2.2 0 0 0 5.2 13H7"/></svg>',
     check: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg>',
@@ -24,6 +24,9 @@
     image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
     cau: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><path d="M7.9 8a2.2 2.2 0 1 1 3.1 2c-.7.4-1 .8-1 1.5M10 14.2v.1"/></svg>',
     de: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h7l3.5 3.5V16a1.2 1.2 0 0 1-1.2 1.2H5A1.2 1.2 0 0 1 3.8 16V4A1.2 1.2 0 0 1 5 2.8Z"/><path d="M7 10h6M7 13h4"/></svg>',
+    xuat: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5"/><path d="M4 13.5V16a1.2 1.2 0 0 0 1.2 1.2h9.6A1.2 1.2 0 0 0 16 16v-2.5"/></svg>',
+    luyen: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M3 10h14"/></svg>',
+    mo: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="3"/><path d="M8 7h5v5M13 7l-6 6"/></svg>',
     dang: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4c1.5 7 4 11 6.5 11s5-4 6.5-11"/><circle cx="10" cy="9.5" r="1.1" fill="currentColor" stroke="none"/></svg>'
   };
 

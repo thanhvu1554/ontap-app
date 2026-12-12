@@ -67,6 +67,8 @@ final class AppModel {
         }
     }
     var drawerOpen = false
+    /// Thẻ "tải đề" của bot đang mở (tấm XuatSheet).
+    var xuatDe: XuatYeuCau?
     private(set) var attemptTimes: [Int64]
     /// Tiến độ theo dạng, tách theo môn (mã dạng Cx.n trùng nhau giữa các môn).
     private(set) var tienDoMon: [MonHoc: TienDo] = [:]
@@ -433,18 +435,35 @@ final class AppModel {
         if path.last != route { path.append(route) }
     }
 
+    /// Thẻ hành động bot gửi trong chat (`[[card:kind:id]]`).
     func handleCard(kind: String, id: String) {
         switch kind {
         case "dang": open(.dang(id))
         case "de": open(.lamBai(id))
+        case "xuat": xuatDe = XuatYeuCau(id: id)
+        case "luyen":
+            luyen.startJob(id)
+            open(.dang(id))
+        case "mo": if let r = Self.manTheoTen[id] { open(r) }
         default: open(.cau(id))
         }
     }
 
+    private static let manTheoTen: [String: Route] = [
+        "nap": .nap, "taoDe": .taoDe, "onLai": .onLai, "matran": .matran, "ngoaiNgu": .ngoaiNgu,
+        "luyen": .luyen, "de": .de, "mucLuc": .mucLuc,
+    ]
+    private static let tenMan: [String: String] = [
+        "nap": "Nạp vở, đề mới (ảnh, PDF, Word)", "taoDe": "Tạo đề mới", "onLai": "Ôn lại câu sai",
+        "matran": "Ma trận đề", "ngoaiNgu": "Ngoại ngữ", "luyen": "Luyện dạng", "de": "Đề của tôi", "mucLuc": "Mục lục kiến thức",
+    ]
+
     func titleForCard(kind: String, id: String) -> String {
         switch kind {
         case "dang": return goi?.tenDang(id).map { "\(id) · \($0)" } ?? id
-        case "de": return goi?.de.first(where: { $0.id == id })?.ten ?? id
+        case "de", "xuat": return goi?.de.first(where: { $0.id == id })?.ten ?? id
+        case "luyen": return goi?.tenDang(id).map { "\(id) · \($0)" } ?? id
+        case "mo": return Self.tenMan[id] ?? id
         default: return goi?.cauThat.first(where: { $0.id == id }).map { String($0.tomTat.prefix(60)) } ?? "Câu \(id)"
         }
     }

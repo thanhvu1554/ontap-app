@@ -1,12 +1,15 @@
 import OnCore
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 import UIKit
 
 private struct NapImage: Identifiable {
     let id = UUID()
     let thumb: UIImage
     let jpeg: Data
+    var kieu = "image/jpeg"
+    var ten: String?
 }
 
 /// Nạp kiến thức: chụp/chọn nhiều ảnh vở hoặc đề → tải từng ảnh lên → job `nap` → theo dõi.
@@ -20,6 +23,7 @@ struct NapView: View {
     @State private var ghiChu = ""
     @State private var showPhotos = false
     @State private var showCamera = false
+    @State private var showFiles = false
     @State private var hoiXoaHet = false
     @State private var dangGui = false
     @State private var daTai = 0
@@ -33,7 +37,7 @@ struct NapView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.l) {
-                Text("Chụp vở hoặc đề mới. Bot sẽ chép lại nguyên văn, tự giải lại và xếp vào đúng dạng bài.")
+                Text("Chụp vở hoặc đề mới, hoặc chọn thẳng tệp PDF, Word. Bot sẽ chép lại nguyên văn, tự giải lại và xếp vào đúng dạng bài.")
                     .font(TypeScale.callout)
                     .foregroundStyle(Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -56,6 +60,9 @@ struct NapView: View {
         .navigationTitle("Nạp đề, vở")
         .deScreen(large: true)
         .photosPicker(isPresented: $showPhotos, selection: $picked, maxSelectionCount: max(1, Self.toiDa - anh.count), matching: .images)
+        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf, ImageTools.docx, .image], allowsMultipleSelection: true) { r in
+            if case .success(let urls) = r { Task { await themTep(urls) } }
+        }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { data in Task { await them(data) } }
                 .ignoresSafeArea()
@@ -74,7 +81,7 @@ struct NapView: View {
     private var anhCard: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             HStack {
-                SectionLabel(text: "Ảnh: \(anh.count)/\(Self.toiDa)")
+                SectionLabel(text: "Ảnh, tệp: \(anh.count)/\(Self.toiDa)")
                 Spacer()
                 if !anh.isEmpty {
                     Button("Xóa hết") { hoiXoaHet = true }
@@ -82,7 +89,7 @@ struct NapView: View {
                         .foregroundStyle(Ink.secondary)
                         .frame(minHeight: Size.tap)
                         .contentShape(Rectangle())
-                        .confirmationDialog("Xóa hết \(anh.count) ảnh đã chọn?", isPresented: $hoiXoaHet, titleVisibility: .visible) {
+                        .confirmationDialog("Xóa hết \(anh.count) \(donVi) đã chọn?", isPresented: $hoiXoaHet, titleVisibility: .visible) {
                             Button("Xóa hết", role: .destructive) {
                                 withAnimation(Motion.smooth) { anh = []; daUp = [:] }
                             }
@@ -124,11 +131,12 @@ struct NapView: View {
     private var addTile: some View {
         Menu {
             Button { showCamera = true } label: { Label { Text("Chụp ảnh") } icon: { Ico(.camera) } }
+            Button { showFiles = true } label: { Label { Text("Chọn tệp PDF, Word") } icon: { Ico(.de) } }
             Button { showPhotos = true } label: { Label { Text("Chọn từ thư viện") } icon: { Ico(.photo) } }
         } label: {
             VStack(spacing: 6) {
                 Ico(.plus, size: 27.5, weight: .regular).accessibilityHidden(true)
-                Text(anh.isEmpty ? "Thêm ảnh" : "Thêm").font(TypeScale.caption)
+                Text(anh.isEmpty ? "Thêm ảnh, tệp" : "Thêm").font(TypeScale.caption)
             }
             .foregroundStyle(Palette.accent)
             .frame(maxWidth: .infinity)
@@ -227,7 +235,7 @@ struct NapView: View {
         Button { Task { await gui() } } label: {
             HStack(spacing: Space.s) {
                 if dangGui { ProgressView().tint(Palette.onAccent) }
-                Text(dangGui ? "Đang tải ảnh \(daTai)/\(anh.count)" : "Gửi \(anh.count) ảnh")
+                Text(dangGui ? "Đang tải \(daTai)/\(anh.count)" : "Gửi \(anh.count) \(donVi)")
                     .contentTransition(.numericText())
             }
         }
@@ -251,6 +259,20 @@ struct NapView: View {
         }
     }
 
+    /// "ảnh" nếu toàn ảnh, "tệp" nếu có PDF/Word.
+    private var donVi: String { anh.contains { $0.kieu != "image/jpeg" } ? "tệp" : "ảnh" }
+
+    private func themTep(_ urls: [URL]) async {
+        for url in urls where anh.count < Self.toiDa {
+            let p = await Task.detached(priority: .userInitiated) { ImageTools.prepareFile(url) }.value
+            guard let p, let thumb = UIImage(data: p.thumbJPEG) else {
+                withAnimation { loi = "Không mở được \(url.lastPathComponent) (chỉ nhận ảnh, PDF, Word .docx, tối đa 30 MB)" }
+                continue
+            }
+            withAnimation(Motion.smooth) { anh.append(NapImage(thumb: thumb, jpeg: p.jpeg, kieu: p.kieu, ten: p.ten)) }
+        }
+    }
+
     private func them(_ data: Data) async {
         guard anh.count < Self.toiDa else { return }
         let prepared = await Task.detached(priority: .userInitiated) { ImageTools.prepare(data) }.value
@@ -270,13 +292,14 @@ struct NapView: View {
                 if let id = daUp[a.id] {
                     ids.append(id)
                 } else {
-                    let id = try await model.transport.upload(jpeg: a.jpeg)
+                    let id = a.kieu == "image/jpeg" ? try await model.transport.upload(jpeg: a.jpeg)
+                                                    : try await model.transport.upload(a.jpeg, contentType: a.kieu)
                     daUp[a.id] = id
                     ids.append(id)
                 }
                 withAnimation(Motion.snappy) { daTai += 1 }
             }
-            let ten = (kieu == "vo" ? "Nạp vở" : "Nạp đề") + ", \(ids.count) ảnh"
+            let ten = (kieu == "vo" ? "Nạp vở" : "Nạp đề") + ", \(ids.count) \(donVi)"
             let run = try await kit.start(.nap(model: model.napModelID, anh: ids, ghiChu: ghiChu, kieu: kieu), ten: ten, model: model)
             Haptics.tap()
             anh = []

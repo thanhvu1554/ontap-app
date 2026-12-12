@@ -13,6 +13,7 @@ import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from . import cham as cham_mod
+from . import xuat as xuat_mod
 from . import khung as khung_mod
 from . import turns
 from .hoc import MONS
@@ -22,6 +23,7 @@ from .util import VER, ApiError, jdump, jload
 HEARTBEAT = 15  # giây, `: ping` khi luồng SSE im lặng
 MAX_JSON = 5 * 1024 * 1024
 MAX_ANH = 8 * 1024 * 1024
+MAX_TEP = 30 * 1024 * 1024  # PDF/Word đề nhiều trang
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("application/json", ".json")
 
@@ -391,9 +393,9 @@ def r_events(h, m, q):
 
 # ---- upload ----
 def r_upload(h, m, q):
-    data = h._body(MAX_ANH)
+    data = h._body(MAX_TEP)
     if not data:
-        raise ApiError(400, "Ảnh rỗng", "rong")
+        raise ApiError(400, "Tệp rỗng", "rong")
     ct = (h.headers.get("Content-Type") or "").split(";")[0].strip().lower()
     h._json(200, {"id": h.app.luu_anh(data, ct)})
 
@@ -404,6 +406,14 @@ def r_upload_get(h, m, q):
         raise ApiError(404, "Không có ảnh", "khong_co")
     with open(p, "rb") as f:
         h._bytes(200, f.read(), mimetypes.guess_type(p)[0] or "image/jpeg", {"Cache-Control": "max-age=86400"}, gz_ok=False)
+
+
+# ---- xuất Word ----
+def r_xuat(h, m, q):
+    p, ten = xuat_mod.docx(h.app.root, q.get("mon") or "toan", m.group(1), q.get("kieu") or "de")
+    with open(p, "rb") as f:
+        h._bytes(200, f.read(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                 {"Content-Disposition": f'attachment; filename="{ten}"', "Cache-Control": "no-store"}, gz_ok=False)
 
 
 # ---- chấm phát âm (chuyển sang Space ZeroGPU) ----
@@ -450,6 +460,7 @@ ROUTES = [(m, re.compile(rx), fn) for m, rx, fn in [
     ("POST", r"/jobs", r_jobs_post), ("GET", r"/jobs", r_jobs_get),
     ("GET", r"/matran", r_matran), ("POST", r"/khung", r_khung), ("GET", r"/mucluc_thi", r_mucluc),
     ("GET", r"/events", r_events), ("POST", r"/cham", r_cham),
+    ("GET", r"/xuat/" + ID + r"\.docx", r_xuat),
 ]]
 
 

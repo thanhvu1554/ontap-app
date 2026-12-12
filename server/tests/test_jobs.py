@@ -84,7 +84,7 @@ class TestJobs(Base):
     def test_upload_va_nap(self):
         self.assertEqual(self.s.req("POST", "/api/v1/upload", b"x" * 10, {"Content-Type": "text/plain"})[0], 415)
         self.assertEqual(self.s.req("POST", "/api/v1/upload", b"", {"Content-Type": "image/jpeg"})[0], 400)
-        self.assertEqual(self.s.req("POST", "/api/v1/upload", b"x" * (8 * 1024 * 1024 + 1), {"Content-Type": "image/jpeg"})[0], 413)
+        self.assertEqual(self.s.req("POST", "/api/v1/upload", b"x" * (30 * 1024 * 1024 + 1), {"Content-Type": "image/jpeg"})[0], 413)
         ids = []
         for _ in range(2):
             st, _, u = self.s.req("POST", "/api/v1/upload", b"\xff\xd8\xff\xe0" + os.urandom(50), {"Content-Type": "image/jpeg"})

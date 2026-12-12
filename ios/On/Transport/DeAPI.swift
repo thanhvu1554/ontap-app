@@ -13,6 +13,8 @@ protocol DeAPI: Sendable {
     func jobs() async throws -> [JobSummary]
     /// Thân JSON nguyên của đề (để lưu đĩa nguyên văn, tránh đổi khóa "TN/DS…" khi mã hóa lại).
     func deData(id: String, mon: String) async throws -> Data
+    /// Bản Word của đề (máy chủ dựng bằng export_docx.py); kieu: "de" | "dapan".
+    func docx(id: String, mon: String, kieu: String) async throws -> Data
 }
 
 // MARK: - Thật
@@ -90,6 +92,10 @@ final class DeHTTP: DeAPI {
 
     func deData(id: String, mon: String) async throws -> Data {
         try await send(make("/de/\(id)?mon=\(mon)", timeout: 20))
+    }
+
+    func docx(id: String, mon: String, kieu: String) async throws -> Data {
+        try await send(make("/xuat/\(id).docx?mon=\(mon)&kieu=\(kieu)", timeout: 200))
     }
 
     func jobStream(_ handle: JobHandle) -> AsyncThrowingStream<StreamEvent, Error> {
@@ -175,6 +181,7 @@ final class MockDeAPI: DeAPI {
 
     func jobs() async throws -> [JobSummary] { [] }
     func deData(id: String, mon: String) async throws -> Data { throw TransportError.http(status: 404, loi: "Mock không có thân JSON của đề") }
+    func docx(id: String, mon: String, kieu: String) async throws -> Data { throw TransportError.http(status: 404, loi: "Mock không xuất Word") }
 
     func startJob(_ request: DeJob, mon: String) async throws -> JobHandle {
         JobHandle(jobId: "j_mock_\(request.loai)", stream: "/api/v1/stream/j_mock_\(request.loai)")

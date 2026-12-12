@@ -149,6 +149,15 @@ final class ChatController {
         attachments.append(Attachment(thumb: thumb, prepared: prepared))
     }
 
+    /// Tệp PDF/Word/ảnh chọn từ app Tệp.
+    func add(files urls: [URL]) async {
+        for url in urls where attachments.count < 4 {
+            let prepared = await Task.detached(priority: .userInitiated) { ImageTools.prepareFile(url) }.value
+            guard let prepared, let thumb = UIImage(data: prepared.thumbJPEG) else { continue }
+            attachments.append(Attachment(thumb: thumb, prepared: prepared))
+        }
+    }
+
     func removeAttachment(_ id: UUID) {
         attachments.removeAll { $0.id == id }
     }
@@ -199,9 +208,9 @@ final class ChatController {
         var boiCanh = boiCanh ?? BoiCanh()
         if boiCanh.mon == nil { boiCanh.mon = model.mon.rawValue }
         let mon = boiCanh.mon
-        let jpegs = sending.map { $0.prepared.jpeg }
+        let tep = sending.map(\.prepared)
         streamTask = Task { [weak self] in
-            await self?.run(transport: transport, chatID: currentChat, text: text, images: jpegs,
+            await self?.run(transport: transport, chatID: currentChat, text: text, images: tep,
                             modelID: modelID, boiCanh: boiCanh, mon: mon)
         }
     }
@@ -222,11 +231,14 @@ final class ChatController {
         }
     }
 
-    private func run(transport: any OnTransport, chatID: String?, text: String, images: [Data],
+    private func run(transport: any OnTransport, chatID: String?, text: String, images: [PreparedImage],
                      modelID: String?, boiCanh: BoiCanh?, mon: String?) async {
         do {
             var ids: [String] = []
-            for jpeg in images { ids.append(try await transport.upload(jpeg: jpeg)) }
+            for p in images {
+                ids.append(p.kieu == "image/jpeg" ? try await transport.upload(jpeg: p.jpeg)
+                                                  : try await transport.upload(p.jpeg, contentType: p.kieu))
+            }
             page.call("chat.think(\"\")")
             let req = TurnRequest(text: text, model: modelID, anh: ids.isEmpty ? nil : ids, boiCanh: boiCanh, mon: mon)
             for try await ev in transport.sendTurn(chatID: chatID, req) {

@@ -6,6 +6,7 @@ import threading
 import time
 
 from . import claude_runner as cr
+from . import tep
 from . import khung as khung_mod
 from .hoc import LOAI, MA_RE
 from .prompts import SYSTEM_JOB, ghi_neu_doi, job_luyen, job_nap, job_ra_de
@@ -188,7 +189,7 @@ class Jobs:
     def _nap(self, body, mon):
         anh = [a for a in (body.get("anh") or []) if isinstance(a, str)]
         if not anh:
-            raise ApiError(400, "Chưa có ảnh nào", "thieu_anh")
+            raise ApiError(400, "Chưa có ảnh hay tệp nào", "thieu_anh")
         kieu = body.get("kieu") if body.get("kieu") in ("vo", "de") else "vo"
         inbox = os.path.join(self.app.root, "inbox")
         os.makedirs(inbox, exist_ok=True)
@@ -196,10 +197,16 @@ class Jobs:
         for i, a in enumerate(anh, 1):
             src = self.app.duong_upload(a)
             if not src:
-                raise ApiError(400, f"Không có ảnh {a}", "anh")
+                raise ApiError(400, f"Không có tệp {a}", "anh")
             ten = f"{mon}_app_{ngay}_{int(time.time()) % 100000}_{i:02d}{os.path.splitext(a)[1]}"
-            shutil.copy2(src, os.path.join(inbox, ten))
+            dich = os.path.join(inbox, ten)
+            shutil.copy2(src, dich)
             ds.append("inbox/" + ten)
+            if not ten.endswith((".jpg", ".png", ".webp")):  # PDF/Word: kèm ảnh trang + chữ đã trích
+                try:
+                    ds += ["  ↳ " + os.path.relpath(x, self.app.root) if os.path.isabs(x) else "  ↳ " + x for x in tep.chuan_bi(dich)]
+                except Exception as e:
+                    raise ApiError(400, f"Không đọc được tệp {a}: {e}", "dinh_dang")
 
         def kiem(res):
             return {"tom_tat": (res.get("text") or "").strip()[:800] or "Đã xử lý xong."}

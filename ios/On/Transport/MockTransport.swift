@@ -159,6 +159,7 @@ final class MockTransport: OnTransport {
     func cancel(turnID: String) async {}
     func warm(chatID: String?, modelID: String?, mon: String) async {}
     func upload(jpeg: Data) async throws -> String { "u_mock.jpg" }
+    func upload(_ data: Data, contentType: String) async throws -> String { "u_mock.jpg" }
     func pushAttempts(_ attempts: [Attempt]) async throws {}
     func pullAttempts(since: Int64) async throws -> TienDoPage { TienDoPage(attempts: [], now: since) }
     func globalEvents() -> AsyncStream<SSEEvent> { AsyncStream { _ in } }

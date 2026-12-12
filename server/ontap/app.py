@@ -6,6 +6,7 @@ import time
 import uuid
 
 from . import claude_runner as cr
+from . import tep
 from .chats import ChatStore
 from .hoc import MONS, Hoc
 from .jobs import Jobs
@@ -23,7 +24,7 @@ MODELS = {
     "nap": [{"id": "sonnet-medium", "ten": "Sonnet · medium", "mac_dinh": True},
             {"id": "haiku-xhigh", "ten": "Haiku · xhigh"}],
 }
-UPLOAD_RE = re.compile(r"^u_[0-9a-f]{8,}\.(jpg|png|webp)$")
+UPLOAD_RE = re.compile(r"^u_[0-9a-f]{8,}\.(jpg|png|webp|pdf|docx)$")
 
 
 def mem_mb():
@@ -81,11 +82,10 @@ class App:
         return p if os.path.exists(p) else None
 
     def luu_anh(self, data, ctype):
-        ext = {"image/jpeg": "jpg", "image/jpg": "jpg", "image/png": "png", "image/webp": "webp"}.get(ctype)
+        """Ảnh JPEG/PNG/WebP, PDF hoặc Word (.docx): nhận theo nội dung thật, không tin Content-Type."""
+        ext = tep.loai(data, ctype)
         if not ext:
-            raise ApiError(415, "Chỉ nhận ảnh JPEG/PNG/WebP", "dinh_dang")
-        if data[:3] != b"\xff\xd8\xff" and ext == "jpg":
-            raise ApiError(400, "File không phải JPEG", "dinh_dang")
+            raise ApiError(415, "Chỉ nhận ảnh, PDF hoặc Word (.docx)", "dinh_dang")
         uid = f"u_{uuid.uuid4().hex[:10]}.{ext}"
         os.makedirs(self.upload_dir, exist_ok=True)
         with open(os.path.join(self.upload_dir, uid), "wb") as f:

@@ -177,6 +177,7 @@ private final class DePDFRenderer {
 @MainActor @Observable
 final class DePDFXuat {
     private(set) var dangTao = false
+    private(set) var dangLam = "Đang tạo PDF…"
     var loi: String?
     private(set) var chia: [URL] = []
     var hienChia = false
@@ -185,12 +186,44 @@ final class DePDFXuat {
     func xuat(_ kieu: DePDFKieu, deID: String, de: De?, model: AppModel) async {
         guard !dangTao else { return }
         dangTao = true
+        dangLam = "Đang tạo PDF…"
         loi = nil
         defer { dangTao = false }
         do {
             let d: De
             if let de { d = de } else { d = try await LamBaiSession.layDe(deID, model: model) }
             chia = try await Self.tao(d, kieu)
+            hienChia = true
+            Haptics.ok()
+        } catch {
+            loi = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            Haptics.fail()
+        }
+    }
+
+    /// Bản Word (công thức sửa được trong Word) do máy chủ dựng, cùng mẫu với bản in trên laptop.
+    func xuatWord(_ kieu: DePDFKieu, deID: String, model: AppModel) async {
+        guard !dangTao else { return }
+        dangTao = true
+        dangLam = "Đang tạo Word…"
+        loi = nil
+        defer { dangTao = false }
+        do {
+            let mon = (MonHoc.tuIdDe(deID) ?? model.mon).rawValue
+            let api = DeKit.shared.api(for: model)
+            let base = (try? await LamBaiSession.layDe(deID, model: model)).map(Self.tenFile) ?? deID
+            let fm = FileManager.default
+            let dir = fm.temporaryDirectory.appendingPathComponent("DeWord", isDirectory: true)
+            try? fm.removeItem(at: dir)
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            var urls: [URL] = []
+            for p in kieu.phan {
+                let data = try await api.docx(id: deID, mon: mon, kieu: p.kieu == "de" ? "de" : "dapan")
+                let url = dir.appendingPathComponent(base + p.hauTo + ".docx")
+                try data.write(to: url, options: .atomic)
+                urls.append(url)
+            }
+            chia = urls
             hienChia = true
             Haptics.ok()
         } catch {
@@ -233,7 +266,8 @@ final class DePDFXuat {
 
 // MARK: - Giao diện
 
-/// Nút "Xuất PDF" (menu Đề / Đáp án + lời giải / Cả hai). Dùng cùng `.dePDF(xuat)` ở màn chứa nó.
+/// Nút "Xuất file": PDF (tạo ngay trên máy) hoặc Word (máy chủ dựng), mỗi loại Đề / Đáp án + lời giải / Cả hai.
+/// Dùng cùng `.dePDF(xuat)` ở màn chứa nó.
 struct XuatPDFMenu: View {
     let xuat: DePDFXuat
     let model: AppModel
@@ -242,11 +276,21 @@ struct XuatPDFMenu: View {
 
     var body: some View {
         Menu {
-            ForEach(DePDFKieu.allCases) { k in
-                Button {
-                    Haptics.tap()
-                    Task { await xuat.xuat(k, deID: deID, de: de, model: model) }
-                } label: { Label { Text(k.nhan) } icon: { Ico(sf: k.icon) } }
+            Section("PDF: in hoặc gửi ngay") {
+                ForEach(DePDFKieu.allCases) { k in
+                    Button {
+                        Haptics.tap()
+                        Task { await xuat.xuat(k, deID: deID, de: de, model: model) }
+                    } label: { Label { Text(k.nhan) } icon: { Ico(sf: k.icon) } }
+                }
+            }
+            Section("Word: sửa được, công thức chuẩn") {
+                ForEach(DePDFKieu.allCases) { k in
+                    Button {
+                        Haptics.tap()
+                        Task { await xuat.xuatWord(k, deID: deID, model: model) }
+                    } label: { Label { Text("Word: " + k.nhan) } icon: { Ico(sf: k.icon) } }
+                }
             }
         } label: {
             if xuat.dangTao {
@@ -256,7 +300,7 @@ struct XuatPDFMenu: View {
             }
         }
         .disabled(xuat.dangTao)
-        .accessibilityLabel("Xuất PDF")
+        .accessibilityLabel("Xuất PDF hoặc Word")
     }
 }
 
@@ -281,7 +325,7 @@ private struct DePDFPresenter: ViewModifier {
                         Color.black.opacity(0.25).ignoresSafeArea()
                         VStack(spacing: Space.s) {
                             ProgressView()
-                            Text("Đang tạo PDF…")
+                            Text(xuat.dangLam)
                                 .font(TypeScale.callout)
                                 .foregroundStyle(Palette.ink)
                         }
@@ -301,7 +345,7 @@ private struct DePDFPresenter: ViewModifier {
             .presentationCornerRadius(ThemeState.shared.laVuon ? 0 : nil)
             .kieuGiaoDien()
         }
-            .alert("Không xuất được PDF", isPresented: Binding(
+            .alert("Không xuất được tệp", isPresented: Binding(
                 get: { xuat.loi != nil },
                 set: { if !$0 { xuat.loi = nil } }
             )) {

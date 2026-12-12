@@ -2,6 +2,7 @@ import OnCore
 import PhotosUI
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Ô soạn tin bo tròn ở đáy (kiểu app Claude): nút +, chọn model, nút gửi tròn màu nhấn.
 struct ComposerView: View {
@@ -14,6 +15,7 @@ struct ComposerView: View {
 
     @State private var showPhotos = false
     @State private var showCamera = false
+    @State private var showFiles = false
 
     private var canSend: Bool {
         !chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !chat.attachments.isEmpty
@@ -38,6 +40,9 @@ struct ComposerView: View {
         .padding(Space.s)
         .kinh(.regular, in: RoundedRectangle(cornerRadius: Radius.composer, style: .continuous))
         .photosPicker(isPresented: $showPhotos, selection: $chat.pickedItems, maxSelectionCount: 4, matching: .images)
+        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf, ImageTools.docx, .image], allowsMultipleSelection: true) { r in
+            if case .success(let urls) = r { Task { await chat.add(files: urls) } }
+        }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { data in Task { await chat.add(imageData: data) } }
                 .ignoresSafeArea()
@@ -80,6 +85,7 @@ struct ComposerView: View {
         Menu {
             Button { showCamera = true } label: { Label { Text("Chụp ảnh") } icon: { Ico(.camera) } }
             Button { showPhotos = true } label: { Label { Text("Chọn ảnh") } icon: { Ico(.photo) } }
+            Button { showFiles = true } label: { Label { Text("Chọn tệp PDF, Word") } icon: { Ico(.de) } }
         } label: {
             Ico(.plus, size: 20, weight: .medium)
                 .foregroundStyle(Palette.ink)

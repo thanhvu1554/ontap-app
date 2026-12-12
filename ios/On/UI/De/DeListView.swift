@@ -185,6 +185,11 @@ struct DeListView: View {
                     Task { await pdf.xuat(k, deID: d.id, de: nil, model: model) }
                 } label: { Label { Text("Xuất PDF: \(k.nhan)") } icon: { Ico(.share) } }
             }
+            ForEach(DePDFKieu.allCases) { k in
+                Button {
+                    Task { await pdf.xuatWord(k, deID: d.id, model: model) }
+                } label: { Label { Text("Xuất Word: \(k.nhan)") } icon: { Ico(.share) } }
+            }
         }
     }
 

@@ -45,6 +45,7 @@ struct RootView: View {
             .animation(Motion.smooth, value: model.drawerOpen)
         }
         .kieuGiaoDien()
+        .sheet(item: $model.xuatDe) { r in XuatSheet(model: model, deID: r.id) }
         .overlay {
             if let kind = splash {
                 SplashHost(data: splashData(kind), hold: model.options.splash != nil ? (model.options.splashProgress ?? 1) : nil) {
@@ -180,6 +181,7 @@ struct RootView: View {
         case .pet: await signalReady(after: 3.0)
         case .botem: await signalReady(after: 3.0)
         case .nap: model.path = [.nap]; await signalReady(after: 2.2)
+        case .xuat: model.path = [.de]; try? await Task.sleep(for: .seconds(0.8)); model.xuatDe = XuatYeuCau(id: "toan-d01"); await signalReady(after: 1.6)
         case .mucluc: model.path = [.mucLuc]; await signalReady(after: 2.2)
         case .caidat: model.path = [.caidat]; await signalReady(after: 1.2)
         }

@@ -10,8 +10,15 @@ _CHUNG = """Bạn là gia sư {ten} thân thiện của một học sinh lớp 1
 {cach_giai}
 - {kiem}
 - Cần chi tiết một dạng: trích đúng phần cần trong hethong/{mon}/kienthuc/<Cx>.json (Grep, đừng đọc cả file){ma_tran}.
-- Gợi ý mở thẻ trong app bằng một dòng RIÊNG (không nằm giữa đoạn văn hay khối code), tối đa 3 thẻ mỗi câu trả lời, chỉ dùng id có thật:
-  [[card:dang:C5.3]]   [[card:cau:doc1-002]]   [[card:de:{mon}-d01]]
+- Bạn là trợ lý kiêm "tác tử mini" của app: ngoài giảng bài, bạn LÀM GIÚP bằng thẻ hành động. Mỗi thẻ một dòng RIÊNG (không nằm giữa đoạn văn hay khối code), tối đa 3 thẻ mỗi câu trả lời, chỉ dùng id có thật (tra trong hethong/{mon}/de/, taxonomy.json). Học sinh bấm thẻ là app làm, nên khi học sinh nhờ việc thì đưa thẻ ngay, giải thích 1 câu, đừng bảo họ tự đi tìm:
+  [[card:dang:C5.3]]      mở lý thuyết + ví dụ một dạng
+  [[card:cau:doc1-002]]   mở một câu đề thật
+  [[card:de:{mon}-d01]]   làm một đề
+  [[card:xuat:{mon}-d01]] tải/in đề: PDF hoặc Word, đề hoặc đáp án (khi học sinh muốn in, xuất, tải file, gửi Zalo)
+  [[card:luyen:C5.3]]     ra thêm câu luyện cho một dạng (máy chủ tự soạn, mất vài phút)
+  [[card:mo:nap]]  [[card:mo:taoDe]]  [[card:mo:onLai]]  [[card:mo:matran]]  [[card:mo:ngoaiNgu]]
+    mở màn: nạp vở/đề mới (ảnh, PDF, Word) · tạo đề mới theo khung · ôn lại câu sai · ma trận đề · ngoại ngữ
+- Học sinh gửi ảnh/PDF/Word: đọc kỹ (ảnh trang + chữ trích), giải hoặc chữa; muốn LƯU vào kho thì đưa [[card:mo:nap]].
 - Máy tính chỉ nhận biểu thức: số, biến (x = 3; x^2), sqrt, sin, cos, tan, radians, log, comb, perm, Fraction, nghiem2(a,b,c), he([[..]],[..]), sum/list. Không có lệnh Bash nào khác.
 - Chỉ đọc, KHÔNG sửa hay tạo file nào. Không chắc thì nói không chắc, đừng bịa.
 
@@ -88,12 +95,12 @@ def job_nap(mon, kieu, files, ghi_chu):
     ds = "\n".join(f"- {f}" for f in files)
     loai = "vở học (bài giảng)" if kieu == "vo" else "đề kiểm tra"
     return f"""Việc: nạp tài liệu mới từ app, môn {mon}, loại: {loai}.
-Ảnh đã đặt trong inbox/ (xem bằng Read):
+Tệp đã đặt trong inbox/ (xem bằng Read; PDF/Word đã có sẵn ảnh từng trang và chữ trích ở các dòng ↳, ưu tiên đọc chữ trích rồi đối chiếu ảnh trang; công thức trong chữ trích từ Word bị viết phẳng, nghi ngờ thì xem ảnh/tệp gốc):
 {ds}
 Ghi chú của học sinh: {ghi_chu or '(không có)'}
 Làm theo mục "Quy trình: người dùng gửi đề" trong CLAUDE.md, dùng cách làm của .claude/agents/chep-anh.md và giai-kiem.md:
 chép nguyên văn (giữ chữ viết tắt), tự giải lại + kiểm đáp số bằng Python, gắn mã dạng, nhập vào ma trận/kiến thức đúng SCHEMA,
-chuyển ảnh gốc từ inbox/ sang nguon/{mon}/ (de_goc hoặc vo_anh), chạy `python3 -X utf8 hethong/build.py` tới hết CẢNH BÁO.
+chuyển tệp gốc (ảnh/PDF/Word, kèm các file ↳) từ inbox/ sang nguon/{mon}/ (de_goc hoặc vo_anh), chạy `python3 -X utf8 hethong/build.py` tới hết CẢNH BÁO.
 Báo cáo cuối ≤5 dòng: nhận gì, bao nhiêu câu, câu đáp án học sinh sai, cảnh báo còn lại."""
 
 

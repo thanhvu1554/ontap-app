@@ -40,6 +40,8 @@ protocol OnTransport: Sendable {
     /// Job dài (ra_de, luyen, nap): POST /jobs rồi theo dõi SSE (start, queue, progress, done, error); tự nối lại.
     func startJob(_ request: JobRequest) -> AsyncThrowingStream<StreamEvent, Error>
     func upload(jpeg: Data) async throws -> String
+    /// Ảnh, PDF hoặc Word (.docx); máy chủ nhận theo nội dung tệp.
+    func upload(_ data: Data, contentType: String) async throws -> String
     func pushAttempts(_ attempts: [Attempt]) async throws
     func pullAttempts(since: Int64) async throws -> TienDoPage
     /// SSE toàn cục `/api/v1/events` (bundle đổi, job xong…); tự nối lại cho tới khi hủy.
